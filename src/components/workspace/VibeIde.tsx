@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Markdown } from "@/components/Markdown";
 import { WorkspaceBar } from "@/components/workspace/StandardIde";
 import { useProfile } from "@/lib/progress";
+import { evaluateVibe } from "@/lib/vibe-eval";
 import type { Module, VibeSpec } from "@/data/curriculum";
 
 const CONTEXT_WINDOW = 8000;
@@ -29,7 +30,7 @@ export function VibeIde({
   const [prompt, setPrompt] = useState(spec.targetPrompt);
   const [submitting, setSubmitting] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
-  const [checks, setChecks] = useState<boolean[] | null>(null);
+  const [evalResult, setEvalResult] = useState<Awaited<ReturnType<typeof evaluateVibe>> | null>(null);
 
   const tokens = useMemo(
     () => Math.round((spec.prd.length + spec.systemRules.length + prompt.length) / 4),
@@ -38,18 +39,21 @@ export function VibeIde({
 
   async function submit() {
     setSubmitting(true);
-    setChecks(null);
-    await new Promise((r) => setTimeout(r, 900));
-    const words = prompt.toLowerCase();
-    setChecks(
-      spec.evalCriteria.map((c) =>
-        c
-          .toLowerCase()
-          .split(" ")
-          .filter((w) => w.length > 4)
-          .some((w) => words.includes(w)),
-      ),
-    );
+    setEvalResult(null);
+    const result = await evaluateVibe({
+      moduleId: module.id,
+      promptText: prompt,
+      cursorRulesText: spec.systemRules,
+      generatedCodeMap: preview ? { "preview.html": preview } : undefined,
+      evalCriteria: {
+        maxPromptTokens: CONTEXT_WINDOW,
+        requiredKeywords: spec.evalCriteria,
+        forbiddenPatterns: [],
+        requiredFiles: spec.expectedFiles,
+        rubricPrompt: `${spec.prd}\n\n${spec.systemRules}\n\n${prompt}`,
+      },
+    });
+    setEvalResult(result);
     setPreview(buildPreviewDoc(prompt));
     setSubmitting(false);
   }
@@ -81,22 +85,25 @@ export function VibeIde({
                 Acceptance criteria
               </h3>
               <ul className="space-y-2 text-sm">
-                {spec.evalCriteria.map((c, i) => (
-                  <li key={c} className="flex items-start gap-2">
-                    <span
-                      className={
-                        checks?.[i]
-                          ? "text-primary"
-                          : checks
-                            ? "text-destructive"
+                {spec.evalCriteria.map((c, i) => {
+                  const check = evalResult?.checks.find((ch) => ch.ruleName.toLowerCase().includes(c.toLowerCase().slice(0, 8)));
+                  return (
+                    <li key={c} className="flex items-start gap-2">
+                      <span
+                        className={
+                          check
+                            ? check.passed
+                              ? "text-primary"
+                              : "text-destructive"
                             : "text-muted-foreground"
-                      }
-                    >
-                      {checks ? (checks[i] ? "✓" : "✗") : "•"}
-                    </span>
-                    <span className="text-muted-foreground">{c}</span>
-                  </li>
-                ))}
+                        }
+                      >
+                        {check ? (check.passed ? "✓" : "✗") : "•"}
+                      </span>
+                      <span className="text-muted-foreground">{c}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
             <div>
@@ -109,6 +116,25 @@ export function VibeIde({
                 </Badge>
               ))}
             </div>
+            {evalResult && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+                  Evaluation
+                </h3>
+                <div className="flex items-center gap-2">
+                  <Badge variant={evalResult.passed ? "default" : "destructive"}>
+                    {evalResult.passed ? "PASS" : "FAIL"}
+                  </Badge>
+                  <Badge variant="secondary" className="font-mono">
+                    {evalResult.score}/100
+                  </Badge>
+                  <Badge variant="outline" className="font-mono">
+                    {evalResult.tokenCount} tokens
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">{evalResult.llmFeedback}</p>
+              </div>
+            )}
           </div>
         </ResizablePanel>
         <ResizableHandle withHandle />
@@ -137,7 +163,7 @@ export function VibeIde({
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">
               <Sparkles className="mr-1 inline size-3 text-accent" />
-              Graded on diff verification against the hidden reference implementation.
+              Graded by static checks, prompt constraints, and LLM-as-a-Judge.
             </p>
           </div>
         </ResizablePanel>

@@ -20,7 +20,7 @@ async function getWebContainer(): Promise<WebContainerInstance> {
   return webcontainerPromise;
 }
 
-function parseVitestOutput(stdout: string): TestResult[] {
+function parseVitestOutput(stdout: string, hiddenSet: Set<string>): TestResult[] {
   const results: TestResult[] = [];
   const lines = stdout.split("\n");
 
@@ -30,6 +30,7 @@ function parseVitestOutput(stdout: string): TestResult[] {
       results.push({
         name: passMatch[1],
         passed: true,
+        hidden: hiddenSet.has(passMatch[1]),
         durationMs: Number.parseInt(passMatch[2], 10),
       });
       continue;
@@ -40,6 +41,7 @@ function parseVitestOutput(stdout: string): TestResult[] {
       results.push({
         name: failMatch[1],
         passed: false,
+        hidden: hiddenSet.has(failMatch[1]),
         error: "Test failed",
         durationMs: Number.parseInt(failMatch[2], 10),
       });
@@ -124,7 +126,10 @@ export async function runWebContainerExecution(
     const testExit = await testProcess.exit();
 
     const stdout = logs.join("\n");
-    const testResults = parseVitestOutput(stdout);
+    const hiddenSet = new Set(
+      request.testSuiteJson.tests.filter((t) => t.hidden).map((t) => t.name),
+    );
+    const testResults = parseVitestOutput(stdout, hiddenSet);
     const executionTimeMs = Math.round(performance.now() - started);
 
     return {
@@ -140,6 +145,7 @@ export async function runWebContainerExecution(
       testResults: request.testSuiteJson.tests.map((t) => ({
         name: t.name,
         passed: false,
+        hidden: t.hidden,
         error: "module failed to load",
         durationMs: 0,
       })),

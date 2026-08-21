@@ -3,6 +3,7 @@ export interface TestResult {
   passed: boolean;
   error?: string;
   durationMs: number;
+  hidden?: boolean;
 }
 
 export interface ExecutionResponse {
@@ -16,6 +17,6 @@ export interface ExecutionRequest {
   language: "typescript" | "javascript" | "python" | "go";
   code: string;
   testSuiteJson: {
-    tests: Array<{ name: string; code: string }>;
+    tests: Array<{ name: string; code: string; hidden?: boolean }>;
   };
 }

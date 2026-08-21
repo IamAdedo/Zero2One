@@ -10,7 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Markdown } from "@/components/Markdown";
-import { runLesson, runnerLabel, type RunOutcome } from "@/lib/runners";
+import { runExecution, type ExecutionResponse } from "@/lib/runner";
+import { runnerLabel } from "@/lib/runners";
 import { awardPass, useProfile } from "@/lib/progress";
 import type { Lesson, Module } from "@/data/curriculum";
 import { toast } from "sonner";
@@ -25,20 +26,30 @@ export function StandardIde({
   trackSlug: string;
 }) {
   const [code, setCode] = useState(lesson.starterCode);
-  const [outcome, setOutcome] = useState<RunOutcome | null>(null);
+  const [outcome, setOutcome] = useState<ExecutionResponse | null>(null);
   const [running, setRunning] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const { profile, update } = useProfile();
 
   async function handleRun() {
     setRunning(true);
-    const result = await runLesson(lesson, code);
+    const result = await runExecution({
+      language: lesson.language as "javascript" | "python" | "typescript" | "go",
+      code,
+      testSuiteJson: {
+        tests: lesson.tests.map((t) => ({
+          name: t.name,
+          code: t.assert,
+          hidden: t.hidden,
+        })),
+      },
+    });
     setOutcome(result);
     const attempt = attempts + 1;
     setAttempts(attempt);
     setRunning(false);
 
-    if (result.passed) {
+    if (result.success) {
       const { next, xpGained } = awardPass(profile, {
         lessonId: lesson.id,
         firstTry: attempt === 1,
@@ -131,14 +142,14 @@ export function StandardIde({
   );
 }
 
-function ConsolePane({ outcome, running }: { outcome: RunOutcome | null; running: boolean }) {
+function ConsolePane({ outcome, running }: { outcome: ExecutionResponse | null; running: boolean }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
         <span className="font-mono text-xs text-muted-foreground">execution console</span>
         {outcome && (
-          <Badge variant={outcome.passed ? "default" : "destructive"}>
-            {outcome.passed ? "PASS" : "FAIL"} · {outcome.durationMs}ms
+          <Badge variant={outcome.success ? "default" : "destructive"}>
+            {outcome.success ? "PASS" : "FAIL"} · {outcome.executionTimeMs}ms
           </Badge>
         )}
       </div>

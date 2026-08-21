@@ -50,6 +50,7 @@ sys.stderr = StringIO()
         return {
           name: test.name,
           passed,
+          hidden: test.hidden,
           error: passed ? undefined : "assertion returned false",
           durationMs: Math.round(performance.now() - testStarted),
         };
@@ -57,6 +58,7 @@ sys.stderr = StringIO()
         return {
           name: test.name,
           passed: false,
+          hidden: test.hidden,
           error: (error as Error).message,
           durationMs: Math.round(performance.now() - testStarted),
         };
@@ -77,6 +79,7 @@ sys.stderr = StringIO()
       testResults: request.testSuiteJson.tests.map((t) => ({
         name: t.name,
         passed: false,
+        hidden: t.hidden,
         error: "module failed to load",
         durationMs: 0,
       })),
