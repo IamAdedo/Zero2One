@@ -1,6 +1,6 @@
 /** Minimal markdown renderer for lesson theory (headings, lists, code, bold, inline code). */
 export function Markdown({ source }: { source: string }) {
-  const blocks = source.split("\n\n");
+  const blocks = source.replace(/^(#{1,3} .*)$/gm, "$1\n").split("\n\n");
   return (
     <div className="space-y-4">
       {blocks.map((block, i) => {
