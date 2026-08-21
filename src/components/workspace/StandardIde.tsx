@@ -1,0 +1,218 @@
+import { useState } from "react";
+import Editor from "@monaco-editor/react";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, CheckCircle2, Circle, EyeOff, Loader2, Play, XCircle } from "lucide-react";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Markdown } from "@/components/Markdown";
+import { runLesson, runnerLabel, type RunOutcome } from "@/lib/runners";
+import { awardPass, useProfile } from "@/lib/progress";
+import type { Lesson, Module } from "@/data/curriculum";
+import { toast } from "sonner";
+
+export function StandardIde({
+  lesson,
+  module,
+  trackSlug,
+}: {
+  lesson: Lesson;
+  module: Module;
+  trackSlug: string;
+}) {
+  const [code, setCode] = useState(lesson.starterCode);
+  const [outcome, setOutcome] = useState<RunOutcome | null>(null);
+  const [running, setRunning] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  const { profile, update } = useProfile();
+
+  async function handleRun() {
+    setRunning(true);
+    const result = await runLesson(lesson, code);
+    setOutcome(result);
+    const attempt = attempts + 1;
+    setAttempts(attempt);
+    setRunning(false);
+
+    if (result.passed) {
+      const { next, xpGained } = awardPass(profile, {
+        lessonId: lesson.id,
+        firstTry: attempt === 1,
+        isCapstone: !!module.isCapstone,
+      });
+      update(next);
+      toast.success(`Suite green — +${xpGained} XP`, {
+        description: `Streak ${next.currentStreak} day${next.currentStreak === 1 ? "" : "s"}`,
+      });
+    }
+  }
+
+  return (
+    <div className="flex h-screen flex-col bg-background">
+      <WorkspaceBar
+        trackSlug={trackSlug}
+        title={lesson.title}
+        subtitle={module.title}
+        runner={runnerLabel(lesson.runner)}
+        xp={profile.xpTotal}
+        streak={profile.currentStreak}
+      />
+      <ResizablePanelGroup orientation="horizontal" className="flex-1">
+        <ResizablePanel defaultSize="30%" minSize="18%">
+          <div className="h-full overflow-y-auto p-6">
+            <Markdown source={lesson.contentMd} />
+            <h3 className="mt-8 mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+              Test suite
+            </h3>
+            <ul className="space-y-2">
+              {lesson.tests.map((t) => (
+                <li
+                  key={t.name}
+                  className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs"
+                >
+                  {t.hidden ? (
+                    <EyeOff className="size-3.5 text-accent" />
+                  ) : (
+                    <Circle className="size-3.5 text-muted-foreground" />
+                  )}
+                  <span className={t.hidden ? "text-muted-foreground italic" : ""}>
+                    {t.hidden ? "hidden specification test" : t.assert}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </ResizablePanel>
+        <ResizableHandle withHandle />
+        <ResizablePanel defaultSize="42%" minSize="25%">
+          <div className="flex h-full flex-col">
+            <div className="flex items-center justify-between border-b border-border px-4 py-2">
+              <span className="font-mono text-xs text-muted-foreground">
+                solution.{lesson.language === "python" ? "py" : "js"}
+              </span>
+              <Button size="sm" onClick={handleRun} disabled={running}>
+                {running ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Play className="size-4" />
+                )}
+                Run tests
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1">
+              <Editor
+                height="100%"
+                theme="vs-dark"
+                language={lesson.language}
+                value={code}
+                onChange={(v) => setCode(v ?? "")}
+                options={{
+                  fontSize: 13,
+                  fontFamily: "JetBrains Mono, monospace",
+                  minimap: { enabled: false },
+                  smoothScrolling: true,
+                  padding: { top: 16 },
+                  scrollBeyondLastLine: false,
+                }}
+              />
+            </div>
+          </div>
+        </ResizablePanel>
+        <ResizableHandle withHandle />
+        <ResizablePanel defaultSize="28%" minSize="18%">
+          <ConsolePane outcome={outcome} running={running} />
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    </div>
+  );
+}
+
+function ConsolePane({ outcome, running }: { outcome: RunOutcome | null; running: boolean }) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between border-b border-border px-4 py-2">
+        <span className="font-mono text-xs text-muted-foreground">execution console</span>
+        {outcome && (
+          <Badge variant={outcome.passed ? "default" : "destructive"}>
+            {outcome.passed ? "PASS" : "FAIL"} · {outcome.durationMs}ms
+          </Badge>
+        )}
+      </div>
+      <div className="flex-1 space-y-4 overflow-y-auto p-4 font-mono text-xs">
+        {running && <p className="text-muted-foreground">booting runtime…</p>}
+        {!running && !outcome && (
+          <p className="text-muted-foreground">
+            Run the suite to see structured results. Hidden specification tests are graded too.
+          </p>
+        )}
+        {outcome?.logs.length ? (
+          <pre className="rounded-md border border-border bg-muted/40 p-3 whitespace-pre-wrap text-muted-foreground">
+            {outcome.logs.join("\n")}
+          </pre>
+        ) : null}
+        {outcome?.results.map((r) => (
+          <div key={r.name} className="flex items-start gap-2">
+            {r.passed ? (
+              <CheckCircle2 className="mt-0.5 size-4 text-primary" />
+            ) : (
+              <XCircle className="mt-0.5 size-4 text-destructive" />
+            )}
+            <div>
+              <p className={r.passed ? "text-foreground" : "text-destructive"}>
+                {r.name}
+                {r.hidden ? " (hidden)" : ""}
+              </p>
+              {r.message && <p className="text-muted-foreground">{r.message}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function WorkspaceBar({
+  trackSlug,
+  title,
+  subtitle,
+  runner,
+  xp,
+  streak,
+}: {
+  trackSlug: string;
+  title: string;
+  subtitle: string;
+  runner: string;
+  xp: number;
+  streak: number;
+}) {
+  return (
+    <header className="flex items-center gap-4 border-b border-border bg-card px-4 py-3">
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/tracks/$slug" params={{ slug: trackSlug }}>
+          <ArrowLeft className="size-4" />
+          Track
+        </Link>
+      </Button>
+      <div className="min-w-0">
+        <p className="truncate font-display text-sm font-semibold">{title}</p>
+        <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+      </div>
+      <div className="ml-auto flex items-center gap-2">
+        <Badge variant="outline" className="font-mono">
+          {runner}
+        </Badge>
+        <Badge variant="secondary" className="font-mono">
+          {xp} XP
+        </Badge>
+        <Badge variant="secondary" className="font-mono">
+          {streak}d streak
+        </Badge>
+      </div>
+    </header>
+  );
+}
