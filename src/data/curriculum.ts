@@ -198,6 +198,51 @@ const t3Titles = [
   "DOM Events & State",
 ];
 
+const t4Titles = [
+  "Semantic HTML5 & Accessibility",
+  "CSS Architecture & the Box Model",
+  "Tailwind CSS Design Systems",
+  "Vite Build Pipeline",
+  "React 19 Component Patterns",
+  "Zustand State Management",
+  "TanStack Query & Data Fetching",
+  "Framer Motion & Animations",
+  "Core Web Vitals & Performance",
+  "Responsive Design & Mobile-First",
+  "Edge-Case Drill: Layout Shifts",
+  "Capstone: Production Design System",
+];
+
+const t5Titles = [
+  "Bash Scripting Fundamentals",
+  "Docker Images & Containers",
+  "Multi-Stage Docker Builds",
+  "Docker Compose Services",
+  "Kubernetes Pods & Deployments",
+  "Terraform Infrastructure as Code",
+  "GitHub Actions CI Pipelines",
+  "Environment Variables & Secrets",
+  "Prometheus Metrics & Grafana",
+  "Log Aggregation & Alerting",
+  "Edge-Case Drill: Broken Deploys",
+  "Capstone: Full CI/CD Pipeline",
+];
+
+const t6Titles = [
+  "NumPy & Vectorised Operations",
+  "Pandas DataFrames & Cleaning",
+  "OpenAI API & Chat Completions",
+  "Anthropic Claude API Patterns",
+  "LangChain Chains & Memory",
+  "Embeddings & Vector Search",
+  "pgvector & Supabase Retrieval",
+  "Pinecone Index Management",
+  "RAG Pipeline Architecture",
+  "Evaluation & Guardrails",
+  "Edge-Case Drill: Hallucination Detection",
+  "Capstone: Production RAG System",
+];
+
 function buildModules(trackId: string, titles: string[]): Module[] {
   return titles.map((title, i) => {
     const order = i + 1;
@@ -223,6 +268,9 @@ export const modules: Module[] = [
   ...buildModules("t1", t1Titles),
   ...buildModules("t2", t2Titles),
   ...buildModules("t3", t3Titles),
+  ...buildModules("t4", t4Titles),
+  ...buildModules("t5", t5Titles),
+  ...buildModules("t6", t6Titles),
   ...buildModules("t7", t7Titles),
 ];
 
@@ -427,6 +475,9 @@ const javascriptFundamentalsLessons: Lesson[] = [
 
 export const lessons: Lesson[] = [
   ...javascriptFundamentalsLessons,
+  ...modernFrontendLessons,
+  ...devopsCloudLessons,
+  ...aiAppliedMlLessons,
   {
     id: "t1-m1-l1",
     moduleId: "t1-m1",
