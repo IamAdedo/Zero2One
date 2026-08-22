@@ -67,9 +67,20 @@ export const courses: Course[] = [
     category: "BACKEND",
     description:
       "Python 3.12 syntax, OOP, FastAPI, async patterns, SQLAlchemy 2.0, Celery, Redis, and PyTest discipline.",
-    moduleIds: ["t2-m1", "t2-m2", "t2-m3", "t2-m4", "t2-m5"],
-    checkpointModuleIds: ["t2-m1"],
-    estimatedMinutes: 320,
+    moduleIds: [
+      "t2-m1",
+      "t2-m2",
+      "t2-m3",
+      "t2-m4",
+      "t2-m5",
+      "t2-m6",
+      "t2-m7",
+      "t2-m8",
+      "t2-m9",
+      "t2-m10",
+    ],
+    checkpointModuleIds: ["t2-m5", "t2-m10"],
+    estimatedMinutes: 600,
     icon: "PY",
   },
 ];

@@ -911,6 +911,88 @@ export const lessons: Lesson[] = [
       },
     ],
   },
+  {
+    id: "t2-m6-l1",
+    moduleId: "t2-m6",
+    order: 1,
+    title: "SQLAlchemy Models",
+    language: "python",
+    runner: "pyodide",
+    contentMd:
+      "## Model structured records\n\nImplement `to_record(name, email)` to return a dictionary suitable for creating a database record. Both fields must be stripped.",
+    starterCode: "def to_record(name, email):\n    # TODO\n    pass\n",
+    tests: [
+      {
+        name: "creates record",
+        assert:
+          "to_record('Ada', 'ada@example.com') == {'name': 'Ada', 'email': 'ada@example.com'}",
+      },
+      { name: "trims fields", assert: "to_record(' Ada ', ' ada@example.com ')['name'] == 'Ada'" },
+    ],
+  },
+  {
+    id: "t2-m7-l1",
+    moduleId: "t2-m7",
+    order: 1,
+    title: "Migration Planning",
+    language: "python",
+    runner: "pyodide",
+    contentMd:
+      "## Describe a safe schema change\n\nImplement `migration_plan(table, column)` returning a list with add, backfill, and enforce steps in that order.",
+    starterCode: "def migration_plan(table, column):\n    # TODO\n    pass\n",
+    tests: [
+      {
+        name: "plans ordered change",
+        assert:
+          "migration_plan('users', 'timezone') == ['add users.timezone', 'backfill users.timezone', 'enforce users.timezone']",
+      },
+    ],
+  },
+  {
+    id: "t2-m8-l1",
+    moduleId: "t2-m8",
+    order: 1,
+    title: "Retries & Backoff",
+    language: "python",
+    runner: "pyodide",
+    contentMd:
+      "## Retry transient work\n\nImplement `retry_delays(attempts)` to return exponential delays beginning at 1: 1, 2, 4 and so on.",
+    starterCode: "def retry_delays(attempts):\n    # TODO\n    pass\n",
+    tests: [
+      { name: "uses exponential delays", assert: "retry_delays(4) == [1, 2, 4, 8]" },
+      { name: "handles no attempts", assert: "retry_delays(0) == []" },
+    ],
+  },
+  {
+    id: "t2-m9-l1",
+    moduleId: "t2-m9",
+    order: 1,
+    title: "Cache Keys & TTLs",
+    language: "python",
+    runner: "pyodide",
+    contentMd:
+      "## Name cache entries consistently\n\nImplement `cache_key(namespace, identifier)` returning lowercase `namespace:identifier` with surrounding whitespace removed.",
+    starterCode: "def cache_key(namespace, identifier):\n    # TODO\n    pass\n",
+    tests: [
+      { name: "creates cache key", assert: "cache_key('user', 42) == 'user:42'" },
+      { name: "normalizes namespace", assert: "cache_key(' Session ', 'abc') == 'session:abc'" },
+    ],
+  },
+  {
+    id: "t2-m10-l1",
+    moduleId: "t2-m10",
+    order: 1,
+    title: "Pytest Test Cases",
+    language: "python",
+    runner: "pyodide",
+    contentMd:
+      "## Test behavior, not implementation\n\nImplement `is_valid_email(value)` which accepts a non-empty local and domain part separated by one `@`.",
+    starterCode: "def is_valid_email(value):\n    # TODO\n    pass\n",
+    tests: [
+      { name: "accepts a simple email", assert: "is_valid_email('ada@example.com') is True" },
+      { name: "rejects incomplete address", assert: "is_valid_email('ada@') is False" },
+    ],
+  },
 ];
 
 export function getTrack(slug: string) {
