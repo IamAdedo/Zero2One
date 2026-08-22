@@ -53,7 +53,7 @@ export function CatalogExplorer() {
               : "bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800"
           }`}
         >
-          CAREER TRACKS (Role Mastery)
+          CAREER TRACKS
         </button>
         <button
           onClick={() => setActiveTab("COURSES")}
@@ -63,7 +63,7 @@ export function CatalogExplorer() {
               : "bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800"
           }`}
         >
-          MICRO-COURSES (Languages & Frameworks)
+          COURSES
         </button>
       </div>
 
