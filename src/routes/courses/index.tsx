@@ -33,7 +33,8 @@ function CoursesIndexPage() {
           {courses.map((course) => (
             <Link
               key={course.id}
-              to={`/courses/${course.slug}`}
+              to="/courses/$courseSlug"
+              params={{ courseSlug: course.slug }}
               className="surface-panel group flex flex-col rounded-xl border border-border bg-card p-6 transition hover:border-primary/50 hover:shadow-lg"
             >
               <div className="flex items-center justify-between">
