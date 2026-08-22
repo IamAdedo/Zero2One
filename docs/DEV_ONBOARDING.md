@@ -49,7 +49,7 @@ Zero2One is a test-driven engineering academy. Learners progress through 7 track
 ### Clone and Install
 
 ```bash
-git clone <your-fork-url>
+git clone https://github.com/iamadedo/zero2one
 cd Zero2One
 bun install
 ```

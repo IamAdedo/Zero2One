@@ -36,7 +36,7 @@ See `AGENTS.md` for the full architecture and database schema.
 ### Install
 
 ```bash
-git clone <your-fork-url>
+git clone https://github.com/iamadedo/zero2one
 cd Zero2One
 bun install
 ```
@@ -111,8 +111,8 @@ src/
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
+git clone https://github.com/iamadedo/Zero2one
+cd Zero2one
 npm i
 npm run dev
 ```

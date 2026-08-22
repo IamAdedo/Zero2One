@@ -16,15 +16,20 @@ import { awardPass, useProfile } from "@/lib/progress";
 import type { Lesson, Module } from "@/data/curriculum";
 import { toast } from "sonner";
 
+export type ModulePhase = "LESSON" | "DRILL";
+
 export function StandardIde({
   lesson,
   module,
   trackSlug,
+  initialPhase = "LESSON",
 }: {
   lesson: Lesson;
   module: Module;
   trackSlug: string;
+  initialPhase?: ModulePhase;
 }) {
+  const [phase, setPhase] = useState<ModulePhase>(initialPhase);
   const [code, setCode] = useState(lesson.starterCode);
   const [outcome, setOutcome] = useState<ExecutionResponse | null>(null);
   const [running, setRunning] = useState(false);
@@ -62,6 +67,8 @@ export function StandardIde({
     }
   }
 
+  const isLesson = phase === "LESSON";
+
   return (
     <div className="flex h-screen flex-col bg-background">
       <WorkspaceBar
@@ -72,30 +79,70 @@ export function StandardIde({
         xp={profile.xpTotal}
         streak={profile.currentStreak}
       />
+      <div className="flex items-center justify-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
+        <Button
+          size="sm"
+          variant={isLesson ? "default" : "ghost"}
+          onClick={() => setPhase("LESSON")}
+        >
+          Phase 1: Lesson
+        </Button>
+        <Button
+          size="sm"
+          variant={!isLesson ? "default" : "ghost"}
+          onClick={() => setPhase("DRILL")}
+          disabled={isLesson}
+        >
+          Phase 2: Drill
+        </Button>
+        {isLesson && (
+          <Button size="sm" onClick={() => setPhase("DRILL")} className="ml-2">
+            Proceed to Drill →
+          </Button>
+        )}
+      </div>
       <ResizablePanelGroup orientation="horizontal" className="flex-1">
         <ResizablePanel defaultSize="30%" minSize="18%">
           <div className="h-full overflow-y-auto p-6">
-            <Markdown source={lesson.contentMd} />
-            <h3 className="mt-8 mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-              Test suite
-            </h3>
-            <ul className="space-y-2">
-              {lesson.tests.map((t) => (
-                <li
-                  key={t.name}
-                  className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs"
-                >
-                  {t.hidden ? (
-                    <EyeOff className="size-3.5 text-accent" />
-                  ) : (
-                    <Circle className="size-3.5 text-muted-foreground" />
-                  )}
-                  <span className={t.hidden ? "text-muted-foreground italic" : ""}>
-                    {t.hidden ? "hidden specification test" : t.assert}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {isLesson ? (
+              <>
+                <Markdown source={lesson.contentMd} />
+                <div className="mt-6 space-y-2">
+                  <h3 className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+                    Key Takeaways
+                  </h3>
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                    <li>Read the concept carefully before writing code.</li>
+                    <li>Use the demo code as a reference, not a solution.</li>
+                    <li>Click "Proceed to Drill" when ready to apply the concept.</li>
+                  </ul>
+                </div>
+              </>
+            ) : (
+              <>
+                <Markdown source={lesson.contentMd} />
+                <h3 className="mt-8 mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+                  Test suite
+                </h3>
+                <ul className="space-y-2">
+                  {lesson.tests.map((t) => (
+                    <li
+                      key={t.name}
+                      className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs"
+                    >
+                      {t.hidden ? (
+                        <EyeOff className="size-3.5 text-accent" />
+                      ) : (
+                        <Circle className="size-3.5 text-muted-foreground" />
+                      )}
+                      <span className={t.hidden ? "text-muted-foreground italic" : ""}>
+                        {t.hidden ? "hidden specification test" : t.assert}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </ResizablePanel>
         <ResizableHandle withHandle />
@@ -105,14 +152,16 @@ export function StandardIde({
               <span className="font-mono text-xs text-muted-foreground">
                 solution.{lesson.language === "python" ? "py" : "js"}
               </span>
-              <Button size="sm" onClick={handleRun} disabled={running}>
-                {running ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Play className="size-4" />
-                )}
-                Run tests
-              </Button>
+              {!isLesson && (
+                <Button size="sm" onClick={handleRun} disabled={running}>
+                  {running ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Play className="size-4" />
+                  )}
+                  Run tests
+                </Button>
+              )}
             </div>
             <div className="min-h-0 flex-1">
               <Editor
@@ -128,6 +177,7 @@ export function StandardIde({
                   smoothScrolling: true,
                   padding: { top: 16 },
                   scrollBeyondLastLine: false,
+                  readOnly: isLesson,
                 }}
               />
             </div>
@@ -135,19 +185,38 @@ export function StandardIde({
         </ResizablePanel>
         <ResizableHandle withHandle />
         <ResizablePanel defaultSize="28%" minSize="18%">
-          <ConsolePane outcome={outcome} running={running} />
+          <ConsolePane
+            outcome={outcome}
+            running={running}
+            label={isLesson ? "demo console" : "execution console"}
+            emptyMessage={
+              isLesson
+                ? "Run the demo to see output. This does not affect grading."
+                : "Run the suite to see structured results. Hidden specification tests are graded too."
+            }
+          />
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>
   );
 }
 
-function ConsolePane({ outcome, running }: { outcome: ExecutionResponse | null; running: boolean }) {
+function ConsolePane({
+  outcome,
+  running,
+  label,
+  emptyMessage,
+}: {
+  outcome: ExecutionResponse | null;
+  running: boolean;
+  label?: string;
+  emptyMessage?: string;
+}) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
-        <span className="font-mono text-xs text-muted-foreground">execution console</span>
-        {outcome && (
+        <span className="font-mono text-xs text-muted-foreground">{label ?? "execution console"}</span>
+        {outcome && !running && (
           <Badge variant={outcome.success ? "default" : "destructive"}>
             {outcome.success ? "PASS" : "FAIL"} · {outcome.executionTimeMs}ms
           </Badge>
@@ -156,9 +225,7 @@ function ConsolePane({ outcome, running }: { outcome: ExecutionResponse | null; 
       <div className="flex-1 space-y-4 overflow-y-auto p-4 font-mono text-xs">
         {running && <p className="text-muted-foreground">booting runtime…</p>}
         {!running && !outcome && (
-          <p className="text-muted-foreground">
-            Run the suite to see structured results. Hidden specification tests are graded too.
-          </p>
+          <p className="text-muted-foreground">{emptyMessage}</p>
         )}
         {outcome?.logs.length ? (
           <pre className="rounded-md border border-border bg-muted/40 p-3 whitespace-pre-wrap text-muted-foreground">
