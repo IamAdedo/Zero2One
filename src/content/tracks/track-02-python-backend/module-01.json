@@ -1,0 +1,16 @@
+{
+  "moduleId": "t2-m1",
+  "sequenceOrder": 1,
+  "title": "Python Syntax & Type System",
+  "contentMd": "## Python's type system\n\nPython is dynamically typed, but every value still has a type. Implement `sum_numbers(numbers)` that returns the total of a list of numbers and `0` for an empty list.",
+  "starterCode": "def sum_numbers(numbers):\n    # TODO: return total or 0\n    pass\n\nprint(sum_numbers([1, 2, 3]))\n",
+  "language": "python",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "sums a list", "code": "sum_numbers([1,2,3]) == 6" },
+      { "name": "empty list is zero", "code": "sum_numbers([]) == 0" },
+      { "name": "handles negatives", "code": "sum_numbers([-4, 2]) == -2", "isHidden": true }
+    ]
+  }
+}

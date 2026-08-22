@@ -1,0 +1,15 @@
+{
+  "moduleId": "t2-m2",
+  "sequenceOrder": 1,
+  "title": "Lists, Dicts & Memory",
+  "contentMd": "## Collections in practice\n\nImplement `unique(items)` returning a list of unique values in the original order.",
+  "starterCode": "def unique(items):\n    # TODO\n    pass\n\nprint(unique([1, 2, 2, 3]))\n",
+  "language": "python",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "removes duplicates", "code": "unique([1,2,2,3]) == [1,2,3]" },
+      { "name": "preserves order", "code": "unique([3,1,2,1]) == [3,1,2]" }
+    ]
+  }
+}

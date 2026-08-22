@@ -159,6 +159,21 @@ const t1Titles = [
   "Capstone: Deployed Go + React Product",
 ];
 
+const t2Titles = [
+  "Python Syntax & Type System",
+  "Data Structures & Memory",
+  "OOP, Classes & Dunder Methods",
+  "Async/Await & Event Loop",
+  "FastAPI Fundamentals",
+  "SQLAlchemy 2.0 ORM Patterns",
+  "Alembic Migrations & Versioning",
+  "Celery Task Queues & Retries",
+  "Redis Caching & Rate Limits",
+  "PyTest Discipline & Fixtures",
+  "Edge-Case Drill: Concurrency Bugs",
+  "Capstone: Deployed Python Backend",
+];
+
 const t7Titles = [
   "Context Window Management",
   "Writing .cursorrules / .clauderules",
@@ -197,6 +212,7 @@ function buildModules(trackId: string, titles: string[]): Module[] {
 
 export const modules: Module[] = [
   ...buildModules("t1", t1Titles),
+  ...buildModules("t2", t2Titles),
   ...buildModules("t7", t7Titles),
 ];
 
@@ -266,12 +282,86 @@ export const lessons: Lesson[] = [
     id: "t2-m1-l1",
     moduleId: "t2-m1",
     order: 1,
-    title: "Python: Comprehensions",
+    title: "Python Syntax & Type System",
     language: "python",
     runner: "pyodide",
-    contentMd: `## Comprehensions\n\nImplement \`squares(n)\` returning a list of squares of \`0..n-1\`.`,
-    starterCode: `def squares(n):\n    # TODO\n    pass\n\nprint(squares(4))\n`,
-    tests: [{ name: "squares of 0..3", assert: "squares(4) == [0, 1, 4, 9]" }],
+    contentMd: `## Python's type system\n\nPython is dynamically typed, but every value still has a type. Implement \`sum_numbers(numbers)\` that returns the total of a list of numbers and \`0\` for an empty list.`,
+    starterCode: `def sum_numbers(numbers):\n    # TODO: return total or 0\n    pass\n\nprint(sum_numbers([1, 2, 3]))\n`,
+    tests: [
+      { name: "sums a list", assert: "sum_numbers([1,2,3]) == 6" },
+      { name: "empty list is zero", assert: "sum_numbers([]) == 0" },
+      { name: "handles negatives", assert: "sum_numbers([-4, 2]) == -2", hidden: true },
+    ],
+  },
+  {
+    id: "t2-m1-l2",
+    moduleId: "t2-m1",
+    order: 2,
+    title: "Bounds & Sequence Access",
+    language: "python",
+    runner: "pyodide",
+    contentMd: `## Safe access patterns\n\nImplement \`at(items, index)\` returning the element at \`index\`, or \`"out of range"\` for invalid indexes including negatives.`,
+    starterCode: `def at(items, index):\n    # TODO\n    pass\n\nprint(at([1,2,3], 1))\n`,
+    tests: [
+      { name: "reads an element", assert: "at([1,2,3], 1) == 2" },
+      { name: "rejects overflow", assert: "at([1], 5) == 'out of range'" },
+      { name: "rejects negatives", assert: "at([1], -1) == 'out of range'", hidden: true },
+    ],
+  },
+  {
+    id: "t2-m2-l1",
+    moduleId: "t2-m2",
+    order: 1,
+    title: "Lists, Dicts & Memory",
+    language: "python",
+    runner: "pyodide",
+    contentMd: `## Collections in practice\n\nImplement \`unique(items)\` returning a list of unique values in the original order.`,
+    starterCode: `def unique(items):\n    # TODO\n    pass\n\nprint(unique([1, 2, 2, 3]))\n`,
+    tests: [
+      { name: "removes duplicates", assert: "unique([1,2,2,3]) == [1,2,3]" },
+      { name: "preserves order", assert: "unique([3,1,2,1]) == [3,1,2]" },
+    ],
+  },
+  {
+    id: "t2-m3-l1",
+    moduleId: "t2-m3",
+    order: 1,
+    title: "Classes & Dunder Methods",
+    language: "python",
+    runner: "pyodide",
+    contentMd: `## Object-oriented Python\n\nImplement a \`Counter\` class that stores a count and supports \`increment()\`, \`decrement()\`, and \`reset()\`. The string representation should show the current count.`,
+    starterCode: `class Counter:\n    def __init__(self):\n        # TODO\n        pass\n\n    def increment(self):\n        pass\n\n    def decrement(self):\n        pass\n\n    def reset(self):\n        pass\n\n    def __str__(self):\n        return str(self.count)\n`,
+    tests: [
+      { name: "increments", assert: "c = Counter(); c.increment(); str(c) == '1'" },
+      { name: "decrements", assert: "c = Counter(); c.increment(); c.decrement(); str(c) == '0'" },
+      { name: "resets", assert: "c = Counter(); c.increment(); c.reset(); str(c) == '0'", hidden: true },
+    ],
+  },
+  {
+    id: "t2-m4-l1",
+    moduleId: "t2-m4",
+    order: 1,
+    title: "Async Foundations",
+    language: "python",
+    runner: "pyodide",
+    contentMd: `## Coroutines & await\n\nImplement \`wait_and_return(value, delay_ms)\` that awaits \`asyncio.sleep(delay_ms / 1000)\` and returns \`value\`.`,
+    starterCode: `import asyncio\n\nasync def wait_and_return(value, delay_ms):\n    # TODO\n    pass\n`,
+    tests: [
+      { name: "returns after delay", assert: "asyncio.run(wait_and_return(42, 10)) == 42" },
+    ],
+  },
+  {
+    id: "t2-m5-l1",
+    moduleId: "t2-m5",
+    order: 1,
+    title: "FastAPI Route & Schema",
+    language: "python",
+    runner: "pyodide",
+    contentMd: `## Minimal API surface\n\nImplement a \`create_app()\` function that returns a FastAPI app with a single \`GET /\` route returning \`{"status": "ok"}\`.`,
+    starterCode: `from fastapi import FastAPI\n\ndef create_app():\n    # TODO\n    pass\n`,
+    tests: [
+      { name: "returns health json", assert: "app = create_app(); route = [r for r in app.routes if getattr(r, 'path', '') == '/'][0]; route.endpoint()['status'] == 'ok'" },
+    ],
   },
 ];
 

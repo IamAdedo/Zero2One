@@ -51,6 +51,19 @@ export const courses: Course[] = [
     estimatedMinutes: 210,
     icon: "RE",
   },
+  {
+    id: "python-backend",
+    slug: "python-backend-data-systems",
+    title: "Python Backend & Data Systems",
+    technology: "Python",
+    category: "BACKEND",
+    description:
+      "Python 3.12 syntax, OOP, FastAPI, async patterns, SQLAlchemy 2.0, Celery, Redis, and PyTest discipline.",
+    moduleIds: ["t2-m1", "t2-m2", "t2-m3", "t2-m4", "t2-m5"],
+    checkpointModuleIds: ["t2-m1"],
+    estimatedMinutes: 320,
+    icon: "PY",
+  },
 ];
 
 export function getCourse(slug: string) {
