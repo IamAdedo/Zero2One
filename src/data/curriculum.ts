@@ -475,9 +475,7 @@ const javascriptFundamentalsLessons: Lesson[] = [
 
 export const lessons: Lesson[] = [
   ...javascriptFundamentalsLessons,
-  ...modernFrontendLessons,
-  ...devopsCloudLessons,
-  ...aiAppliedMlLessons,
+
   {
     id: "t1-m1-l1",
     moduleId: "t1-m1",
