@@ -19,11 +19,13 @@ export function LessonTutorial({
   guide,
   lessons,
   onUnlockDrill: _onUnlockDrill,
+  canNavigateNext,
 }: {
   lesson: Lesson;
   guide: LessonGuide;
   lessons: Lesson[];
   onUnlockDrill: () => void;
+  canNavigateNext: boolean;
 }) {
   const [answer, setAnswer] = useState<number | null>(null);
   const index = lessons.findIndex((item) => item.id === lesson.id);
@@ -46,11 +48,18 @@ export function LessonTutorial({
             <span />
           )}
           {next ? (
-            <Button asChild size="sm">
-              <Link to="/workspace/$lessonId" params={{ lessonId: next.id }}>
-                Next
-                <ChevronRight className="size-4" />
-              </Link>
+            <Button asChild={canNavigateNext} size="sm" disabled={!canNavigateNext}>
+              {canNavigateNext ? (
+                <Link to="/workspace/$lessonId" params={{ lessonId: next.id }}>
+                  Next
+                  <ChevronRight className="size-4" />
+                </Link>
+              ) : (
+                <span>
+                  Complete drill first
+                  <LockKeyhole className="size-4" />
+                </span>
+              )}
             </Button>
           ) : (
             <span />
@@ -152,11 +161,18 @@ export function LessonTutorial({
             <span />
           )}
           {next ? (
-            <Button asChild>
-              <Link to="/workspace/$lessonId" params={{ lessonId: next.id }}>
-                Next lesson
-                <ChevronRight className="size-4" />
-              </Link>
+            <Button asChild={canNavigateNext} disabled={!canNavigateNext}>
+              {canNavigateNext ? (
+                <Link to="/workspace/$lessonId" params={{ lessonId: next.id }}>
+                  Next lesson
+                  <ChevronRight className="size-4" />
+                </Link>
+              ) : (
+                <span>
+                  Complete drill first
+                  <LockKeyhole className="size-4" />
+                </span>
+              )}
             </Button>
           ) : (
             <CheckCircle2 className="size-5 text-primary" />

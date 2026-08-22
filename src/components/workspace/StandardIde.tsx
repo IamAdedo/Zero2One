@@ -80,6 +80,10 @@ export function StandardIde({
 
   const isLesson = phase === "LESSON";
   const checkpointPassed = checkpointAnswer === guide.checkpoint.answer;
+  const moduleLessons = getLessons(module.id);
+  const lessonIndex = moduleLessons.findIndex((item) => item.id === lesson.id);
+  const nextLesson = moduleLessons[lessonIndex + 1];
+  const drillCompleted = !!profile.completed[lesson.id];
 
   function moveToDrill() {
     if (!checkpointPassed) return;
@@ -112,8 +116,9 @@ export function StandardIde({
         <LessonTutorial
           lesson={lesson}
           guide={guide}
-          lessons={getLessons(module.id)}
+          lessons={moduleLessons}
           onUnlockDrill={moveToDrill}
+          canNavigateNext={drillCompleted}
         />
       </div>
     );
@@ -149,6 +154,17 @@ export function StandardIde({
           <span className="ml-2 text-xs text-muted-foreground">
             Complete the checkpoint to unlock the drill.
           </span>
+        )}
+        {!isLesson && nextLesson && (
+          <Button asChild={drillCompleted} size="sm" disabled={!drillCompleted}>
+            {drillCompleted ? (
+              <Link to="/workspace/$lessonId" params={{ lessonId: nextLesson.id }}>
+                Next lesson →
+              </Link>
+            ) : (
+              <span>Pass drill to continue</span>
+            )}
+          </Button>
         )}
       </div>
       <ResizablePanelGroup orientation="horizontal" className="flex-1">
