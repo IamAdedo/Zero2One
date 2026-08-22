@@ -20,7 +20,9 @@ export type Lesson = {
   language: string;
   runner: RunnerType;
   tests: TestCase[];
+  isCapstone?: boolean;
 };
+
 
 export type VibeSpec = {
   prd: string;
