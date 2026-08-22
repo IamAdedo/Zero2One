@@ -1,12 +1,18 @@
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2, Circle, EyeOff, Loader2, Play, XCircle } from "lucide-react";
 import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
+  ArrowLeft,
+  CheckCircle2,
+  Circle,
+  EyeOff,
+  FastForward,
+  Loader2,
+  LockKeyhole,
+  Play,
+  XCircle,
+} from "lucide-react";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Markdown } from "@/components/Markdown";
@@ -14,6 +20,7 @@ import { runExecution, type ExecutionResponse, type TestResult } from "@/lib/run
 import { runnerLabel } from "@/lib/runners";
 import { awardPass, useProfile } from "@/lib/progress";
 import type { Lesson, Module } from "@/data/curriculum";
+import { getLessonGuide } from "@/data/lesson-guides";
 import { toast } from "sonner";
 
 export type ModulePhase = "LESSON" | "DRILL";
@@ -34,7 +41,10 @@ export function StandardIde({
   const [outcome, setOutcome] = useState<ExecutionResponse | null>(null);
   const [running, setRunning] = useState(false);
   const [attempts, setAttempts] = useState(0);
+  const [checkpointAnswer, setCheckpointAnswer] = useState<number | null>(null);
+  const [lessonUnlocked, setLessonUnlocked] = useState(false);
   const { profile, update } = useProfile();
+  const guide = getLessonGuide(lesson);
 
   async function handleRun() {
     setRunning(true);
@@ -68,6 +78,13 @@ export function StandardIde({
   }
 
   const isLesson = phase === "LESSON";
+  const checkpointPassed = checkpointAnswer === guide.checkpoint.answer;
+
+  function moveToDrill() {
+    if (!checkpointPassed) return;
+    setLessonUnlocked(true);
+    setPhase("DRILL");
+  }
 
   return (
     <div className="flex h-screen flex-col bg-background">
@@ -91,14 +108,14 @@ export function StandardIde({
           size="sm"
           variant={!isLesson ? "default" : "ghost"}
           onClick={() => setPhase("DRILL")}
-          disabled={isLesson}
+          disabled={!lessonUnlocked}
         >
           Phase 2: Drill
         </Button>
         {isLesson && (
-          <Button size="sm" onClick={() => setPhase("DRILL")} className="ml-2">
-            Proceed to Drill →
-          </Button>
+          <span className="ml-2 text-xs text-muted-foreground">
+            Complete the checkpoint to unlock the drill.
+          </span>
         )}
       </div>
       <ResizablePanelGroup orientation="horizontal" className="flex-1">
@@ -106,16 +123,54 @@ export function StandardIde({
           <div className="h-full overflow-y-auto p-6">
             {isLesson ? (
               <>
-                <Markdown source={lesson.contentMd} />
-                <div className="mt-6 space-y-2">
-                  <h3 className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-                    Key Takeaways
-                  </h3>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                    <li>Read the concept carefully before writing code.</li>
-                    <li>Use the demo code as a reference, not a solution.</li>
-                    <li>Click "Proceed to Drill" when ready to apply the concept.</li>
-                  </ul>
+                <Badge variant="secondary">Lesson · {guide.duration}</Badge>
+                <h2 className="mt-4 font-display text-xl font-semibold">
+                  Learn the idea before you prove it
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{guide.whyItMatters}</p>
+                <div className="mt-6 space-y-3">
+                  {guide.explain.map((point, index) => (
+                    <div
+                      key={point}
+                      className="rounded-lg border border-border bg-muted/30 p-3 text-sm"
+                    >
+                      <span className="mr-2 font-mono text-xs text-primary">0{index + 1}</span>
+                      {point}
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-6 rounded-lg border border-border bg-card p-4">
+                  <h3 className="font-semibold">Checkpoint</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{guide.checkpoint.question}</p>
+                  <div className="mt-3 space-y-2">
+                    {guide.checkpoint.options.map((option, index) => (
+                      <Button
+                        key={option}
+                        variant={checkpointAnswer === index ? "default" : "outline"}
+                        className="h-auto w-full justify-start whitespace-normal text-left"
+                        onClick={() => setCheckpointAnswer(index)}
+                      >
+                        {option}
+                      </Button>
+                    ))}
+                  </div>
+                  {checkpointAnswer !== null && (
+                    <p
+                      className={`mt-3 text-sm ${checkpointPassed ? "text-primary" : "text-destructive"}`}
+                    >
+                      {checkpointPassed
+                        ? guide.checkpoint.explanation
+                        : "Not quite — revisit the explanation and try again."}
+                    </p>
+                  )}
+                  <Button
+                    className="mt-4 w-full"
+                    disabled={!checkpointPassed}
+                    onClick={moveToDrill}
+                  >
+                    <LockKeyhole className="size-4" />
+                    Unlock drill
+                  </Button>
                 </div>
               </>
             ) : (
@@ -152,7 +207,12 @@ export function StandardIde({
               <span className="font-mono text-xs text-muted-foreground">
                 solution.{lesson.language === "python" ? "py" : "js"}
               </span>
-              {!isLesson && (
+              {isLesson ? (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <FastForward className="size-4" />
+                  Worked example
+                </div>
+              ) : (
                 <Button size="sm" onClick={handleRun} disabled={running}>
                   {running ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -168,7 +228,7 @@ export function StandardIde({
                 height="100%"
                 theme="vs-dark"
                 language={lesson.language}
-                value={code}
+                value={isLesson ? guide.exampleCode : code}
                 onChange={(v) => setCode(v ?? "")}
                 options={{
                   fontSize: 13,
@@ -191,7 +251,7 @@ export function StandardIde({
             label={isLesson ? "demo console" : "execution console"}
             emptyMessage={
               isLesson
-                ? "Run the demo to see output. This does not affect grading."
+                ? `${guide.exampleTitle}: ${guide.walkthrough.join(" ")}`
                 : "Run the suite to see structured results. Hidden specification tests are graded too."
             }
           />
@@ -215,7 +275,9 @@ function ConsolePane({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
-        <span className="font-mono text-xs text-muted-foreground">{label ?? "execution console"}</span>
+        <span className="font-mono text-xs text-muted-foreground">
+          {label ?? "execution console"}
+        </span>
         {outcome && !running && (
           <Badge variant={outcome.success ? "default" : "destructive"}>
             {outcome.success ? "PASS" : "FAIL"} · {outcome.executionTimeMs}ms
@@ -224,9 +286,7 @@ function ConsolePane({
       </div>
       <div className="flex-1 space-y-4 overflow-y-auto p-4 font-mono text-xs">
         {running && <p className="text-muted-foreground">booting runtime…</p>}
-        {!running && !outcome && (
-          <p className="text-muted-foreground">{emptyMessage}</p>
-        )}
+        {!running && !outcome && <p className="text-muted-foreground">{emptyMessage}</p>}
         {outcome?.logs.length ? (
           <pre className="rounded-md border border-border bg-muted/40 p-3 whitespace-pre-wrap text-muted-foreground">
             {outcome.logs.join("\n")}
