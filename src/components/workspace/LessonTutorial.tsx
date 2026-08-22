@@ -18,7 +18,7 @@ export function LessonTutorial({
   lesson,
   guide,
   lessons,
-  onUnlockDrill,
+  onUnlockDrill: _onUnlockDrill,
 }: {
   lesson: Lesson;
   guide: LessonGuide;
@@ -133,9 +133,11 @@ export function LessonTutorial({
             Write the solution from scratch, then run the visible and hidden specification tests.
             Every lesson has its own drill.
           </p>
-          <Button className="mt-5" disabled={!passed} onClick={onUnlockDrill}>
-            <LockKeyhole className="size-4" />
-            {passed ? "Start this lesson’s drill" : "Pass the quick check to unlock"}
+          <Button asChild className="mt-5" disabled={!passed}>
+            <a href={`/workspace/${lesson.id}?phase=drill`}>
+              <LockKeyhole className="size-4" />
+              {passed ? "Start this lesson’s drill" : "Pass the quick check to unlock"}
+            </a>
           </Button>
         </section>
         <div className="mt-10 flex items-center justify-between gap-3 border-t border-border pt-6">

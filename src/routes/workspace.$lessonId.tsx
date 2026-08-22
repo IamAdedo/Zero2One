@@ -4,6 +4,9 @@ import { StandardIde } from "@/components/workspace/StandardIde";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/workspace/$lessonId")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    phase: search.phase === "drill" ? "drill" : "lesson",
+  }),
   loader: ({ params }) => {
     const lesson = getLesson(params.lessonId);
     const module = lesson ? getModule(lesson.moduleId) : undefined;
@@ -45,5 +48,13 @@ function Fallback() {
 
 function WorkspacePage() {
   const { lesson, module, trackSlug } = Route.useLoaderData();
-  return <StandardIde lesson={lesson} module={module} trackSlug={trackSlug} initialPhase="LESSON" />;
+  const { phase } = Route.useSearch();
+  return (
+    <StandardIde
+      lesson={lesson}
+      module={module}
+      trackSlug={trackSlug}
+      initialPhase={phase === "drill" ? "DRILL" : "LESSON"}
+    />
+  );
 }
