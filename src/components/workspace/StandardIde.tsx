@@ -158,7 +158,7 @@ export function StandardIde({
         {!isLesson && nextLesson && (
           <Button asChild={drillCompleted} size="sm" disabled={!drillCompleted}>
             {drillCompleted ? (
-              <Link to="/workspace/$lessonId" params={{ lessonId: nextLesson.id }}>
+              <Link to="/workspace/$lessonId" params={{ lessonId: nextLesson.id }} search={{ phase: "lesson" }}>
                 Next lesson →
               </Link>
             ) : (

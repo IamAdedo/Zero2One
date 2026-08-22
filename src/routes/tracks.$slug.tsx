@@ -165,7 +165,7 @@ function TrackPage() {
                   </Button>
                 ) : moduleLessons.length > 0 ? (
                   <Button asChild size="sm">
-                    <Link to="/workspace/$lessonId" params={{ lessonId: nextLesson!.id }}>
+                    <Link to="/workspace/$lessonId" params={{ lessonId: nextLesson!.id }} search={{ phase: "lesson" }}>
                       {done === moduleLessons.length ? (
                         <Check className="size-3.5" />
                       ) : (
