@@ -135,6 +135,8 @@ function TrackPage() {
           {trackModules.map((m) => {
             const moduleLessons = getLessons(m.id);
             const done = moduleLessons.filter((l) => profile.completed[l.id]).length;
+            const nextLesson =
+              moduleLessons.find((l) => !profile.completed[l.id]) ?? moduleLessons[0];
             const isVibe = track.type === "vibe_coding";
             const target = isVibe ? moduleLessons.length === 0 : moduleLessons.length === 0;
             return (
@@ -163,10 +165,7 @@ function TrackPage() {
                   </Button>
                 ) : moduleLessons.length > 0 ? (
                   <Button asChild size="sm">
-                    <Link
-                      to="/workspace/$lessonId"
-                      params={{ lessonId: moduleLessons[0]!.id }}
-                    >
+                    <Link to="/workspace/$lessonId" params={{ lessonId: nextLesson!.id }}>
                       {done === moduleLessons.length ? (
                         <Check className="size-3.5" />
                       ) : (

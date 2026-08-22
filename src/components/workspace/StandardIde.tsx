@@ -16,10 +16,11 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Markdown } from "@/components/Markdown";
+import { LessonTutorial } from "@/components/workspace/LessonTutorial";
 import { runExecution, type ExecutionResponse, type TestResult } from "@/lib/runner";
 import { runnerLabel } from "@/lib/runners";
 import { awardPass, useProfile } from "@/lib/progress";
-import type { Lesson, Module } from "@/data/curriculum";
+import { getLessons, type Lesson, type Module } from "@/data/curriculum";
 import { getLessonGuide } from "@/data/lesson-guides";
 import { toast } from "sonner";
 
@@ -84,6 +85,38 @@ export function StandardIde({
     if (!checkpointPassed) return;
     setLessonUnlocked(true);
     setPhase("DRILL");
+  }
+
+  if (isLesson) {
+    return (
+      <div className="flex h-screen flex-col bg-background">
+        <WorkspaceBar
+          trackSlug={trackSlug}
+          title={lesson.title}
+          subtitle={module.title}
+          runner={runnerLabel(lesson.runner)}
+          xp={profile.xpTotal}
+          streak={profile.currentStreak}
+        />
+        <div className="flex items-center justify-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
+          <Button size="sm" variant="default">
+            Phase 1: Lesson
+          </Button>
+          <Button size="sm" variant="ghost" disabled>
+            Phase 2: Drill
+          </Button>
+          <span className="ml-2 text-xs text-muted-foreground">
+            Finish the lesson, then unlock its drill.
+          </span>
+        </div>
+        <LessonTutorial
+          lesson={lesson}
+          guide={guide}
+          lessons={getLessons(module.id)}
+          onUnlockDrill={moveToDrill}
+        />
+      </div>
+    );
   }
 
   return (
