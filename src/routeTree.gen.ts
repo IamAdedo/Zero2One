@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesCourseSlugRouteImport } from './routes/courses.$courseSlug'
+import { Route as TracksIndexRouteImport } from './routes/tracks/index'
 import { Route as TracksSlugRouteImport } from './routes/tracks.$slug'
 import { Route as VibeModuleIdRouteImport } from './routes/vibe.$moduleId'
 import { Route as WorkspaceLessonIdRouteImport } from './routes/workspace.$lessonId'
@@ -27,9 +29,19 @@ const ProgressRoute = ProgressRouteImport.update({
   path: '/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesIndexRoute = CoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CoursesCourseSlugRoute = CoursesCourseSlugRouteImport.update({
   id: '/courses/$courseSlug',
   path: '/courses/$courseSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TracksIndexRoute = TracksIndexRouteImport.update({
+  id: '/tracks/',
+  path: '/tracks/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TracksSlugRoute = TracksSlugRouteImport.update({
@@ -61,6 +73,8 @@ export interface FileRoutesByFullPath {
   '/tracks/$slug': typeof TracksSlugRoute
   '/vibe/$moduleId': typeof VibeModuleIdRoute
   '/workspace/$lessonId': typeof WorkspaceLessonIdRoute
+  '/courses/': typeof CoursesIndexRoute
+  '/tracks/': typeof TracksIndexRoute
   '/courses/$courseSlug/$moduleSlug': typeof CoursesCourseSlugModuleSlugRoute
 }
 export interface FileRoutesByTo {
@@ -70,6 +84,8 @@ export interface FileRoutesByTo {
   '/tracks/$slug': typeof TracksSlugRoute
   '/vibe/$moduleId': typeof VibeModuleIdRoute
   '/workspace/$lessonId': typeof WorkspaceLessonIdRoute
+  '/courses': typeof CoursesIndexRoute
+  '/tracks': typeof TracksIndexRoute
   '/courses/$courseSlug/$moduleSlug': typeof CoursesCourseSlugModuleSlugRoute
 }
 export interface FileRoutesById {
@@ -80,6 +96,8 @@ export interface FileRoutesById {
   '/tracks/$slug': typeof TracksSlugRoute
   '/vibe/$moduleId': typeof VibeModuleIdRoute
   '/workspace/$lessonId': typeof WorkspaceLessonIdRoute
+  '/courses/': typeof CoursesIndexRoute
+  '/tracks/': typeof TracksIndexRoute
   '/courses/$courseSlug/$moduleSlug': typeof CoursesCourseSlugModuleSlugRoute
 }
 export interface FileRouteTypes {
@@ -91,6 +109,8 @@ export interface FileRouteTypes {
     | '/tracks/$slug'
     | '/vibe/$moduleId'
     | '/workspace/$lessonId'
+    | '/courses/'
+    | '/tracks/'
     | '/courses/$courseSlug/$moduleSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -100,6 +120,8 @@ export interface FileRouteTypes {
     | '/tracks/$slug'
     | '/vibe/$moduleId'
     | '/workspace/$lessonId'
+    | '/courses'
+    | '/tracks'
     | '/courses/$courseSlug/$moduleSlug'
   id:
     | '__root__'
@@ -109,6 +131,8 @@ export interface FileRouteTypes {
     | '/tracks/$slug'
     | '/vibe/$moduleId'
     | '/workspace/$lessonId'
+    | '/courses/'
+    | '/tracks/'
     | '/courses/$courseSlug/$moduleSlug'
   fileRoutesById: FileRoutesById
 }
@@ -119,6 +143,8 @@ export interface RootRouteChildren {
   TracksSlugRoute: typeof TracksSlugRoute
   VibeModuleIdRoute: typeof VibeModuleIdRoute
   WorkspaceLessonIdRoute: typeof WorkspaceLessonIdRoute
+  CoursesIndexRoute: typeof CoursesIndexRoute
+  TracksIndexRoute: typeof TracksIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -137,11 +163,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/courses/': {
+      id: '/courses/'
+      path: '/courses'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof CoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/courses/$courseSlug': {
       id: '/courses/$courseSlug'
       path: '/courses/$courseSlug'
       fullPath: '/courses/$courseSlug'
       preLoaderRoute: typeof CoursesCourseSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tracks/': {
+      id: '/tracks/'
+      path: '/tracks'
+      fullPath: '/tracks/'
+      preLoaderRoute: typeof TracksIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tracks/$slug': {
@@ -193,6 +233,8 @@ const rootRouteChildren: RootRouteChildren = {
   TracksSlugRoute: TracksSlugRoute,
   VibeModuleIdRoute: VibeModuleIdRoute,
   WorkspaceLessonIdRoute: WorkspaceLessonIdRoute,
+  CoursesIndexRoute: CoursesIndexRoute,
+  TracksIndexRoute: TracksIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
