@@ -3,8 +3,10 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { LessonContentSchema, VibeCodingSpecSchema } from "@/content/schema/module-schema";
-import type { LessonContentSchema as LessonContentSchemaType } from "@/content/schema/module-schema";
-import type { VibeCodingSpecSchema as VibeCodingSpecSchemaType } from "@/content/schema/module-schema";
+import type { z } from "zod";
+
+type LessonContentSchemaType = z.infer<typeof LessonContentSchema>;
+type VibeCodingSpecSchemaType = z.infer<typeof VibeCodingSpecSchema>;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 

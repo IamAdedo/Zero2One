@@ -37,3 +37,16 @@ export const CourseSchema = z.object({
 
 export type CareerTrack = z.infer<typeof CareerTrackSchema>;
 export type Course = z.infer<typeof CourseSchema>;
+
+export type MicroModule = {
+  id: string;
+  slug: string;
+  title: string;
+  lesson: {
+    contentMd: string;
+    demoCode?: Record<string, string>;
+  };
+  drill: {
+    starterCode: Record<string, string>;
+  };
+};

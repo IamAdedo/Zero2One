@@ -10,7 +10,7 @@ export function evaluatePlacementChallenge(
   for (const test of challenge.testSuiteJson.tests) {
     totalWeight += test.weight;
     try {
-      const fn = new Function("code", `"use strict"; return (() => { ${test.assert} })()`);
+      const fn = new Function("code", `"use strict"; return (() => { ${test.code} })()`);
       const result = fn(submittedCode);
       if (result === true) weightedScore += test.weight;
     } catch {

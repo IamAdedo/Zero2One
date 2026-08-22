@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, FlaskConical, Flame, Terminal, Trophy, Zap } from "lucide-react";
 import { tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";

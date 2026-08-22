@@ -1,20 +1,25 @@
 import type { ExecutionRequest, ExecutionResponse, TestResult } from "./types";
 
-let pyodidePromise: Promise<{
-  loadPyodide: (options: { indexURL: string }) => Promise<{
-    runPython: (code: string) => unknown;
-    setStdout: (opts: { batched: (s: string) => void }) => void;
-    setStderr: (opts: { batched: (s: string) => void }) => void;
-  }>;
-}> | null = null;
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.mjs";
+
+type PyodideInstance = {
+  runPython: (code: string) => unknown;
+  setStdout: (opts: { batched: (s: string) => void }) => void;
+  setStderr: (opts: { batched: (s: string) => void }) => void;
+};
+
+type PyodideModule = {
+  loadPyodide: (options: { indexURL: string }) => Promise<PyodideInstance>;
+};
+
+let pyodidePromise: Promise<PyodideModule> | null = null;
 
 async function getPyodide() {
   if (!pyodidePromise) {
-    pyodidePromise = import("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js").then(
-      (mod) => mod.loadPyodide,
-    );
+    pyodidePromise = import(/* @vite-ignore */ PYODIDE_URL) as Promise<PyodideModule>;
   }
-  return pyodidePromise;
+  const mod = await pyodidePromise;
+  return mod.loadPyodide;
 }
 
 export async function runPythonExecution(request: ExecutionRequest): Promise<ExecutionResponse> {

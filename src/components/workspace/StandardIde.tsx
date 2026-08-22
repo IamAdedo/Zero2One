@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Markdown } from "@/components/Markdown";
-import { runExecution, type ExecutionResponse } from "@/lib/runner";
+import { runExecution, type ExecutionResponse, type TestResult } from "@/lib/runner";
 import { runnerLabel } from "@/lib/runners";
 import { awardPass, useProfile } from "@/lib/progress";
 import type { Lesson, Module } from "@/data/curriculum";
@@ -232,7 +232,7 @@ function ConsolePane({
             {outcome.logs.join("\n")}
           </pre>
         ) : null}
-        {outcome?.results.map((r) => (
+        {outcome?.testResults.map((r: TestResult) => (
           <div key={r.name} className="flex items-start gap-2">
             {r.passed ? (
               <CheckCircle2 className="mt-0.5 size-4 text-primary" />
@@ -244,7 +244,7 @@ function ConsolePane({
                 {r.name}
                 {r.hidden ? " (hidden)" : ""}
               </p>
-              {r.message && <p className="text-muted-foreground">{r.message}</p>}
+              {r.error && <p className="text-muted-foreground">{r.error}</p>}
             </div>
           </div>
         ))}
