@@ -1,11 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Check, Clock, Lock, Rocket, Target, Terminal, Trophy } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { ArrowLeft, BookOpen, Check, Clock, Lock, Rocket, Search, Target, Trophy } from "lucide-react";
 import { getCourse, courses } from "@/data/courses";
-import { getModules, getLessons } from "@/data/curriculum";
+import { getModules, getLessons, modules } from "@/data/curriculum";
 import { useProfile } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/courses/$courseSlug")({
   loader: ({ params }) => {
@@ -42,9 +43,13 @@ function Fallback() {
   );
 }
 
+type Filter = "all" | "lesson" | "drill" | "capstone";
+
 function CoursePage() {
   const { course } = Route.useLoaderData();
   const { profile } = useProfile();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
 
   const courseModules = useMemo(() => {
     return modules
@@ -60,6 +65,18 @@ function CoursePage() {
     const percent = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
     return { totalLessons, completedLessons, percent };
   }, [courseModules, profile.completed]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return courseModules.filter((m) => {
+      if (filter === "lesson" && (m.isCapstone || m.isDrill)) return false;
+      if (filter === "drill" && !m.isDrill) return false;
+      if (filter === "capstone" && !m.isCapstone) return false;
+      if (q && !m.title.toLowerCase().includes(q) && !m.description.toLowerCase().includes(q))
+        return false;
+      return true;
+    });
+  }, [courseModules, filter, query]);
 
   return (
     <main className="min-h-screen bg-background">
@@ -105,14 +122,48 @@ function CoursePage() {
         </div>
 
         <section className="mt-12">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Module map</h2>
-            <span className="font-mono text-xs text-muted-foreground">
-              {courseModules.length} modules
-            </span>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-display text-lg font-semibold">Module map</h2>
+              <p className="text-xs text-muted-foreground">
+                {courseModules.length} modules
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search modules..."
+                  className="pl-9"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <div className="flex rounded-lg border border-border p-1">
+                {([
+                  { key: "all", label: "All" },
+                  { key: "lesson", label: "Lessons" },
+                  { key: "drill", label: "Drills" },
+                  { key: "capstone", label: "Capstones" },
+                ] as Array<{ key: Filter; label: string }>).map((tab) => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setFilter(tab.key)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      filter === tab.key
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
+
           <ol className="mt-5 space-y-3">
-            {courseModules.map((m, idx) => {
+            {filtered.map((m, idx) => {
               const moduleLessons = getLessons(m.id);
               const done = moduleLessons.filter((l) => profile.completed[l.id]).length;
               const nextLesson =
@@ -124,7 +175,7 @@ function CoursePage() {
               return (
                 <li
                   key={m.id}
-                  className="surface-panel flex items-center gap-4 p-4 transition hover:border-primary/50"
+                  className="surface-panel flex flex-col gap-4 p-4 transition hover:border-primary/50 sm:flex-row sm:items-center"
                 >
                   <span className="w-8 font-mono text-sm text-muted-foreground">
                     {String(idx + 1).padStart(2, "0")}
@@ -175,6 +226,11 @@ function CoursePage() {
                 </li>
               );
             })}
+            {filtered.length === 0 && (
+              <li className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                No modules match your search or filter.
+              </li>
+            )}
           </ol>
         </section>
       </div>

@@ -7,6 +7,7 @@ import {
   Flame,
   Lock,
   Rocket,
+  Search,
   Target,
   Timer,
   Trophy,
@@ -16,6 +17,7 @@ import { getLessons, getModules, getTrack, tracks } from "@/data/curriculum";
 import { applyPlacement, useProfile, type PlacementMode } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/tracks/$slug")({
@@ -54,11 +56,15 @@ function Fallback({ message }: { message: string }) {
   );
 }
 
+type Filter = "all" | "lesson" | "drill" | "capstone";
+
 function TrackPage() {
   const { track } = Route.useLoaderData();
   const { profile, update } = useProfile();
   const trackModules = getModules(track.id);
   const [showPlacement, setShowPlacement] = useState(true);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
   const placement = profile.placement[track.id];
   const index = tracks.findIndex((t) => t.id === track.id) + 1;
 
@@ -72,6 +78,18 @@ function TrackPage() {
     const percent = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
     return { totalLessons, completedLessons, capstones, drills, percent };
   }, [trackModules, profile.completed]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return trackModules.filter((m) => {
+      if (filter === "lesson" && (m.isCapstone || m.isDrill)) return false;
+      if (filter === "drill" && !m.isDrill) return false;
+      if (filter === "capstone" && !m.isCapstone) return false;
+      if (q && !m.title.toLowerCase().includes(q) && !m.description.toLowerCase().includes(q))
+        return false;
+      return true;
+    });
+  }, [trackModules, filter, query]);
 
   function choose(mode: PlacementMode) {
     const cleared =
@@ -103,6 +121,16 @@ function TrackPage() {
             </p>
             <h1 className="mt-3 text-4xl font-bold">{track.title}</h1>
             <p className="mt-4 max-w-2xl text-muted-foreground">{track.description}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {track.stack.map((s) => (
+                <span
+                  key={s}
+                  className="rounded border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                >
+                  {s}
+                </span>
+              ))}
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge variant="secondary" className="font-mono">
@@ -119,7 +147,7 @@ function TrackPage() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Published modules" value={trackModules.length} />
           <Stat label="Lessons available" value={stats.totalLessons} />
           <Stat label="Completed" value={`${stats.completedLessons} / ${stats.totalLessons}`} />
@@ -168,14 +196,48 @@ function TrackPage() {
         )}
 
         <section className="mt-12">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Module map</h2>
-            <span className="font-mono text-xs text-muted-foreground">
-              {trackModules.length} of 50 published
-            </span>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-display text-lg font-semibold">Module map</h2>
+              <p className="text-xs text-muted-foreground">
+                {trackModules.length} of 50 published
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search modules..."
+                  className="pl-9"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <div className="flex rounded-lg border border-border p-1">
+                {([
+                  { key: "all", label: "All" },
+                  { key: "lesson", label: "Lessons" },
+                  { key: "drill", label: "Drills" },
+                  { key: "capstone", label: "Capstones" },
+                ] as Array<{ key: Filter; label: string }>).map((tab) => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setFilter(tab.key)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      filter === tab.key
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
+
           <ol className="mt-5 space-y-3">
-            {trackModules.map((m) => {
+            {filtered.map((m) => {
               const moduleLessons = getLessons(m.id);
               const done = moduleLessons.filter((l) => profile.completed[l.id]).length;
               const nextLesson =
@@ -189,7 +251,7 @@ function TrackPage() {
               return (
                 <li
                   key={m.id}
-                  className="surface-panel flex items-center gap-4 p-4 transition hover:border-primary/50"
+                  className="surface-panel flex flex-col gap-4 p-4 transition hover:border-primary/50 sm:flex-row sm:items-center"
                 >
                   <span className="w-8 font-mono text-sm text-muted-foreground">
                     {String(m.order).padStart(2, "0")}
@@ -249,6 +311,11 @@ function TrackPage() {
                 </li>
               );
             })}
+            {filtered.length === 0 && (
+              <li className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                No modules match your search or filter.
+              </li>
+            )}
           </ol>
         </section>
       </div>
