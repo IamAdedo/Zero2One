@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { FlaskConical, Terminal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { tracks } from "@/data/curriculum";
@@ -70,9 +71,10 @@ export function CatalogExplorer() {
       {activeTab === "TRACKS" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {tracks.map((track, i) => (
-            <a
+            <Link
               key={track.id}
-              href={`/tracks/${track.slug}`}
+              to="/tracks/$slug"
+              params={{ slug: track.slug }}
               className="surface-panel group flex flex-col rounded-xl border border-slate-800 bg-slate-950/60 p-6 transition-all hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/10"
             >
               <div className="flex items-center justify-between">
@@ -105,7 +107,7 @@ export function CatalogExplorer() {
                   View Path →
                 </span>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       )}
@@ -113,9 +115,10 @@ export function CatalogExplorer() {
       {activeTab === "COURSES" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {COURSES.map((course) => (
-            <a
+            <Link
               key={course.id}
-              href={`/courses/${course.slug}/module-01`}
+              to="/courses/$courseSlug/$moduleSlug"
+              params={{ courseSlug: course.slug, moduleSlug: "module-01" }}
               className="surface-panel group rounded-xl border border-slate-800 bg-slate-950/60 p-6 transition-all hover:border-slate-700"
             >
               <div className="flex items-center justify-between">
@@ -130,7 +133,7 @@ export function CatalogExplorer() {
                   Start Course →
                 </span>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       )}
