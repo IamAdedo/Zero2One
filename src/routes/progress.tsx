@@ -91,7 +91,11 @@ function ProgressPage() {
           <Link to="/progress" className="text-primary">
             Progress
           </Link>
-          <Link to="/courses/javascript-fundamentals" className="hover:text-primary">
+          <Link
+            to="/courses/$courseSlug"
+            params={{ courseSlug: "javascript-fundamentals" }}
+            className="hover:text-primary"
+          >
             Courses
           </Link>
         </nav>
