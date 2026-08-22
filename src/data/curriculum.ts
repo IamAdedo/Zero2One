@@ -20,7 +20,9 @@ export type Lesson = {
   language: string;
   runner: RunnerType;
   tests: TestCase[];
+  isCapstone?: boolean;
 };
+
 
 export type VibeSpec = {
   prd: string;
@@ -475,9 +477,7 @@ const javascriptFundamentalsLessons: Lesson[] = [
 
 export const lessons: Lesson[] = [
   ...javascriptFundamentalsLessons,
-  ...modernFrontendLessons,
-  ...devopsCloudLessons,
-  ...aiAppliedMlLessons,
+
   {
     id: "t1-m1-l1",
     moduleId: "t1-m1",

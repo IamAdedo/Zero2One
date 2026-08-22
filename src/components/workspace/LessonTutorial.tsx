@@ -39,7 +39,7 @@ export function LessonTutorial({
         <div className="mb-8 flex items-center justify-between gap-3">
           {previous ? (
             <Button asChild variant="outline" size="sm">
-              <Link to="/workspace/$lessonId" params={{ lessonId: previous.id }}>
+              <Link to="/workspace/$lessonId" params={{ lessonId: previous.id }} search={{ phase: "lesson" }}>
                 <ChevronLeft className="size-4" />
                 Previous
               </Link>
@@ -50,7 +50,7 @@ export function LessonTutorial({
           {next ? (
             <Button asChild={canNavigateNext} size="sm" disabled={!canNavigateNext}>
               {canNavigateNext ? (
-                <Link to="/workspace/$lessonId" params={{ lessonId: next.id }}>
+                <Link to="/workspace/$lessonId" params={{ lessonId: next.id }} search={{ phase: "lesson" }}>
                   Next
                   <ChevronRight className="size-4" />
                 </Link>
@@ -152,7 +152,7 @@ export function LessonTutorial({
         <div className="mt-10 flex items-center justify-between gap-3 border-t border-border pt-6">
           {previous ? (
             <Button asChild variant="outline">
-              <Link to="/workspace/$lessonId" params={{ lessonId: previous.id }}>
+              <Link to="/workspace/$lessonId" params={{ lessonId: previous.id }} search={{ phase: "lesson" }}>
                 <ChevronLeft className="size-4" />
                 Previous lesson
               </Link>
@@ -163,7 +163,7 @@ export function LessonTutorial({
           {next ? (
             <Button asChild={canNavigateNext} disabled={!canNavigateNext}>
               {canNavigateNext ? (
-                <Link to="/workspace/$lessonId" params={{ lessonId: next.id }}>
+                <Link to="/workspace/$lessonId" params={{ lessonId: next.id }} search={{ phase: "lesson" }}>
                   Next lesson
                   <ChevronRight className="size-4" />
                 </Link>
