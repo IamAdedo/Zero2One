@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Terminal } from "lucide-react";
+import { ChartNoAxesCombined } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function HeaderNav() {
@@ -49,13 +49,27 @@ export function HeaderNav() {
         </Link>
 
         <nav className="hidden space-x-8 text-sm font-medium text-muted-foreground md:flex">
-          <a href="#tracks" className="hover:text-primary transition-colors">Tracks</a>
-          <a href="#courses" className="hover:text-primary transition-colors">Courses</a>
-          <a href="#pedagogy" className="hover:text-primary transition-colors">Methodology</a>
-          <a href="#placement" className="hover:text-primary transition-colors">Placement Test</a>
+          <a href="#tracks" className="hover:text-primary transition-colors">
+            Tracks
+          </a>
+          <a href="#courses" className="hover:text-primary transition-colors">
+            Courses
+          </a>
+          <a href="#pedagogy" className="hover:text-primary transition-colors">
+            Methodology
+          </a>
+          <a href="#placement" className="hover:text-primary transition-colors">
+            Placement Test
+          </a>
         </nav>
 
         <div className="flex items-center gap-3">
+          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+            <Link to="/progress">
+              <ChartNoAxesCombined className="size-4" />
+              Progress
+            </Link>
+          </Button>
           <Button asChild size="sm">
             <Link to="/tracks/$slug" params={{ slug: "go-react-fullstack" }}>
               Start Learning
