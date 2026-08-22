@@ -200,7 +200,7 @@ export const modules: Module[] = [
   ...buildModules("t7", t7Titles),
 ];
 
-const vibeSpecs: Record<string, VibeSpec> = {
+export const vibeSpecs: Record<string, VibeSpec> = {
   "t7-m1": {
     prd: `# PRD — Pricing Section\n\n**Goal:** a responsive pricing section for a developer tool.\n\n## Requirements\n1. Three tiers: Hobby, Pro, Team.\n2. Monthly/annual toggle, annual shows a 20% discount.\n3. The Pro tier is visually highlighted as recommended.\n4. Fully keyboard accessible and responsive at 375px and 1440px.`,
     systemRules: `# .cursorrules\n- TypeScript strict, no \`any\`.\n- Tailwind utility classes only; no inline style objects.\n- No new dependencies.\n- Components are pure and exported by name.\n- Never invent an API that is not in the PRD.`,

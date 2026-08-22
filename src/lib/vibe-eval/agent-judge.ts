@@ -46,7 +46,7 @@ export async function evaluateVibeSubmission(
   try {
     const judgeResponse = await callLlmJudge({
       prompt: request.evalCriteria.rubricPrompt,
-      generatedCodeMap: request.generatedCodeMap,
+      generatedCodeMap: request.generatedCodeMap ?? {},
     });
 
     score = judgeResponse.score;

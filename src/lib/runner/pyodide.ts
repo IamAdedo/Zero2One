@@ -10,9 +10,7 @@ let pyodidePromise: Promise<{
 
 async function getPyodide() {
   if (!pyodidePromise) {
-    pyodidePromise = import("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js").then(
-      (mod) => mod.loadPyodide,
-    );
+    pyodidePromise = import(/* @vite-ignore */ PYODIDE_URL) as Promise<PyodideModule>;
   }
   return pyodidePromise;
 }

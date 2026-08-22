@@ -9,3 +9,5 @@ export async function runExecution(request: ExecutionRequest): Promise<Execution
 
   return runWebContainerExecution(request);
 }
+
+export type { ExecutionRequest, ExecutionResponse, TestResult } from "./types";
