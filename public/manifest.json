@@ -1,0 +1,23 @@
+{
+  "name": "Zero2One — Test-Driven Engineering Academy",
+  "short_name": "Zero2One",
+  "description": "From zero knowledge to professional systems engineering mastery. Seven tracks, 350+ micro-modules, in-browser execution and hidden-spec grading.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#22d3ee",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

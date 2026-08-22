@@ -54,3 +54,34 @@ export type SeedPayload = {
   vibeSpecs: SeedVibeSpec[];
   achievements: SeedAchievement[];
 };
+
+export const PathwayTypeEnum = ["TRACK", "COURSE"] as const;
+export type PathwayType = (typeof PathwayTypeEnum)[number];
+
+export const CourseCategoryEnum = ["BACKEND", "FRONTEND", "DEVOPS", "AI_ENGINEERING", "SYSTEMS"] as const;
+export type CourseCategory = (typeof CourseCategoryEnum)[number];
+
+export const CareerTrackSchema = {
+  id: "",
+  slug: "",
+  title: "",
+  description: "",
+  targetRole: "",
+  courseIds: [],
+  estimatedHours: 0,
+  totalModules: 0,
+  badgeUrl: "",
+};
+
+export const CourseSchema = {
+  id: "",
+  slug: "",
+  title: "",
+  technology: "",
+  category: "FRONTEND",
+  description: "",
+  moduleIds: [],
+  checkpointModuleIds: [],
+  estimatedMinutes: 0,
+  icon: "",
+};
