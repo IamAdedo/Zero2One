@@ -1,7 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Clock, Lock, Rocket, Target, Terminal, Trophy } from "lucide-react";
+import { useMemo } from "react";
 import { getCourse, courses } from "@/data/courses";
-import { getModules, modules, getLessons } from "@/data/curriculum";
+import { getModules, getLessons } from "@/data/curriculum";
+import { useProfile } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -42,61 +44,140 @@ function Fallback() {
 
 function CoursePage() {
   const { course } = Route.useLoaderData();
-  const courseModules = modules
-    .filter((m) => course.moduleIds.includes(m.id))
-    .sort((a, b) => a.order - b.order);
+  const { profile } = useProfile();
+
+  const courseModules = useMemo(() => {
+    return modules
+      .filter((m) => course.moduleIds.includes(m.id))
+      .sort((a, b) => a.order - b.order);
+  }, [course.moduleIds]);
+
+  const stats = useMemo(() => {
+    const totalLessons = courseModules.flatMap((m) => getLessons(m.id)).length;
+    const completedLessons = courseModules
+      .flatMap((m) => getLessons(m.id))
+      .filter((l) => profile.completed[l.id]).length;
+    const percent = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
+    return { totalLessons, completedLessons, percent };
+  }, [courseModules, profile.completed]);
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <Button asChild variant="ghost" size="sm" className="mb-6">
-        <Link to="/">
-          <ArrowLeft className="size-4" /> Catalog
-        </Link>
-      </Button>
+    <main className="min-h-screen bg-background">
+      <div className="mx-auto max-w-5xl px-6 py-12">
+        <Button asChild variant="ghost" size="sm" className="mb-6">
+          <Link to="/courses/">
+            <ArrowLeft className="size-4" /> Courses
+          </Link>
+        </Button>
 
-      <div className="flex items-center gap-3">
-        <Badge variant="secondary" className="font-mono">
-          {course.category}
-        </Badge>
-        <Badge variant="outline" className="font-mono">
-          {course.technology}
-        </Badge>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-3">
+              <Badge variant="secondary" className="font-mono">
+                {course.category}
+              </Badge>
+              <Badge variant="outline" className="font-mono">
+                {course.technology}
+              </Badge>
+            </div>
+            <h1 className="mt-3 text-4xl font-bold">{course.title}</h1>
+            <p className="mt-4 max-w-2xl text-muted-foreground">{course.description}</p>
+            <p className="mt-2 font-mono text-xs text-muted-foreground">
+              ~{course.estimatedMinutes} minutes • {course.moduleIds.length} modules
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Badge variant="secondary" className="font-mono">
+              <Clock className="mr-1 size-3.5" />
+              {stats.percent}% complete
+            </Badge>
+            <Badge variant="outline" className="font-mono">
+              {stats.completedLessons}/{stats.totalLessons} lessons
+            </Badge>
+          </div>
+        </div>
+
+        <div className="mt-6 h-2 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-all"
+            style={{ width: `${stats.percent}%` }}
+          />
+        </div>
+
+        <section className="mt-12">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold">Module map</h2>
+            <span className="font-mono text-xs text-muted-foreground">
+              {courseModules.length} modules
+            </span>
+          </div>
+          <ol className="mt-5 space-y-3">
+            {courseModules.map((m, idx) => {
+              const moduleLessons = getLessons(m.id);
+              const done = moduleLessons.filter((l) => profile.completed[l.id]).length;
+              const nextLesson =
+                moduleLessons.find((l) => !profile.completed[l.id]) ?? moduleLessons[0];
+              const moduleProgress = moduleLessons.length
+                ? Math.round((done / moduleLessons.length) * 100)
+                : 0;
+
+              return (
+                <li
+                  key={m.id}
+                  className="surface-panel flex items-center gap-4 p-4 transition hover:border-primary/50"
+                >
+                  <span className="w-8 font-mono text-sm text-muted-foreground">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 font-medium">
+                      {m.title}
+                      {m.isCapstone && <Trophy className="size-4 text-accent" />}
+                      {m.isDrill && <Target className="size-4 text-destructive" />}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{m.description}</p>
+                    {moduleLessons.length > 0 && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full rounded-full bg-primary transition-all"
+                            style={{ width: `${moduleProgress}%` }}
+                          />
+                        </div>
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          {done}/{moduleLessons.length}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  {moduleLessons.length > 0 ? (
+                    <Button asChild size="sm">
+                      <Link
+                        to="/courses/$courseSlug/$moduleSlug"
+                        params={{
+                          courseSlug: course.slug,
+                          moduleSlug: m.id,
+                        }}
+                      >
+                        {done === moduleLessons.length ? (
+                          <Check className="size-3.5" />
+                        ) : (
+                          <Rocket className="size-3.5" />
+                        )}
+                        Open
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Badge variant="outline" className="gap-1 font-mono text-xs">
+                      <Lock className="size-3" /> locked
+                    </Badge>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       </div>
-      <h1 className="mt-3 text-4xl font-bold">{course.title}</h1>
-      <p className="mt-4 max-w-2xl text-muted-foreground">{course.description}</p>
-      <p className="mt-2 font-mono text-xs text-muted-foreground">
-        ~{course.estimatedMinutes} minutes • {course.moduleIds.length} modules
-      </p>
-
-      <section className="mt-12">
-        <h2 className="font-display text-lg font-semibold">Module map</h2>
-        <ol className="mt-5 space-y-3">
-          {courseModules.map((m) => {
-            const moduleLessons = getLessons(m.id);
-            return (
-              <li key={m.id} className="surface-panel flex items-center gap-4 p-4">
-                <span className="w-8 font-mono text-sm text-muted-foreground">
-                  {String(m.order).padStart(2, "0")}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{m.title}</p>
-                  <p className="truncate text-xs text-muted-foreground">{m.description}</p>
-                </div>
-                {moduleLessons.length > 0 && (
-                  <Button asChild size="sm">
-                    <Link
-                      to="/courses/$courseSlug/$moduleSlug"
-                      params={{ courseSlug: course.slug, moduleSlug: m.id }}
-                    >
-                      Open
-                    </Link>
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
     </main>
   );
 }
