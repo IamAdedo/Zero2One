@@ -1,0 +1,17 @@
+{
+  "trackId": "t1",
+  "sequenceOrder": 1,
+  "title": "Go Syntax & The Type System",
+  "description": "Static typing, zero values, and the discipline of explicit declarations.",
+  "isCapstone": false,
+  "contentMd": "## Types are documentation\n\nEvery value in Go has a type. The compiler checks your contracts before the code runs.\n\n### Task\nImplement `sum(numbers)` so that it returns the total of an array of numbers, and `0` for an empty array.",
+  "starterCode": "function sum(numbers) {\n  // TODO: return the total\n}\n\nmodule.exports = { sum };\n",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "sums a list", "code": "sum([1,2,3]) === 6", "isHidden": false },
+      { "name": "empty list is zero", "code": "sum([]) === 0", "isHidden": false },
+      { "name": "handles negatives", "code": "sum([-4, 2]) === -2", "isHidden": true }
+    ]
+  }
+}

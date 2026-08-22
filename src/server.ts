@@ -49,7 +49,8 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const secure = await secureCrossOriginHeaders(request, response);
+      return await normalizeCatastrophicSsrResponse(secure);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
@@ -59,3 +60,29 @@ export default {
     }
   },
 };
+
+const CROSS_ORIGIN_HEADERS = {
+  "cross-origin-embedder-policy": "require-corp",
+  "cross-origin-opener-policy": "same-origin",
+} as const;
+
+async function secureCrossOriginHeaders(request: Request, response: Response): Promise<Response> {
+  const accept = request.headers.get("accept") ?? "";
+  const wantsHtml = accept.includes("text/html");
+  const isNavigation = request.method === "GET" && wantsHtml;
+
+  if (!isNavigation) {
+    return response;
+  }
+
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(CROSS_ORIGIN_HEADERS)) {
+    headers.set(key, value);
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
