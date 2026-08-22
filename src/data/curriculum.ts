@@ -1,9 +1,5 @@
 export type TrackType =
-  | "language"
-  | "role_frontend"
-  | "role_backend"
-  | "role_fullstack"
-  | "vibe_coding";
+  "language" | "role_frontend" | "role_backend" | "role_fullstack" | "vibe_coding";
 
 export type RunnerType = "webcontainer" | "pyodide" | "wasm" | "judge0";
 
@@ -189,6 +185,19 @@ const t7Titles = [
   "Capstone: 48-Hour SaaS Launch",
 ];
 
+const t3Titles = [
+  "JavaScript Values & Variables",
+  "JavaScript Functions",
+  "Arrays & Iteration",
+  "Objects & Destructuring",
+  "Conditions & Control Flow",
+  "Strings & Template Literals",
+  "Async JavaScript",
+  "Errors & Debugging",
+  "Modules & Imports",
+  "DOM Events & State",
+];
+
 function buildModules(trackId: string, titles: string[]): Module[] {
   return titles.map((title, i) => {
     const order = i + 1;
@@ -213,6 +222,7 @@ function buildModules(trackId: string, titles: string[]): Module[] {
 export const modules: Module[] = [
   ...buildModules("t1", t1Titles),
   ...buildModules("t2", t2Titles),
+  ...buildModules("t3", t3Titles),
   ...buildModules("t7", t7Titles),
 ];
 
@@ -231,7 +241,192 @@ export const vibeSpecs: Record<string, VibeSpec> = {
   },
 };
 
+const javascriptFundamentalsLessons: Lesson[] = [
+  {
+    id: "t3-m1-l1",
+    moduleId: "t3-m1",
+    order: 1,
+    title: "Values, Variables & Types",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Store a score\n\nImplement `createScore(name, points)` to return an object with `name`, `points`, and `passed`, where passed is true for 50 points or more.",
+    starterCode:
+      "function createScore(name, points) {\n  // TODO\n}\n\nmodule.exports = { createScore };\n",
+    tests: [
+      {
+        name: "keeps values",
+        assert: "createScore('Ada', 50).name === 'Ada' && createScore('Ada', 50).points === 50",
+      },
+      {
+        name: "calculates passed",
+        assert: "createScore('Ada', 50).passed === true && createScore('Ada', 49).passed === false",
+      },
+    ],
+  },
+  {
+    id: "t3-m2-l1",
+    moduleId: "t3-m2",
+    order: 1,
+    title: "Functions Return Useful Values",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Reusable functions\n\nImplement `formatGreeting(name)` to return `Hello, NAME!`, trimming surrounding whitespace. An empty name should return `Hello there!`.",
+    starterCode:
+      "function formatGreeting(name) {\n  // TODO\n}\n\nmodule.exports = { formatGreeting };\n",
+    tests: [
+      { name: "formats a name", assert: "formatGreeting(' Ada ') === 'Hello, Ada!'" },
+      { name: "handles empty input", assert: "formatGreeting('') === 'Hello there!'" },
+    ],
+  },
+  {
+    id: "t3-m3-l1",
+    moduleId: "t3-m3",
+    order: 1,
+    title: "Arrays: Transform Without Mutating",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Work with a list\n\nImplement `doubleAll(numbers)` to return a new array where every number is doubled. Do not modify the original array.",
+    starterCode: "function doubleAll(numbers) {\n  // TODO\n}\n\nmodule.exports = { doubleAll };\n",
+    tests: [
+      {
+        name: "doubles items",
+        assert: "JSON.stringify(doubleAll([1, 2, 3])) === JSON.stringify([2, 4, 6])",
+      },
+      {
+        name: "keeps source intact",
+        assert: "(() => { const a = [2]; doubleAll(a); return a[0] === 2; })()",
+      },
+    ],
+  },
+  {
+    id: "t3-m4-l1",
+    moduleId: "t3-m4",
+    order: 1,
+    title: "Objects & Destructuring",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Read object data\n\nImplement `displayUser(user)` to return `NAME (ROLE)`. Use `member` as the role when it is missing.",
+    starterCode:
+      "function displayUser(user) {\n  // TODO\n}\n\nmodule.exports = { displayUser };\n",
+    tests: [
+      {
+        name: "uses supplied role",
+        assert: "displayUser({ name: 'Ada', role: 'admin' }) === 'Ada (admin)'",
+      },
+      { name: "uses fallback role", assert: "displayUser({ name: 'Sam' }) === 'Sam (member)'" },
+    ],
+  },
+  {
+    id: "t3-m5-l1",
+    moduleId: "t3-m5",
+    order: 1,
+    title: "Conditions & Guard Clauses",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Make a decision\n\nImplement `shippingCost(total)` to return 0 for orders of 50 or more, 5 for positive smaller orders, and `invalid` for zero or negative totals.",
+    starterCode:
+      "function shippingCost(total) {\n  // TODO\n}\n\nmodule.exports = { shippingCost };\n",
+    tests: [
+      { name: "gives free shipping", assert: "shippingCost(50) === 0" },
+      { name: "guards invalid totals", assert: "shippingCost(0) === 'invalid'" },
+    ],
+  },
+  {
+    id: "t3-m6-l1",
+    moduleId: "t3-m6",
+    order: 1,
+    title: "Strings & Template Literals",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Build readable output\n\nImplement `slugify(title)` to trim text, lowercase it, and join whitespace-separated words with hyphens.",
+    starterCode: "function slugify(title) {\n  // TODO\n}\n\nmodule.exports = { slugify };\n",
+    tests: [
+      {
+        name: "creates a slug",
+        assert: "slugify('Learn JavaScript Today') === 'learn-javascript-today'",
+      },
+      { name: "collapses whitespace", assert: "slugify('  one   two ') === 'one-two'" },
+    ],
+  },
+  {
+    id: "t3-m7-l1",
+    moduleId: "t3-m7",
+    order: 1,
+    title: "Promises & Async/Await",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Await asynchronous work\n\nImplement async `getFirst(items)` that resolves to the first item, or `null` for an empty list.",
+    starterCode:
+      "async function getFirst(items) {\n  // TODO\n}\n\nmodule.exports = { getFirst };\n",
+    tests: [
+      {
+        name: "resolves the first item",
+        assert: "getFirst(['a', 'b']).then(value => value === 'a')",
+      },
+      { name: "handles an empty list", assert: "getFirst([]).then(value => value === null)" },
+    ],
+  },
+  {
+    id: "t3-m8-l1",
+    moduleId: "t3-m8",
+    order: 1,
+    title: "Errors & Safe Parsing",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Handle invalid input\n\nImplement `safeParse(json)` to return parsed JSON, or `null` instead of throwing for invalid JSON.",
+    starterCode: "function safeParse(json) {\n  // TODO\n}\n\nmodule.exports = { safeParse };\n",
+    tests: [
+      { name: "parses valid JSON", assert: "safeParse('{\\\"ok\\\":true}').ok === true" },
+      { name: "does not throw", assert: "safeParse('not json') === null" },
+    ],
+  },
+  {
+    id: "t3-m9-l1",
+    moduleId: "t3-m9",
+    order: 1,
+    title: "Named Exports",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Build a tiny utility module\n\nImplement `add` and `subtract` as named values in `module.exports`.",
+    starterCode:
+      "function add(a, b) {\n  // TODO\n}\n\nfunction subtract(a, b) {\n  // TODO\n}\n\nmodule.exports = { add, subtract };\n",
+    tests: [
+      { name: "adds values", assert: "add(2, 3) === 5" },
+      { name: "subtracts values", assert: "subtract(7, 3) === 4" },
+    ],
+  },
+  {
+    id: "t3-m10-l1",
+    moduleId: "t3-m10",
+    order: 1,
+    title: "Event State Updates",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd:
+      "## Update state predictably\n\nImplement `toggleTodo(todo)` to return a new todo object with `done` flipped, without changing the original.",
+    starterCode: "function toggleTodo(todo) {\n  // TODO\n}\n\nmodule.exports = { toggleTodo };\n",
+    tests: [
+      { name: "flips done", assert: "toggleTodo({ title: 'Read', done: false }).done === true" },
+      {
+        name: "does not mutate",
+        assert:
+          "(() => { const todo = { done: false }; toggleTodo(todo); return todo.done === false; })()",
+      },
+    ],
+  },
+];
+
 export const lessons: Lesson[] = [
+  ...javascriptFundamentalsLessons,
   {
     id: "t1-m1-l1",
     moduleId: "t1-m1",
@@ -274,7 +469,8 @@ export const lessons: Lesson[] = [
     tests: [
       {
         name: "copies nested data",
-        assert: "(() => { const a = { x: { y: 1 } }; const b = clone(a); b.x.y = 9; return a.x.y === 1 && b.x.y === 9; })()",
+        assert:
+          "(() => { const a = { x: { y: 1 } }; const b = clone(a); b.x.y = 9; return a.x.y === 1 && b.x.y === 9; })()",
       },
     ],
   },
@@ -288,8 +484,15 @@ export const lessons: Lesson[] = [
     contentMd: `## Reuse before allocate\n\nA memory pool reuses fixed-size blocks. Implement a \`Pool\` class with \`acquire()\` and \`release(block)\` that recycles blocks instead of creating new objects.`,
     starterCode: `class Pool {\n  constructor(size) {\n    // TODO\n  }\n\n  acquire() {\n    // TODO\n  }\n\n  release(block) {\n    // TODO\n  }\n}\n\nmodule.exports = { Pool };\n`,
     tests: [
-      { name: "acquire returns block", assert: "const p = new Pool(2); const b = p.acquire(); b !== undefined" },
-      { name: "release recycles", assert: "const p = new Pool(1); const a = p.acquire(); p.release(a); const b = p.acquire(); a === b" },
+      {
+        name: "acquire returns block",
+        assert: "const p = new Pool(2); const b = p.acquire(); b !== undefined",
+      },
+      {
+        name: "release recycles",
+        assert:
+          "const p = new Pool(1); const a = p.acquire(); p.release(a); const b = p.acquire(); a === b",
+      },
     ],
   },
   {
@@ -302,8 +505,14 @@ export const lessons: Lesson[] = [
     contentMd: `## Fan-out work\n\nGo's goroutine pool limits concurrency. Model a worker pool with a fixed number of workers consuming jobs from a shared queue.`,
     starterCode: `function createWorkerPool(workers, jobs) {\n  // TODO: return Promise that resolves when all jobs complete\n}\n\nmodule.exports = { createWorkerPool };\n`,
     tests: [
-      { name: "processes all jobs", assert: "createWorkerPool(2, [1,2,3]).then(r => r.length === 3)" },
-      { name: "preserves order", assert: "createWorkerPool(2, [1,2,3]).then(r => r[0] === 1 && r[1] === 2)" },
+      {
+        name: "processes all jobs",
+        assert: "createWorkerPool(2, [1,2,3]).then(r => r.length === 3)",
+      },
+      {
+        name: "preserves order",
+        assert: "createWorkerPool(2, [1,2,3]).then(r => r[0] === 1 && r[1] === 2)",
+      },
     ],
   },
   {
@@ -316,7 +525,11 @@ export const lessons: Lesson[] = [
     contentMd: `## Select from many sources\n\nGo's \`select\` waits on multiple channels. Implement \`multiplex(channels)\` that returns the first value from any input channel.`,
     starterCode: `function multiplex(channels) {\n  // TODO\n}\n\nmodule.exports = { multiplex };\n`,
     tests: [
-      { name: "returns first ready", assert: "const a = Promise.resolve(1); const b = Promise.resolve(2); multiplex([a, b]).then(v => v === 1)" },
+      {
+        name: "returns first ready",
+        assert:
+          "const a = Promise.resolve(1); const b = Promise.resolve(2); multiplex([a, b]).then(v => v === 1)",
+      },
     ],
   },
   {
@@ -329,8 +542,15 @@ export const lessons: Lesson[] = [
     contentMd: `## Route matching\n\nImplement a minimal \`Router\` that registers \`GET\` routes and matches them by path.`,
     starterCode: `class Router {\n  constructor() {\n    // TODO\n  }\n\n  get(path, handler) {\n    // TODO\n  }\n\n  match(method, path) {\n    // TODO\n  }\n}\n\nmodule.exports = { Router };\n`,
     tests: [
-      { name: "matches registered route", assert: "const r = new Router(); r.get('/health', () => 'ok'); r.match('GET', '/health')[1]() === 'ok'" },
-      { name: "returns 404 for unknown", assert: "const r = new Router(); r.match('GET', '/missing') === null" },
+      {
+        name: "matches registered route",
+        assert:
+          "const r = new Router(); r.get('/health', () => 'ok'); r.match('GET', '/health')[1]() === 'ok'",
+      },
+      {
+        name: "returns 404 for unknown",
+        assert: "const r = new Router(); r.match('GET', '/missing') === null",
+      },
     ],
   },
   {
@@ -343,7 +563,11 @@ export const lessons: Lesson[] = [
     contentMd: `## Wrap handlers\n\nImplement \`applyMiddleware(handler, middlewares)\` that wraps a handler with logging and timing middleware.`,
     starterCode: `function applyMiddleware(handler, middlewares) {\n  // TODO\n}\n\nmodule.exports = { applyMiddleware };\n`,
     tests: [
-      { name: "wraps handler", assert: "const h = () => 'ok'; const wrapped = applyMiddleware(h, [() => () => 'mw']); wrapped() === 'mw'" },
+      {
+        name: "wraps handler",
+        assert:
+          "const h = () => 'ok'; const wrapped = applyMiddleware(h, [() => () => 'mw']); wrapped() === 'mw'",
+      },
     ],
   },
   {
@@ -356,8 +580,14 @@ export const lessons: Lesson[] = [
     contentMd: `## Build SQL safely\n\nImplement a \`Query\` builder that supports \`select\`, \`where\`, and \`limit\` and returns a parameterized SQL string.`,
     starterCode: `class Query {\n  constructor(table) {\n    // TODO\n  }\n\n  select(fields) {\n    // TODO\n  }\n\n  where(condition) {\n    // TODO\n  }\n\n  limit(n) {\n    // TODO\n  }\n\n  toSQL() {\n    // TODO\n  }\n}\n\nmodule.exports = { Query };\n`,
     tests: [
-      { name: "builds select", assert: "new Query('users').select(['id']).toSQL().includes('SELECT id FROM users')" },
-      { name: "chains where", assert: "new Query('users').where('id = ?').toSQL().includes('WHERE id = ?')" },
+      {
+        name: "builds select",
+        assert: "new Query('users').select(['id']).toSQL().includes('SELECT id FROM users')",
+      },
+      {
+        name: "chains where",
+        assert: "new Query('users').where('id = ?').toSQL().includes('WHERE id = ?')",
+      },
     ],
   },
   {
@@ -370,7 +600,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Atomic commits\n\nImplement a \`UnitOfWork\` that defers inserts/updates and commits them in a single transaction.`,
     starterCode: `class UnitOfWork {\n  constructor() {\n    // TODO\n  }\n\n  registerNew(entity) {\n    // TODO\n  }\n\n  commit() {\n    // TODO\n  }\n}\n\nmodule.exports = { UnitOfWork };\n`,
     tests: [
-      { name: "commits entities", assert: "const u = new UnitOfWork(); u.registerNew({id:1}); u.commit().length === 1" },
+      {
+        name: "commits entities",
+        assert: "const u = new UnitOfWork(); u.registerNew({id:1}); u.commit().length === 1",
+      },
     ],
   },
   {
@@ -384,7 +617,11 @@ export const lessons: Lesson[] = [
     starterCode: `class Cache {\n  constructor(ttlMs) {\n    // TODO\n  }\n\n  get(key) {\n    // TODO\n  }\n\n  set(key, value) {\n    // TODO\n  }\n}\n\nmodule.exports = { Cache };\n`,
     tests: [
       { name: "stores value", assert: "const c = new Cache(100); c.set('a', 1); c.get('a') === 1" },
-      { name: "expires after ttl", assert: "const c = new Cache(10); c.set('a', 1); setTimeout(() => c.get('a') === undefined, 20)" },
+      {
+        name: "expires after ttl",
+        assert:
+          "const c = new Cache(10); c.set('a', 1); setTimeout(() => c.get('a') === undefined, 20)",
+      },
     ],
   },
   {
@@ -397,8 +634,14 @@ export const lessons: Lesson[] = [
     contentMd: `## Limit request rate\n\nImplement a \`RateLimiter\` that allows \`capacity\` requests and refills at \`refillRate\` per second.`,
     starterCode: `class RateLimiter {\n  constructor(capacity, refillRate) {\n    // TODO\n  }\n\n  allow() {\n    // TODO\n  }\n}\n\nmodule.exports = { RateLimiter };\n`,
     tests: [
-      { name: "allows under capacity", assert: "const r = new RateLimiter(2, 1); r.allow() && r.allow()" },
-      { name: "blocks over capacity", assert: "const r = new RateLimiter(1, 0); r.allow(); r.allow() === false" },
+      {
+        name: "allows under capacity",
+        assert: "const r = new RateLimiter(2, 1); r.allow() && r.allow()",
+      },
+      {
+        name: "blocks over capacity",
+        assert: "const r = new RateLimiter(1, 0); r.allow(); r.allow() === false",
+      },
     ],
   },
   {
@@ -411,7 +654,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Local state\n\nImplement a \`Counter\` component that increments a count and shows double the count as derived state.`,
     starterCode: `function Counter({ initial }) {\n  // TODO: return an object with increment, count, and double methods/render\n}\n\nmodule.exports = { Counter };\n`,
     tests: [
-      { name: "increments", assert: "const c = Counter({initial: 0}); c.increment(); c.count === 1" },
+      {
+        name: "increments",
+        assert: "const c = Counter({initial: 0}); c.increment(); c.count === 1",
+      },
       { name: "derives double", assert: "const c = Counter({initial: 2}); c.double === 4" },
     ],
   },
@@ -438,7 +684,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Async components on the server\n\nImplement an async \`UserProfile\` server component that fetches a user by ID and returns JSX-like markup.`,
     starterCode: `async function UserProfile({ userId }) {\n  // TODO: fetch user and return markup string\n}\n\nmodule.exports = { UserProfile };\n`,
     tests: [
-      { name: "returns markup", assert: "UserProfile({userId: 1}).then(m => m.includes('User 1'))" },
+      {
+        name: "returns markup",
+        assert: "UserProfile({userId: 1}).then(m => m.includes('User 1'))",
+      },
     ],
   },
   {
@@ -451,7 +700,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Interactivity stays client-side\n\nWrap a \`LikeButton\` in a client boundary that handles click events without server round-trips.`,
     starterCode: `function LikeButton({ onToggle }) {\n  // TODO: return element with click handler\n}\n\nmodule.exports = { LikeButton };\n`,
     tests: [
-      { name: "calls onToggle", assert: "let called = false; LikeButton(() => called = true).onclick(); called" },
+      {
+        name: "calls onToggle",
+        assert: "let called = false; LikeButton(() => called = true).onclick(); called",
+      },
     ],
   },
   {
@@ -464,7 +716,11 @@ export const lessons: Lesson[] = [
     contentMd: `## Push to all clients\n\nImplement a \`BroadcastServer\` that stores connected clients and broadcasts messages to every client.`,
     starterCode: `class BroadcastServer {\n  constructor() {\n    // TODO\n  }\n\n  connect(client) {\n    // TODO\n  }\n\n  broadcast(message) {\n    // TODO\n  }\n}\n\nmodule.exports = { BroadcastServer };\n`,
     tests: [
-      { name: "broadcasts to all", assert: "const s = new BroadcastServer(); const c1 = {send:[]}; const c2 = {send:[]}; s.connect(c1); s.connect(c2); s.broadcast('hi'); c1.send.includes('hi') && c2.send.includes('hi')" },
+      {
+        name: "broadcasts to all",
+        assert:
+          "const s = new BroadcastServer(); const c1 = {send:[]}; const c2 = {send:[]}; s.connect(c1); s.connect(c2); s.broadcast('hi'); c1.send.includes('hi') && c2.send.includes('hi')",
+      },
     ],
   },
   {
@@ -478,7 +734,10 @@ export const lessons: Lesson[] = [
     starterCode: `function handleChatMessage(type, payload) {\n  // TODO\n}\n\nmodule.exports = { handleChatMessage };\n`,
     tests: [
       { name: "normalizes chat", assert: "handleChatMessage('chat', {text:'hi'}).text === 'hi'" },
-      { name: "rejects unknown", assert: "handleChatMessage('unknown', {}).error === 'unsupported'" },
+      {
+        name: "rejects unknown",
+        assert: "handleChatMessage('unknown', {}).error === 'unsupported'",
+      },
     ],
   },
   {
@@ -491,7 +750,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Stages as strings\n\nImplement \`parseDockerStages(dockerfile)\` that returns an array of stage names from \`FROM ... AS name\` directives.`,
     starterCode: `function parseDockerStages(dockerfile) {\n  // TODO\n}\n\nmodule.exports = { parseDockerStages };\n`,
     tests: [
-      { name: "extracts stages", assert: "parseDockerStages('FROM node AS build\\nFROM build AS runtime').includes('build')" },
+      {
+        name: "extracts stages",
+        assert: "parseDockerStages('FROM node AS build\\nFROM build AS runtime').includes('build')",
+      },
     ],
   },
   {
@@ -504,7 +766,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Service dependency graph\n\nImplement \`resolveServices(compose)\` that returns services in dependency order.`,
     starterCode: `function resolveServices(compose) {\n  // TODO\n}\n\nmodule.exports = { resolveServices };\n`,
     tests: [
-      { name: "orders services", assert: "resolveServices({api:{depends_on:['db']}, db:{}})[0] === 'db'" },
+      {
+        name: "orders services",
+        assert: "resolveServices({api:{depends_on:['db']}, db:{}})[0] === 'db'",
+      },
     ],
   },
   {
@@ -517,7 +782,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Shared mutable state\n\nImplement \`detectRace(actions)\` that simulates concurrent actions and returns true if a final state is inconsistent.`,
     starterCode: `function detectRace(actions) {\n  // TODO\n}\n\nmodule.exports = { detectRace };\n`,
     tests: [
-      { name: "detects inconsistency", assert: "detectRace([{op:'inc',val:1},{op:'inc',val:2}]) === true" },
+      {
+        name: "detects inconsistency",
+        assert: "detectRace([{op:'inc',val:1},{op:'inc',val:2}]) === true",
+      },
     ],
   },
   {
@@ -530,7 +798,10 @@ export const lessons: Lesson[] = [
     contentMd: `## Unbounded listeners\n\nImplement \`findLeak(events)\` that returns true if event listeners are added without corresponding removals.`,
     starterCode: `function findLeak(events) {\n  // TODO\n}\n\nmodule.exports = { findLeak };\n`,
     tests: [
-      { name: "detects leak", assert: "findLeak([{type:'add'},{type:'add'},{type:'remove'}]) === true" },
+      {
+        name: "detects leak",
+        assert: "findLeak([{type:'add'},{type:'add'},{type:'remove'}]) === true",
+      },
     ],
   },
   {
@@ -605,7 +876,11 @@ export const lessons: Lesson[] = [
     tests: [
       { name: "increments", assert: "c = Counter(); c.increment(); str(c) == '1'" },
       { name: "decrements", assert: "c = Counter(); c.increment(); c.decrement(); str(c) == '0'" },
-      { name: "resets", assert: "c = Counter(); c.increment(); c.reset(); str(c) == '0'", hidden: true },
+      {
+        name: "resets",
+        assert: "c = Counter(); c.increment(); c.reset(); str(c) == '0'",
+        hidden: true,
+      },
     ],
   },
   {
@@ -617,9 +892,7 @@ export const lessons: Lesson[] = [
     runner: "pyodide",
     contentMd: `## Coroutines & await\n\nImplement \`wait_and_return(value, delay_ms)\` that awaits \`asyncio.sleep(delay_ms / 1000)\` and returns \`value\`.`,
     starterCode: `import asyncio\n\nasync def wait_and_return(value, delay_ms):\n    # TODO\n    pass\n`,
-    tests: [
-      { name: "returns after delay", assert: "asyncio.run(wait_and_return(42, 10)) == 42" },
-    ],
+    tests: [{ name: "returns after delay", assert: "asyncio.run(wait_and_return(42, 10)) == 42" }],
   },
   {
     id: "t2-m5-l1",
@@ -631,7 +904,11 @@ export const lessons: Lesson[] = [
     contentMd: `## Minimal API surface\n\nImplement a \`create_app()\` function that returns a FastAPI app with a single \`GET /\` route returning \`{"status": "ok"}\`.`,
     starterCode: `from fastapi import FastAPI\n\ndef create_app():\n    # TODO\n    pass\n`,
     tests: [
-      { name: "returns health json", assert: "app = create_app(); route = [r for r in app.routes if getattr(r, 'path', '') == '/'][0]; route.endpoint()['status'] == 'ok'" },
+      {
+        name: "returns health json",
+        assert:
+          "app = create_app(); route = [r for r in app.routes if getattr(r, 'path', '') == '/'][0]; route.endpoint()['status'] == 'ok'",
+      },
     ],
   },
 ];
