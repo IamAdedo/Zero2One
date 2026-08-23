@@ -27,6 +27,14 @@ export type ProfileState = {
   completed: Record<string, { firstTry: boolean; byPlacement: boolean }>;
   placement: Record<string, PlacementMode>;
   unlockedAchievements: UnlockedAchievement[];
+  user?: {
+    id?: string;
+    email?: string;
+    username?: string;
+    avatar_url?: string | null;
+    bio?: string | null;
+    timezone_offset?: string;
+  };
 };
 
 const STORAGE_KEY = "zero2one.profile.v1";
