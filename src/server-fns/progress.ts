@@ -39,7 +39,7 @@ export const upsertUserProgress = createServerFn({ method: "POST" })
     const { error: userError } = await supabase
       .from("users")
       .update({
-        xp_total: supabase.raw(`xp_total + ${data.xpGained}`),
+        xp_total: data.xpGained,
         current_streak: data.newStreak,
         max_streak: data.newMaxStreak,
         freeze_tokens: data.newFreezeTokens,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getSupabaseAnonClient } from "@/lib/supabase/client";
-import { getLocalProfile, setLocalProfile, syncLocalToSupabase } from "@/lib/supabase/profile";
+import { getLocalProfile, setLocalProfile } from "@/lib/supabase/profile";
 import type { SupabaseProfile } from "@/lib/supabase/types";
 import { createContext, useContext } from "react";
 import type { AuthState } from "./auth";
@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               setState({ user: local.user, profile: local, loading: false, error: null });
             } else {
               const profile = await syncUser(data.user.id, data.user.email ?? local.user.email);
-              setState({ user: profile.user, profile, loading: false, error: null });
+              setState({ user: profile?.user ?? null, profile, loading: false, error: null });
             }
           }
         } catch {
@@ -230,7 +230,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
 
         setLocalProfile(profile);
-        setState({ user: profile.user, profile, loading: false, error: null });
+        setState({ user: profile?.user ?? null, profile, loading: false, error: null });
         navigate({ to: "/dashboard" });
       }
     } catch (err) {
