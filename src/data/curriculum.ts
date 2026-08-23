@@ -562,11 +562,6 @@ const javascriptFundamentalsLessons: Lesson[] = [
 ];
 
 export const lessons: Lesson[] = [
-  ...javascriptFundamentalsLessons,
-  ...t4Lessons,
-  ...t5Lessons,
-  ...t6Lessons,
-  ...t7Lessons,
   {
     id: "t1-m1-l1",
     moduleId: "t1-m1",
