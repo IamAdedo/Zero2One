@@ -69,7 +69,7 @@ function MyProgressPage() {
       const percent = total ? Math.round((complete / total) * 100) : 0;
       return { ...course, track, complete, total, percent };
     })
-    .filter(Boolean);
+    .filter((c) => c !== null);
 
   // Module breakdown
   const moduleProgress = tracks.flatMap((track) =>

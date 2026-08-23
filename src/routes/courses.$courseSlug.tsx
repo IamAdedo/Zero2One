@@ -90,7 +90,7 @@ function CoursePage() {
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-5xl px-6 py-12">
         <Button asChild variant="ghost" size="sm" className="mb-6">
-          <Link to="/courses/">
+          <Link to="/courses">
             <ArrowLeft className="size-4" /> Courses
           </Link>
         </Button>
