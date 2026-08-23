@@ -18,8 +18,8 @@ export function GlobalFooter() {
             <Link to="/courses" className="hover:text-primary transition-colors">
               Courses
             </Link>
-            <Link to="/progress" className="hover:text-primary transition-colors">
-              Progress
+            <Link to="/dashboard" className="hover:text-primary transition-colors">
+              Dashboard
             </Link>
             <Link to="/profile" className="hover:text-primary transition-colors">
               Profile

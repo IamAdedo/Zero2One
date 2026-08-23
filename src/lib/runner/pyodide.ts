@@ -28,7 +28,9 @@ export async function runPythonExecution(request: ExecutionRequest): Promise<Exe
 
   try {
     const loadPyodide = await getPyodide();
-    const pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+    const pyodide = await loadPyodide({
+      indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/",
+    });
 
     pyodide.setStdout({ batched: (s: string) => logs.push(s) });
     pyodide.setStderr({ batched: (s: string) => logs.push(`stderr: ${s}`) });

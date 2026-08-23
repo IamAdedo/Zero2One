@@ -5,7 +5,7 @@
   "description": "Detecting and fixing AI-invented APIs in generated code.",
   "isCapstone": false,
   "isDrill": true,
-  "prdTemplate": "# PRD — Hallucination Detector\n\n**Goal:** identify and flag invented APIs in agent output.\n\n## Requirements\n1. Scan generated code for import statements.\n2. Verify each import exists in package.json or stdlib.\n3. Flag any unresolved imports as hallucinations.\n4. Report with file and line number.",
+  "prdTemplate": "# PRD ï¿½ Hallucination Detector\n\n**Goal:** identify and flag invented APIs in agent output.\n\n## Requirements\n1. Scan generated code for import statements.\n2. Verify each import exists in package.json or stdlib.\n3. Flag any unresolved imports as hallucinations.\n4. Report with file and line number.",
   "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST to find imports.\n- Check against known registries.",
   "targetPrompt": "Build a tool that detects hallucinated imports in TypeScript files.",
   "evalCriteria": {
@@ -17,7 +17,7 @@
       "Reports file and line"
     ],
     "forbiddenPatterns": [],
-    "rubricPrompt": "# PRD — Hallucination Detector\n\n**Goal:** identify and flag invented APIs in agent output.\n\n## Requirements\n1. Scan generated code for import statements.\n2. Verify each import exists in package.json or stdlib.\n3. Flag any unresolved imports as hallucinations.\n4. Report with file and line number.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST to find imports.\n- Check against known registries.\n\nBuild a tool that detects hallucinated imports in TypeScript files.",
+    "rubricPrompt": "# PRD ï¿½ Hallucination Detector\n\n**Goal:** identify and flag invented APIs in agent output.\n\n## Requirements\n1. Scan generated code for import statements.\n2. Verify each import exists in package.json or stdlib.\n3. Flag any unresolved imports as hallucinations.\n4. Report with file and line number.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST to find imports.\n- Check against known registries.\n\nBuild a tool that detects hallucinated imports in TypeScript files.",
     "expectedOutputFiles": ["src/lib/hallucination-detector.ts"]
   },
   "expectedOutputFiles": ["src/lib/hallucination-detector.ts"]

@@ -12,10 +12,7 @@ export type ApiResult =
 
 export async function routeApiCall(request: {
   kind: "execution" | "vibe" | "placement";
-  payload:
-    | ExecutionRequest
-    | VibeEvalRequest
-    | { trial: PlacementTrial; code: string };
+  payload: ExecutionRequest | VibeEvalRequest | { trial: PlacementTrial; code: string };
 }): Promise<ApiResult> {
   if (request.kind === "execution") {
     const data = await runExecution(request.payload as ExecutionRequest);

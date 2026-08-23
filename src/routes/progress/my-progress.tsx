@@ -20,7 +20,10 @@ export const Route = createFileRoute("/progress/my-progress")({
   head: () => ({
     meta: [
       { title: "My Progress � Zero2One" },
-      { name: "description", content: "Detailed breakdown of your learning progress across all tracks and courses." },
+      {
+        name: "description",
+        content: "Detailed breakdown of your learning progress across all tracks and courses.",
+      },
     ],
   }),
   component: MyProgressPage,
@@ -76,7 +79,7 @@ function MyProgressPage() {
       const total = lessons.length;
       const percent = total ? Math.round((complete / total) * 100) : 0;
       return { module, track, lessons, complete, total, percent };
-    })
+    }),
   );
 
   return (
@@ -86,14 +89,28 @@ function MyProgressPage() {
         {/* HEADER */}
         <div className="mb-8">
           <h1 className="font-display text-3xl font-bold">My Progress</h1>
-          <p className="mt-2 text-muted-foreground">Detailed breakdown of your learning across all tracks and courses.</p>
+          <p className="mt-2 text-muted-foreground">
+            Detailed breakdown of your learning across all tracks and courses.
+          </p>
         </div>
 
         {/* OVERALL STATS */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-          <StatCard label="Overall completion" value={`${overallPercent}%`} icon={ChartNoAxesCombined} />
-          <StatCard label="Lessons done" value={`${completedCount} / ${totalLessons}`} icon={BookOpen} />
-          <StatCard label="Tracks started" value={trackProgress.filter((t) => t.percent > 0).length} icon={Target} />
+          <StatCard
+            label="Overall completion"
+            value={`${overallPercent}%`}
+            icon={ChartNoAxesCombined}
+          />
+          <StatCard
+            label="Lessons done"
+            value={`${completedCount} / ${totalLessons}`}
+            icon={BookOpen}
+          />
+          <StatCard
+            label="Tracks started"
+            value={trackProgress.filter((t) => t.percent > 0).length}
+            icon={Target}
+          />
           <StatCard label="XP earned" value={profile.xpTotal} icon={Flame} />
         </section>
 
@@ -107,7 +124,12 @@ function MyProgressPage() {
           </div>
           <div className="space-y-4">
             {trackProgress.map(({ track, complete, total, percent, modules }) => (
-              <Link key={track.id} to="/tracks/$slug" params={{ slug: track.slug }} className="flex flex-col gap-4 p-4 rounded-xl border border-border transition hover:border-primary/50">
+              <Link
+                key={track.id}
+                to="/tracks/$slug"
+                params={{ slug: track.slug }}
+                className="flex flex-col gap-4 p-4 rounded-xl border border-border transition hover:border-primary/50"
+              >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs text-primary">
@@ -120,9 +142,14 @@ function MyProgressPage() {
                   </Badge>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
+                  <div
+                    className="h-full rounded-full bg-primary transition-all"
+                    style={{ width: `${percent}%` }}
+                  />
                 </div>
-                <p className="text-xs font-mono text-muted-foreground">{complete} / {total} lessons � {modules.length} modules</p>
+                <p className="text-xs font-mono text-muted-foreground">
+                  {complete} / {total} lessons � {modules.length} modules
+                </p>
               </Link>
             ))}
           </div>
@@ -133,7 +160,12 @@ function MyProgressPage() {
           <h2 className="font-display text-xl font-semibold mb-6">Micro-course progress</h2>
           <div className="space-y-4">
             {courseProgress.map(({ title, track, complete, total, percent }) => (
-              <Link key={title} to="/courses/$courseSlug" params={{ courseSlug: title.toLowerCase().replace(/\s+/g, "-") }} className="flex flex-col gap-4 p-4 rounded-xl border border-border transition hover:border-primary/50">
+              <Link
+                key={title}
+                to="/courses/$courseSlug"
+                params={{ courseSlug: title.toLowerCase().replace(/\s+/g, "-") }}
+                className="flex flex-col gap-4 p-4 rounded-xl border border-border transition hover:border-primary/50"
+              >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs text-primary">
@@ -146,9 +178,14 @@ function MyProgressPage() {
                   </Badge>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
+                  <div
+                    className="h-full rounded-full bg-primary transition-all"
+                    style={{ width: `${percent}%` }}
+                  />
                 </div>
-                <p className="text-xs font-mono text-muted-foreground">{complete} / {total} lessons</p>
+                <p className="text-xs font-mono text-muted-foreground">
+                  {complete} / {total} lessons
+                </p>
               </Link>
             ))}
           </div>
@@ -167,27 +204,47 @@ function MyProgressPage() {
               .filter((m) => m.percent > 0)
               .sort((a, b) => b.percent - a.percent)
               .map(({ module, track, complete, total, percent, lessons }) => (
-                <Link key={module.id} to="/workspace/$lessonId" params={{ lessonId: lessons[0]?.id || module.id }} search={{ phase: "lesson" }} className="flex flex-col gap-3 p-4 rounded-xl border border-border transition hover:border-primary/50">
+                <Link
+                  key={module.id}
+                  to="/workspace/$lessonId"
+                  params={{ lessonId: lessons[0]?.id || module.id }}
+                  search={{ phase: "lesson" }}
+                  className="flex flex-col gap-3 p-4 rounded-xl border border-border transition hover:border-primary/50"
+                >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="w-8 font-mono text-sm text-muted-foreground">{module.order.toString().padStart(2, "0")}</span>
+                      <span className="w-8 font-mono text-sm text-muted-foreground">
+                        {module.order.toString().padStart(2, "0")}
+                      </span>
                       <div>
                         <p className="font-medium">{module.title}</p>
-                        <p className="text-xs text-muted-foreground">{track.title} � {module.order}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {track.title} � {module.order}
+                        </p>
                       </div>
                     </div>
-                    <Badge variant={percent === 100 ? "default" : "secondary"} className="font-mono">
+                    <Badge
+                      variant={percent === 100 ? "default" : "secondary"}
+                      className="font-mono"
+                    >
                       {percent}%
                     </Badge>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
+                    <div
+                      className="h-full rounded-full bg-primary transition-all"
+                      style={{ width: `${percent}%` }}
+                    />
                   </div>
-                  <p className="text-xs font-mono text-muted-foreground">{complete} / {total} lessons</p>
+                  <p className="text-xs font-mono text-muted-foreground">
+                    {complete} / {total} lessons
+                  </p>
                 </Link>
               ))}
             {moduleProgress.filter((m) => m.percent > 0).length === 0 && (
-              <p className="text-center text-muted-foreground py-8">No module progress yet. Start a lesson to begin tracking.</p>
+              <p className="text-center text-muted-foreground py-8">
+                No module progress yet. Start a lesson to begin tracking.
+              </p>
             )}
           </div>
         </section>

@@ -1,14 +1,6 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import {
-  BookOpen,
-  Clock,
-  Code2,
-  History,
-  Star,
-  Search,
-  X,
-} from "lucide-react";
+import { BookOpen, Clock, Code2, History, Star, Search, X } from "lucide-react";
 import { useProfile } from "@/lib/progress";
 import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
@@ -21,7 +13,10 @@ export const Route = createFileRoute("/progress/my-space")({
   head: () => ({
     meta: [
       { title: "My Space � Zero2One" },
-      { name: "description", content: "Your personal learning workspace with saved items, history, and notes." },
+      {
+        name: "description",
+        content: "Your personal learning workspace with saved items, history, and notes.",
+      },
     ],
   }),
   component: MySpacePage,
@@ -67,7 +62,9 @@ function MySpacePage() {
       <main className="mx-auto max-w-5xl px-6 py-12">
         <div className="mb-8">
           <h1 className="font-display text-3xl font-bold">My Space</h1>
-          <p className="mt-2 text-muted-foreground">Your personal learning workspace � history, saved items, and notes.</p>
+          <p className="mt-2 text-muted-foreground">
+            Your personal learning workspace � history, saved items, and notes.
+          </p>
         </div>
 
         {/* TABS */}
@@ -114,14 +111,18 @@ function MySpacePage() {
         {/* CONTENT */}
         <div className="surface-panel rounded-2xl border border-border bg-card">
           {activeTab === "history" && (
-            <HistoryView lessons={filteredHistory as any} emptyMessage="No learning history yet. Complete a lesson to see it here." />
+            <HistoryView
+              lessons={filteredHistory as ReturnType<typeof getLessons>}
+              emptyMessage="No learning history yet. Complete a lesson to see it here."
+            />
           )}
           {activeTab === "saved" && (
-            <SavedView lessons={filteredSaved} emptyMessage="No saved items yet. Items you complete on first try appear here." />
+            <SavedView
+              lessons={filteredSaved}
+              emptyMessage="No saved items yet. Items you complete on first try appear here."
+            />
           )}
-          {activeTab === "notes" && (
-            <NotesView />
-          )}
+          {activeTab === "notes" && <NotesView />}
         </div>
       </main>
       <GlobalFooter />

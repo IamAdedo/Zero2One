@@ -1,14 +1,6 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import {
-  BookOpen,
-  Bookmark,
-  Code2,
-  Search,
-  Star,
-  X,
-  Filter,
-} from "lucide-react";
+import { BookOpen, Bookmark, Code2, Search, Star, X, Filter } from "lucide-react";
 import { useProfile } from "@/lib/progress";
 import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
@@ -39,7 +31,7 @@ function BookmarksPage() {
   // For now, simulate with completed lessons + first-try passes as bookmarks
   const bookmarkedLessons = allLessons.filter((l) => profile.completed[l.id]?.firstTry);
   const bookmarkedModules = allModules.filter((m) =>
-    getLessons(m.id).some((l) => profile.completed[l.id]?.firstTry)
+    getLessons(m.id).some((l) => profile.completed[l.id]?.firstTry),
   );
 
   const filteredLessons = useMemo(() => {
@@ -106,9 +98,15 @@ function BookmarksPage() {
 
         {/* CONTENT */}
         <div className="surface-panel rounded-2xl border border-border bg-card">
-          {activeTab === "courses" && <CoursesBookmarks emptyMessage="No bookmarked courses yet." />}
-          {activeTab === "modules" && <ModulesBookmarks modules={filteredModules} emptyMessage="No bookmarked modules yet." />}
-          {activeTab === "lessons" && <LessonsBookmarks lessons={filteredLessons} emptyMessage="No bookmarked lessons yet." />}
+          {activeTab === "courses" && (
+            <CoursesBookmarks emptyMessage="No bookmarked courses yet." />
+          )}
+          {activeTab === "modules" && (
+            <ModulesBookmarks modules={filteredModules} emptyMessage="No bookmarked modules yet." />
+          )}
+          {activeTab === "lessons" && (
+            <LessonsBookmarks lessons={filteredLessons} emptyMessage="No bookmarked lessons yet." />
+          )}
         </div>
       </main>
       <GlobalFooter />
@@ -123,7 +121,8 @@ function CoursesBookmarks({ emptyMessage }: { emptyMessage: string }) {
       <BookOpen className="mx-auto size-12 text-muted-foreground" />
       <h3 className="mt-4 font-medium">Course bookmarks coming soon</h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        Bookmark entire courses to return to them easily. This feature will use a dedicated bookmarks table.
+        Bookmark entire courses to return to them easily. This feature will use a dedicated
+        bookmarks table.
       </p>
     </div>
   );

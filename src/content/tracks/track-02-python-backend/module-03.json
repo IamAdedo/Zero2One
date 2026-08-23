@@ -10,8 +10,15 @@
   "testSuiteJson": {
     "tests": [
       { "name": "increments", "code": "c = Counter(); c.increment(); str(c) == '1'" },
-      { "name": "decrements", "code": "c = Counter(); c.increment(); c.decrement(); str(c) == '0'" },
-      { "name": "resets", "code": "c = Counter(); c.increment(); c.reset(); str(c) == '0'", "isHidden": true }
+      {
+        "name": "decrements",
+        "code": "c = Counter(); c.increment(); c.decrement(); str(c) == '0'"
+      },
+      {
+        "name": "resets",
+        "code": "c = Counter(); c.increment(); c.reset(); str(c) == '0'",
+        "isHidden": true
+      }
     ]
   }
 }

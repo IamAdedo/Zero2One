@@ -12,7 +12,10 @@ export const Route = createFileRoute("/courses/")({
   head: () => ({
     meta: [
       { title: "Courses � Zero2One" },
-      { name: "description", content: "Browse Zero2One micro-courses for focused language and framework mastery." },
+      {
+        name: "description",
+        content: "Browse Zero2One micro-courses for focused language and framework mastery.",
+      },
     ],
   }),
   component: CoursesIndexPage,
@@ -32,12 +35,20 @@ function CoursesIndexPage() {
     return courses.filter((c) => {
       if (category !== "ALL" && c.category !== category) return false;
       // Could add difficulty to course schema later
-      if (q && !c.title.toLowerCase().includes(q) && !c.description.toLowerCase().includes(q)) return false;
+      if (q && !c.title.toLowerCase().includes(q) && !c.description.toLowerCase().includes(q))
+        return false;
       return true;
     });
   }, [courses, query, category, difficulty]);
 
-  const CATEGORIES: Category[] = ["ALL", "FRONTEND", "BACKEND", "DEVOPS", "AI_ENGINEERING", "SYSTEMS"];
+  const CATEGORIES: Category[] = [
+    "ALL",
+    "FRONTEND",
+    "BACKEND",
+    "DEVOPS",
+    "AI_ENGINEERING",
+    "SYSTEMS",
+  ];
 
   return (
     <div className="min-h-screen bg-background">
@@ -48,8 +59,8 @@ function CoursesIndexPage() {
             Focused learning, one technology at a time
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            Short, intensive courses designed to master a specific language, framework, or toolchain.
-            Each course includes hands-on drills and in-browser execution.
+            Short, intensive courses designed to master a specific language, framework, or
+            toolchain. Each course includes hands-on drills and in-browser execution.
           </p>
         </div>
 
@@ -101,7 +112,9 @@ function CoursesIndexPage() {
               const lessons = modules.flatMap((m) => getLessons(m.id));
               const completedLessons = lessons.filter((l) => profile.completed[l.id]).length;
               const totalLessons = lessons.length;
-              const percent = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
+              const percent = totalLessons
+                ? Math.round((completedLessons / totalLessons) * 100)
+                : 0;
 
               return (
                 <Link
@@ -128,8 +141,7 @@ function CoursesIndexPage() {
                       {course.moduleIds.length} modules
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Clock className="size-3.5" />
-                      ~{course.estimatedMinutes} min
+                      <Clock className="size-3.5" />~{course.estimatedMinutes} min
                     </span>
                     <span className="flex items-center gap-1.5">
                       <Terminal className="size-3.5" />
@@ -154,7 +166,8 @@ function CoursesIndexPage() {
 
                   <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
                     <span className="text-xs text-muted-foreground">
-                      {course.checkpointModuleIds.length} checkpoint{course.checkpointModuleIds.length === 1 ? "" : "s"}
+                      {course.checkpointModuleIds.length} checkpoint
+                      {course.checkpointModuleIds.length === 1 ? "" : "s"}
                     </span>
                     <span className="flex items-center gap-1 text-sm font-semibold text-primary">
                       {percent === 100 ? "Completed" : "Start"} <ArrowRight className="size-4" />

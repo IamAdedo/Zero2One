@@ -31,9 +31,7 @@ async function callLlmJudge(request: LlmJudgeRequest): Promise<LlmJudgeResponse>
   return response.json() as Promise<LlmJudgeResponse>;
 }
 
-export async function evaluateVibeSubmission(
-  request: VibeEvalRequest,
-): Promise<VibeEvalResponse> {
+export async function evaluateVibeSubmission(request: VibeEvalRequest): Promise<VibeEvalResponse> {
   const staticChecks = runStaticChecks(request);
   const promptChecks = gradePromptAndRules(request);
 
@@ -55,16 +53,16 @@ export async function evaluateVibeSubmission(
     checks.push(...judgeResponse.ruleResults);
   } catch (error) {
     llmFeedback = `LLM judge unavailable: ${(error as Error).message}`;
-    score = Math.round(
-      (checks.filter((c) => c.passed).length / Math.max(1, checks.length)) * 100,
-    );
+    score = Math.round((checks.filter((c) => c.passed).length / Math.max(1, checks.length)) * 100);
     passed = score >= 70;
   }
 
   return {
     passed,
     score,
-    tokenCount: Math.round((request.promptText.length + (request.cursorRulesText?.length ?? 0)) / 4),
+    tokenCount: Math.round(
+      (request.promptText.length + (request.cursorRulesText?.length ?? 0)) / 4,
+    ),
     checks,
     llmFeedback,
   };

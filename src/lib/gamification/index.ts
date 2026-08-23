@@ -1,1 +1,6 @@
-export { streakMultiplier, calculateStreak, calculateXp, buildCompletionReward } from "./streak-calculator";
+export {
+  streakMultiplier,
+  calculateStreak,
+  calculateXp,
+  buildCompletionReward,
+} from "./streak-calculator";

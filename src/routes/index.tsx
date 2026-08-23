@@ -1,14 +1,5 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BookOpen,
-  Code2,
-  FlaskConical,
-  Flame,
-  Play,
-  Trophy,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Code2, FlaskConical, Flame, Play, Trophy, Zap } from "lucide-react";
 import { tracks } from "@/data/curriculum";
 import { courses } from "@/data/courses";
 import { Button } from "@/components/ui/button";
@@ -29,7 +20,10 @@ export const Route = createFileRoute("/")({
         content:
           "Zero2One is a test-driven engineering academy: structured lessons, in-browser execution, and hidden-spec grading across seven career tracks.",
       },
-      { property: "og:title", content: "Zero2One � Engineering mastery, one passing test at a time" },
+      {
+        property: "og:title",
+        content: "Zero2One � Engineering mastery, one passing test at a time",
+      },
       {
         property: "og:description",
         content:
@@ -83,8 +77,9 @@ function Home() {
             Learn to code by <span className="text-signal">actually coding.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            Zero2One is a browser-native platform that teaches technology through structured lessons,
-            hands-on drills, and automated testing � turning practice into real, visible progress.
+            Zero2One is a browser-native platform that teaches technology through structured
+            lessons, hands-on drills, and automated testing � turning practice into real, visible
+            progress.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Button asChild size="lg">
@@ -166,16 +161,17 @@ function Home() {
             <div>
               <h2 className="font-display text-3xl font-bold">Why interactive beats passive</h2>
               <p className="mt-4 text-muted-foreground">
-                Reading about code is not the same as writing it. Zero2One puts a real runtime in your
-                browser so you can experiment, break things, and fix them � the way engineers actually
-                learn.
+                Reading about code is not the same as writing it. Zero2One puts a real runtime in
+                your browser so you can experiment, break things, and fix them � the way engineers
+                actually learn.
               </p>
               <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
                 <li className="flex items-center gap-3">
                   <Play className="size-4 text-primary" /> Run code instantly, no environment setup.
                 </li>
                 <li className="flex items-center gap-3">
-                  <FlaskConical className="size-4 text-primary" /> Prove understanding with graded tests.
+                  <FlaskConical className="size-4 text-primary" /> Prove understanding with graded
+                  tests.
                 </li>
                 <li className="flex items-center gap-3">
                   <Flame className="size-4 text-accent" /> Build streaks that keep you coming back.

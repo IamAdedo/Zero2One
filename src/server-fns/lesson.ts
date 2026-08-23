@@ -33,17 +33,17 @@ export const getLessonById = createServerFn({ method: "GET" })
   .validator((data: { lessonId: string }) => data)
   .handler(async ({ data }) => {
     const supabase = getSupabaseClient();
-    
+
     const { data: lesson, error } = await supabase
       .from("lessons")
       .select("*")
       .eq("id", data.lessonId)
       .single();
-    
+
     if (error || !lesson) {
       throw new Error(`Lesson not found: ${data.lessonId}`);
     }
-    
+
     return lesson as LessonRecord;
   });
 
@@ -51,17 +51,17 @@ export const getModuleById = createServerFn({ method: "GET" })
   .validator((data: { moduleId: string }) => data)
   .handler(async ({ data }) => {
     const supabase = getSupabaseClient();
-    
+
     const { data: module, error } = await supabase
       .from("modules")
       .select("*")
       .eq("id", data.moduleId)
       .single();
-    
+
     if (error || !module) {
       throw new Error(`Module not found: ${data.moduleId}`);
     }
-    
+
     return module as ModuleRecord;
   });
 
@@ -69,17 +69,17 @@ export const getLessonsByModule = createServerFn({ method: "GET" })
   .validator((data: { moduleId: string }) => data)
   .handler(async ({ data }) => {
     const supabase = getSupabaseClient();
-    
+
     const { data: lessons, error } = await supabase
       .from("lessons")
       .select("*")
       .eq("module_id", data.moduleId)
       .order("sequence_order", { ascending: true });
-    
+
     if (error) {
       throw new Error(`Failed to fetch lessons: ${error.message}`);
     }
-    
+
     return (lessons ?? []) as LessonRecord[];
   });
 
@@ -87,17 +87,17 @@ export const getModulesByTrack = createServerFn({ method: "GET" })
   .validator((data: { trackId: string }) => data)
   .handler(async ({ data }) => {
     const supabase = getSupabaseClient();
-    
+
     const { data: modules, error } = await supabase
       .from("modules")
       .select("*")
       .eq("track_id", data.trackId)
       .order("sequence_order", { ascending: true });
-    
+
     if (error) {
       throw new Error(`Failed to fetch modules: ${error.message}`);
     }
-    
+
     return (modules ?? []) as ModuleRecord[];
   });
 
@@ -105,16 +105,16 @@ export const getVibeSpecByModule = createServerFn({ method: "GET" })
   .validator((data: { moduleId: string }) => data)
   .handler(async ({ data }) => {
     const supabase = getSupabaseClient();
-    
+
     const { data: spec, error } = await supabase
       .from("vibe_coding_specs")
       .select("*")
       .eq("module_id", data.moduleId)
       .single();
-    
+
     if (error || !spec) {
       return null;
     }
-    
+
     return spec;
   });

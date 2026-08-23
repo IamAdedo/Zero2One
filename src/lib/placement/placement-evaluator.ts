@@ -30,7 +30,10 @@ export function computeUnlockReward(
 
   const skippedCount = challenge.checkpointModuleOrder;
   const xpGranted = skippedCount * 25;
-  const unlockedModuleIds = Array.from({ length: skippedCount }, (_, i) => `${challenge.trackId}-m${i + 1}`);
+  const unlockedModuleIds = Array.from(
+    { length: skippedCount },
+    (_, i) => `${challenge.trackId}-m${i + 1}`,
+  );
 
   return { unlockedModuleIds, xpGranted };
 }

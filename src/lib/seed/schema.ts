@@ -58,7 +58,13 @@ export type SeedPayload = {
 export const PathwayTypeEnum = ["TRACK", "COURSE"] as const;
 export type PathwayType = (typeof PathwayTypeEnum)[number];
 
-export const CourseCategoryEnum = ["BACKEND", "FRONTEND", "DEVOPS", "AI_ENGINEERING", "SYSTEMS"] as const;
+export const CourseCategoryEnum = [
+  "BACKEND",
+  "FRONTEND",
+  "DEVOPS",
+  "AI_ENGINEERING",
+  "SYSTEMS",
+] as const;
 export type CourseCategory = (typeof CourseCategoryEnum)[number];
 
 export const CareerTrackSchema = {

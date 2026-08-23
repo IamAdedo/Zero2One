@@ -66,7 +66,9 @@ export async function runIntegrationTests() {
   results.push({
     name: "SharedArrayBuffer available for WASM",
     passed: pyodideAvailable,
-    error: pyodideAvailable ? undefined : "SharedArrayBuffer not available; COOP/COEP headers may be missing",
+    error: pyodideAvailable
+      ? undefined
+      : "SharedArrayBuffer not available; COOP/COEP headers may be missing",
   });
 
   const moduleParse = MicroModuleSchema.safeParse(SAMPLE_MODULE);
@@ -77,7 +79,7 @@ export async function runIntegrationTests() {
     results.push({
       name: "Dual-phase structure: lesson + drill present",
       passed: lessonPhaseOk && drillPhaseOk,
-      error: (!lessonPhaseOk || !drillPhaseOk) ? "Missing lesson or drill fields" : undefined,
+      error: !lessonPhaseOk || !drillPhaseOk ? "Missing lesson or drill fields" : undefined,
     });
   }
 

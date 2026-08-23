@@ -167,7 +167,9 @@ function checkAchievements(profile: ProfileState): ProfileState {
     newUnlocks.push({ achievementId: "streak_30", unlockedAt: new Date().toISOString() });
   }
 
-  const capstonesCompleted = Object.entries(profile.completed).filter(([_, v]) => v.byPlacement === false).length;
+  const capstonesCompleted = Object.entries(profile.completed).filter(
+    ([_, v]) => v.byPlacement === false,
+  ).length;
   if (capstonesCompleted >= 1 && !unlocked.has("capstone_1")) {
     newUnlocks.push({ achievementId: "capstone_1", unlockedAt: new Date().toISOString() });
   }

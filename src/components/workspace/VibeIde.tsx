@@ -1,10 +1,6 @@
 import { useMemo, useState } from "react";
 import { Loader2, RefreshCw, Send, Sparkles } from "lucide-react";
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -30,7 +26,9 @@ export function VibeIde({
   const [prompt, setPrompt] = useState(spec.targetPrompt);
   const [submitting, setSubmitting] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
-  const [evalResult, setEvalResult] = useState<Awaited<ReturnType<typeof evaluateVibe>> | null>(null);
+  const [evalResult, setEvalResult] = useState<Awaited<ReturnType<typeof evaluateVibe>> | null>(
+    null,
+  );
 
   const tokens = useMemo(
     () => Math.round((spec.prd.length + spec.systemRules.length + prompt.length) / 4),
@@ -86,7 +84,9 @@ export function VibeIde({
               </h3>
               <ul className="space-y-2 text-sm">
                 {spec.evalCriteria.map((c, i) => {
-                  const check = evalResult?.checks.find((ch) => ch.ruleName.toLowerCase().includes(c.toLowerCase().slice(0, 8)));
+                  const check = evalResult?.checks.find((ch) =>
+                    ch.ruleName.toLowerCase().includes(c.toLowerCase().slice(0, 8)),
+                  );
                   return (
                     <li key={c} className="flex items-start gap-2">
                       <span

@@ -55,9 +55,12 @@ export function LearningPedagogy() {
   return (
     <div className="mx-auto max-w-7xl px-6">
       <div className="text-center">
-        <h2 className="font-display text-3xl font-bold text-foreground">Lesson-First + Hands-On Drill</h2>
+        <h2 className="font-display text-3xl font-bold text-foreground">
+          Lesson-First + Hands-On Drill
+        </h2>
         <p className="mt-3 max-w-2xl mx-auto text-muted-foreground">
-          We combined the best learning mechanics from Duolingo, Coursera, W3Schools, freeCodeCamp, and 01Edu into one engine.
+          We combined the best learning mechanics from Duolingo, Coursera, W3Schools, freeCodeCamp,
+          and 01Edu into one engine.
         </p>
       </div>
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -67,7 +70,9 @@ export function LearningPedagogy() {
             className="surface-panel group rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/50"
           >
             <item.icon className={`size-6 ${item.accent}`} />
-            <h3 className="mt-4 font-display text-lg font-semibold text-foreground">{item.title}</h3>
+            <h3 className="mt-4 font-display text-lg font-semibold text-foreground">
+              {item.title}
+            </h3>
             <p className="mt-1 font-mono text-xs text-muted-foreground">{item.subtitle}</p>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{item.description}</p>
           </div>

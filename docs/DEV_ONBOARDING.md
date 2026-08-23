@@ -9,6 +9,7 @@ Welcome to **Zero2One**. This guide will get you from zero to productive in unde
 Zero2One is a test-driven engineering academy. Learners progress through 7 tracks (350+ micro-modules) by writing code in the browser. Hidden unit tests grade their work, and a separate AI evaluation engine handles prompt/agent submissions for Track 7.
 
 **Core differentiators:**
+
 - In-browser execution via WebContainers and Pyodide
 - Hidden-spec grading (01Edu-style)
 - Gamified streaks, XP, and achievements
@@ -18,17 +19,17 @@ Zero2One is a test-driven engineering academy. Learners progress through 7 track
 
 ## 2. Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | TanStack Start (Vite-based) |
-| Router | TanStack Router (type-safe, file-based) |
-| UI | Tailwind CSS v4, Radix UI, Lucide icons |
-| Editor | Monaco Editor |
-| State | React hooks + localStorage (client), Supabase (server) |
-| Execution | WebContainers API, Pyodide WASM |
-| Database | PostgreSQL via Supabase |
-| Cache | Upstash Redis (planned) |
-| Storage | Cloudflare R2 (planned) |
+| Layer     | Technology                                             |
+| --------- | ------------------------------------------------------ |
+| Framework | TanStack Start (Vite-based)                            |
+| Router    | TanStack Router (type-safe, file-based)                |
+| UI        | Tailwind CSS v4, Radix UI, Lucide icons                |
+| Editor    | Monaco Editor                                          |
+| State     | React hooks + localStorage (client), Supabase (server) |
+| Execution | WebContainers API, Pyodide WASM                        |
+| Database  | PostgreSQL via Supabase                                |
+| Cache     | Upstash Redis (planned)                                |
+| Storage   | Cloudflare R2 (planned)                                |
 
 > **Note:** We are **not** using Next.js. The project uses TanStack Start for SSR with Vite. See `AGENTS.md` for the canonical stack.
 
@@ -118,10 +119,12 @@ src/
 ### Execution Harness (`src/lib/runner/`)
 
 The unified `runExecution(request)` function dispatches to:
+
 - **JavaScript/TypeScript:** WebContainer sandbox or Function harness
 - **Python:** Pyodide WASM runtime
 
 Input format:
+
 ```typescript
 {
   language: "javascript" | "python" | "typescript" | "go",
@@ -133,6 +136,7 @@ Input format:
 ### Vibe Evaluation (`src/lib/vibe-eval/`)
 
 Track 7 submissions go through:
+
 1. **Static AST checks** (`ast-checker.ts`)
 2. **Prompt + rules grading** (`prompt-grader.ts`)
 3. **LLM-as-a-Judge** (`agent-judge.ts`) — calls `/api/vibe-eval/llm-judge`
@@ -140,6 +144,7 @@ Track 7 submissions go through:
 ### Gamification (`src/lib/progress.ts`)
 
 Client-side state machine for:
+
 - Streak tracking (UTC-day aware)
 - Freeze token logic
 - XP multipliers
@@ -150,6 +155,7 @@ Persisted to `localStorage` key `zero2one.profile.v1`.
 ### Adaptive Placement (`src/lib/placement/`)
 
 "Test Out" flow:
+
 1. Learner selects `test_out` mode
 2. System generates 3 trials from early modules
 3. Learner submits code for each trial
@@ -173,9 +179,7 @@ Persisted to `localStorage` key `zero2one.profile.v1`.
   "starterCode": "function sum(numbers) { ... }",
   "testRunnerType": "webcontainer",
   "testSuiteJson": {
-    "tests": [
-      { "name": "sums a list", "code": "sum([1,2,3]) === 6", "isHidden": false }
-    ]
+    "tests": [{ "name": "sums a list", "code": "sum([1,2,3]) === 6", "isHidden": false }]
   }
 }
 ```
@@ -260,13 +264,13 @@ This scans `src/content/tracks/*/*.json`, validates against Zod schemas, and ups
 
 ## 10. Troubleshooting
 
-| Issue | Solution |
-|---|---|
-| WebContainers won't load | Ensure COOP/COEP headers are set. Check browser console for `SharedArrayBuffer` errors. |
-| Pyodide fails to initialize | Check network tab for CDN block. Ensure `crossorigin` is not blocked by ad blockers. |
-| `npm run build` fails | Run `bun install` to ensure all deps are installed. Check for TypeScript errors. |
-| Supabase seed errors | Verify `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`. Check DDL is applied. |
-| Routes not found | Run `npm run dev` to regenerate `routeTree.gen.ts`. |
+| Issue                       | Solution                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| WebContainers won't load    | Ensure COOP/COEP headers are set. Check browser console for `SharedArrayBuffer` errors. |
+| Pyodide fails to initialize | Check network tab for CDN block. Ensure `crossorigin` is not blocked by ad blockers.    |
+| `npm run build` fails       | Run `bun install` to ensure all deps are installed. Check for TypeScript errors.        |
+| Supabase seed errors        | Verify `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`. Check DDL is applied.  |
+| Routes not found            | Run `npm run dev` to regenerate `routeTree.gen.ts`.                                     |
 
 ---
 

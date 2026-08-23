@@ -10,7 +10,10 @@
   "testRunnerType": "pyodide",
   "testSuiteJson": {
     "tests": [
-      { "name": "detects race", "code": "detect_race([asyncio.sleep(0.01) for _ in range(10)]) === true" }
+      {
+        "name": "detects race",
+        "code": "detect_race([asyncio.sleep(0.01) for _ in range(10)]) === true"
+      }
     ]
   }
 }

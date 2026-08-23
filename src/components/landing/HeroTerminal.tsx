@@ -33,15 +33,17 @@ export function HeroTerminal() {
         <span className="size-3 rounded-full bg-destructive/70" />
         <span className="size-3 rounded-full bg-accent/70" />
         <span className="size-3 rounded-full bg-primary/70" />
-        <span className="ml-3 font-mono text-xs text-muted-foreground">zero2one � lesson-01.js</span>
+        <span className="ml-3 font-mono text-xs text-muted-foreground">
+          zero2one � lesson-01.js
+        </span>
       </div>
       <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-y-0 md:divide-x md:divide-border">
         <div className="p-5">
           <p className="mb-2 font-mono text-xs text-accent">LESSON</p>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Before opening the Go toolchain, rehearse the same discipline in the browser runtime.
-            Implement <code className="font-mono text-primary">sum</code> so it returns the total of an
-            array of numbers.
+            Implement <code className="font-mono text-primary">sum</code> so it returns the total of
+            an array of numbers.
           </p>
           <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
             <li className="flex items-center gap-2">
@@ -77,7 +79,9 @@ export function HeroTerminal() {
         <div className="p-5">
           <p className="mb-2 font-mono text-xs text-accent">CONSOLE</p>
           {results.length === 0 && !running && (
-            <p className="text-xs text-muted-foreground">Run the suite to see structured results.</p>
+            <p className="text-xs text-muted-foreground">
+              Run the suite to see structured results.
+            </p>
           )}
           {running && <p className="text-xs text-muted-foreground">booting runtime...</p>}
           <div className="mt-2 space-y-2">
@@ -89,7 +93,9 @@ export function HeroTerminal() {
                   <XCircle className="mt-0.5 size-4 text-destructive" />
                 )}
                 <div>
-                  <p className={`text-xs font-medium ${r.passed ? "text-foreground" : "text-destructive"}`}>
+                  <p
+                    className={`text-xs font-medium ${r.passed ? "text-foreground" : "text-destructive"}`}
+                  >
                     {r.name}
                   </p>
                   <p className="text-[11px] text-muted-foreground">{r.message}</p>

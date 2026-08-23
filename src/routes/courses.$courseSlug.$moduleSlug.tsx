@@ -54,5 +54,7 @@ function Fallback() {
 
 function CourseWorkspacePage() {
   const { lesson, module, trackSlug, courseSlug } = Route.useLoaderData();
-  return <StandardIde lesson={lesson} module={module} trackSlug={trackSlug} initialPhase="LESSON" />;
+  return (
+    <StandardIde lesson={lesson} module={module} trackSlug={trackSlug} initialPhase="LESSON" />
+  );
 }

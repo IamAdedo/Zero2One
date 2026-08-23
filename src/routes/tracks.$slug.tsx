@@ -199,9 +199,7 @@ function TrackPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-lg font-semibold">Module map</h2>
-              <p className="text-xs text-muted-foreground">
-                {trackModules.length} of 50 published
-              </p>
+              <p className="text-xs text-muted-foreground">{trackModules.length} of 50 published</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative">
@@ -214,12 +212,14 @@ function TrackPage() {
                 />
               </div>
               <div className="flex rounded-lg border border-border p-1">
-                {([
-                  { key: "all", label: "All" },
-                  { key: "lesson", label: "Lessons" },
-                  { key: "drill", label: "Drills" },
-                  { key: "capstone", label: "Capstones" },
-                ] as Array<{ key: Filter; label: string }>).map((tab) => (
+                {(
+                  [
+                    { key: "all", label: "All" },
+                    { key: "lesson", label: "Lessons" },
+                    { key: "drill", label: "Drills" },
+                    { key: "capstone", label: "Capstones" },
+                  ] as Array<{ key: Filter; label: string }>
+                ).map((tab) => (
                   <button
                     key={tab.key}
                     onClick={() => setFilter(tab.key)}

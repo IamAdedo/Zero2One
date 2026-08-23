@@ -1,14 +1,15 @@
 <!-- LOVABLE:BEGIN -->
+
 [!IMPORTANT]
 This project is connected to [Lovable](https://lovable.dev). Avoid rewriting published git history — force pushing, or rebasing/amending/squashing commits that are already pushed — as it rewrites history on Lovable's side and the user will likely lose their project history.
 
 Commits you push to the connected branch sync back to Lovable and show up in the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-
 GIT WORKFLOW
 
 [GIT RULES]
+
 - NEVER use your own name, bot names, or placeholder agent details for Git signatures.
 - ALWAYS use the host system's configured global/local Git user.
 - If committing via terminal commands, do NOT pass custom '--author' flags.
@@ -25,10 +26,10 @@ feat: implement authentication
 test: add recovery integration tests
 security: harden authentication and transaction flow
 
-
 # AGENT OPERATIONAL MANDATE & PROJECT ARCHITECTURE
 
 ## 🚨 MANDATORY AGENT STATE PROTOCOL (READ BEFORE EXECUTING ANY TASK)
+
 1. **ALWAYS READ `WORKING.md` FIRST:** Before writing or modifying any code, check `WORKING.md` at the root of the project to understand the current task phase, pending items, and active context.
 2. **KEEP `WORKING.md` UPDATED:** At the end of every prompt turn or whenever the user introduces new features, update `WORKING.md` with the current status, new feature decisions, and immediate next steps.
 3. **DO NOT DEVIATE OR REVERT:** NEVER drop or rewrite core features established here (e.g., Dual-Phase Lessons, Career Tracks vs. Micro-Courses taxonomy, or COOP/COEP isolation headers).
@@ -36,6 +37,7 @@ security: harden authentication and transaction flow
 ---
 
 ## GIT WORKFLOW RULES
+
 - NEVER use bot names or placeholder agent details for Git signatures.
 - ALWAYS use the host system's configured global/local Git user.
 - If committing via terminal commands, do NOT pass custom `--author` flags.
@@ -46,8 +48,8 @@ security: harden authentication and transaction flow
   - `feat: add career tracks vs micro-courses catalog explorer`
   - `test: add placement engine and WASM runner integration tests`
 
-
 ## SYSTEM TOPOLOGY & TECH STACK
+
 - **Frontend Framework:** TanStack Start (Vite-based meta-framework, file-system routes, SSR, server functions).
 - **Routing:** TanStack Router (type-safe file-based routing with loaders).
 - **UI & Layout:** Tailwind CSS v4, Framer Motion, Lucide Icons, `react-resizable-panels` (3-pane workspace).
@@ -66,11 +68,14 @@ security: harden authentication and transaction flow
 ## CATALOG & WORKFLOW ARCHITECTURE
 
 ### 1. Catalog Taxonomy (Tracks vs. Micro-Courses)
+
 The platform offers two primary entry pathways:
-- **Career Tracks (Role-Based Mastery):** End-to-end paths (e.g., *Full-Stack Backend Architect*) composed of sequential micro-courses.
-- **Micro-Courses (Language/Tool Specific):** Focused, isolated learning paths (e.g., *JavaScript Fundamentals*, *Go Syntax*, *React 19*).
+
+- **Career Tracks (Role-Based Mastery):** End-to-end paths (e.g., _Full-Stack Backend Architect_) composed of sequential micro-courses.
+- **Micro-Courses (Language/Tool Specific):** Focused, isolated learning paths (e.g., _JavaScript Fundamentals_, _Go Syntax_, _React 19_).
 
 ### 2. Dual-Phase Micro-Module Workflow
+
 Every micro-module operates in a **2-Phase Step Progress**:
 
 ```
@@ -79,6 +84,7 @@ Every micro-module operates in a **2-Phase Step Progress**:
 (Read & Interactive Demo)         (Write Code & Run Suite)
 
 ```
+
 - **Phase 1 (LESSON):** Conceptual Markdown explanation, key takeaways, and executable non-graded demo code snippets (Coursera/Udemy/W3Schools style).
 - **Phase 2 (DRILL):** Problem statement, starter code, visible test assertions, and hidden specification grading (01Edu/freeCodeCamp style).
 
@@ -175,7 +181,7 @@ Ensure `next.config.mjs` or Vite dev server outputs Cross-Origin Isolation heade
 
 ```
 
-```
+````
 
 ---
 
@@ -288,3 +294,4 @@ Execute the project setup sequentially according to these steps:
 
 [!IMPORTANT]
 Always update the agents.md, anytime we add anything, add to where it is supposed to belong here and format it cleanly.
+````

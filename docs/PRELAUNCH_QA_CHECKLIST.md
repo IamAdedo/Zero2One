@@ -56,6 +56,7 @@ Use this checklist before every release candidate and production deploy.
 ## 5. Execution Harness QA
 
 ### Standard IDE (WebContainer / Pyodide)
+
 - [ ] JavaScript lesson runs and passes visible tests
 - [ ] Hidden tests are evaluated but not displayed
 - [ ] Python lesson loads Pyodide and executes assertions
@@ -64,6 +65,7 @@ Use this checklist before every release candidate and production deploy.
 - [ ] XP and streak update on pass
 
 ### Vibe Coding Playground
+
 - [ ] Prompt textarea accepts input
 - [ ] Token counter updates live
 - [ ] Static AST checks run on submit

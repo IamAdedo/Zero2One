@@ -15,7 +15,9 @@ export function buildSeedPayload(): SeedPayload {
       isDrill: m.isDrill ?? false,
     }));
 
-  const moduleSlugMap = new Map(modules.map((m) => [m.id, `${trackMap.get(m.trackId)}-m${m.order}`]));
+  const moduleSlugMap = new Map(
+    modules.map((m) => [m.id, `${trackMap.get(m.trackId)}-m${m.order}`]),
+  );
 
   const seedLessons = lessons
     .filter((l) => moduleSlugMap.has(l.moduleId))

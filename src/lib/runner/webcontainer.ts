@@ -94,7 +94,12 @@ export async function runWebContainerExecution(
       "tsconfig.json": {
         file: {
           contents: JSON.stringify({
-            compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "bundler", strict: true },
+            compilerOptions: {
+              target: "ES2022",
+              module: "ESNext",
+              moduleResolution: "bundler",
+              strict: true,
+            },
           }),
         },
       },

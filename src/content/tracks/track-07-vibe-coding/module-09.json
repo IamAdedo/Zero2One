@@ -4,7 +4,7 @@
   "title": "Evals & Acceptance Criteria",
   "description": "Measuring agent output quality with automated evals.",
   "isCapstone": false,
-  "prdTemplate": "# PRD — Evaluation Framework\n\n**Goal:** run automated evaluations on agent-generated code.\n\n## Requirements\n1. Define evaluation criteria as code.\n2. Run agent output against test suite.\n3. Score on multiple dimensions (correctness, style, security).\n4. Aggregate into pass/fail with detailed report.",
+  "prdTemplate": "# PRD ï¿½ Evaluation Framework\n\n**Goal:** run automated evaluations on agent-generated code.\n\n## Requirements\n1. Define evaluation criteria as code.\n2. Run agent output against test suite.\n3. Score on multiple dimensions (correctness, style, security).\n4. Aggregate into pass/fail with detailed report.",
   "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Pure evaluation functions.\n- Extensible criteria registry.",
   "targetPrompt": "Build an evaluation framework that scores agent output on correctness, style, and security.",
   "evalCriteria": {
@@ -16,7 +16,7 @@
       "Aggregated pass/fail report"
     ],
     "forbiddenPatterns": [],
-    "rubricPrompt": "# PRD — Evaluation Framework\n\n**Goal:** run automated evaluations on agent-generated code.\n\n## Requirements\n1. Define evaluation criteria as code.\n2. Run agent output against test suite.\n3. Score on multiple dimensions (correctness, style, security).\n4. Aggregate into pass/fail with detailed report.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Pure evaluation functions.\n- Extensible criteria registry.\n\nBuild an evaluation framework that scores agent output on correctness, style, and security.",
+    "rubricPrompt": "# PRD ï¿½ Evaluation Framework\n\n**Goal:** run automated evaluations on agent-generated code.\n\n## Requirements\n1. Define evaluation criteria as code.\n2. Run agent output against test suite.\n3. Score on multiple dimensions (correctness, style, security).\n4. Aggregate into pass/fail with detailed report.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Pure evaluation functions.\n- Extensible criteria registry.\n\nBuild an evaluation framework that scores agent output on correctness, style, and security.",
     "expectedOutputFiles": ["src/lib/eval-framework.ts"]
   },
   "expectedOutputFiles": ["src/lib/eval-framework.ts"]

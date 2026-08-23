@@ -114,7 +114,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-function RootShell({ children }: { children: ReactNode }) { return ( <html lang="en" className="h-full"> <head> <HeadContent /> </head> <body className="flex min-h-screen flex-col"> {children} <Scripts /> </body> </html> ); }
+function RootShell({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className="h-full">
+      {" "}
+      <head>
+        {" "}
+        <HeadContent />{" "}
+      </head>{" "}
+      <body className="flex min-h-screen flex-col">
+        {" "}
+        {children} <Scripts />{" "}
+      </body>{" "}
+    </html>
+  );
+}
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
@@ -127,5 +141,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
-

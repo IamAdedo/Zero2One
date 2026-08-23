@@ -21,7 +21,10 @@ export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
       { title: "Profile � Zero2One" },
-      { name: "description", content: "Your Zero2One learner profile, achievements, and statistics." },
+      {
+        name: "description",
+        content: "Your Zero2One learner profile, achievements, and statistics.",
+      },
     ],
   }),
   component: ProfilePage,
@@ -41,7 +44,11 @@ function ProfilePage() {
   const achievements = profile.unlockedAchievements.length;
 
   const recentActivity = Object.entries(profile.completed)
-    .sort((a, b) => (b[1] as any).unlockedAt ?? 0 - ((a[1] as any).unlockedAt ?? 0))
+    .sort(
+      (a, b) =>
+        ((b[1] as { unlockedAt?: number }).unlockedAt ?? 0) -
+        ((a[1] as { unlockedAt?: number }).unlockedAt ?? 0),
+    )
     .slice(0, 5);
 
   return (
@@ -71,7 +78,7 @@ function ProfilePage() {
               </div>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link to="/profile-settings">
+              <Link to="/profile/accountsettings">
                 <Settings className="size-4" />
                 Settings
               </Link>
@@ -82,7 +89,9 @@ function ProfilePage() {
           <div className="mt-6">
             <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
               <span>Level {level}</span>
-              <span>{xpIntoLevel} / {xpForNext} XP</span>
+              <span>
+                {xpIntoLevel} / {xpForNext} XP
+              </span>
               <span>Level {level + 1}</span>
             </div>
             <div className="mt-2 h-3 overflow-hidden rounded-full bg-muted">
@@ -102,7 +111,11 @@ function ProfilePage() {
           <StatCard label="Lessons done" value={completedCount} icon={BookOpen} />
           <StatCard label="Achievements" value={achievements} icon={Trophy} />
           <StatCard label="Freeze tokens" value={profile.freezeTokens} icon={Award} />
-          <StatCard label="Tracks started" value={Object.keys(profile.placement).length} icon={Target} />
+          <StatCard
+            label="Tracks started"
+            value={Object.keys(profile.placement).length}
+            icon={Target}
+          />
           <StatCard label="Level" value={level} icon={Zap} />
         </section>
 
@@ -120,16 +133,44 @@ function ProfilePage() {
             )}
             {profile.unlockedAchievements.map((ua) => {
               const achievement = [
-                { id: "first_test", title: "First Test", description: "Pass your first lesson test suite.", icon: FlaskConical },
-                { id: "streak_7", title: "7-Day Streak", description: "Maintain a 7-day learning streak.", icon: Flame },
-                { id: "streak_30", title: "30-Day Streak", description: "Maintain a 30-day learning streak.", icon: Flame },
-                { id: "capstone_1", title: "Capstone Completer", description: "Complete your first capstone project.", icon: Trophy },
-                { id: "test_out", title: "Test Out Elite", description: "Test out of a track using placement diagnostics.", icon: Zap },
+                {
+                  id: "first_test",
+                  title: "First Test",
+                  description: "Pass your first lesson test suite.",
+                  icon: FlaskConical,
+                },
+                {
+                  id: "streak_7",
+                  title: "7-Day Streak",
+                  description: "Maintain a 7-day learning streak.",
+                  icon: Flame,
+                },
+                {
+                  id: "streak_30",
+                  title: "30-Day Streak",
+                  description: "Maintain a 30-day learning streak.",
+                  icon: Flame,
+                },
+                {
+                  id: "capstone_1",
+                  title: "Capstone Completer",
+                  description: "Complete your first capstone project.",
+                  icon: Trophy,
+                },
+                {
+                  id: "test_out",
+                  title: "Test Out Elite",
+                  description: "Test out of a track using placement diagnostics.",
+                  icon: Zap,
+                },
               ].find((a) => a.id === ua.achievementId);
               if (!achievement) return null;
               const Icon = achievement.icon;
               return (
-                <div key={ua.achievementId} className="flex items-center gap-3 rounded-xl border border-border p-4">
+                <div
+                  key={ua.achievementId}
+                  className="flex items-center gap-3 rounded-xl border border-border p-4"
+                >
                   <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                     <Icon className="size-5" />
                   </div>
@@ -154,7 +195,10 @@ function ProfilePage() {
                   .find((l) => l.id === lessonId);
                 if (!lesson) return null;
                 return (
-                  <li key={lessonId} className="flex items-center gap-3 rounded-lg border border-border p-3">
+                  <li
+                    key={lessonId}
+                    className="flex items-center gap-3 rounded-lg border border-border p-3"
+                  >
                     <CheckCircle2 className="size-4 text-primary" />
                     <span className="text-sm">{lesson.title}</span>
                   </li>

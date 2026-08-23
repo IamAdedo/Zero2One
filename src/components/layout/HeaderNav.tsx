@@ -8,7 +8,7 @@ const NAV_LINKS = [
   { label: "Home", to: "/", matchPrefix: false },
   { label: "Courses", to: "/courses", matchPrefix: true },
   { label: "Tracks", to: "/tracks", matchPrefix: true },
-  { label: "Progress", to: "/progress", matchPrefix: true },
+  { label: "Dashboard", to: "/dashboard", matchPrefix: true },
   { label: "Profile", to: "/profile", matchPrefix: false },
 ] as const;
 

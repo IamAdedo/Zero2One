@@ -11,9 +11,7 @@ export function runStaticChecks(request: VibeEvalRequest): RuleCheckResult[] {
       checks.push({
         ruleName: `forbidden: ${pattern}`,
         passed: !found,
-        message: found
-          ? `Forbidden pattern detected: ${pattern}`
-          : `Pattern not found: ${pattern}`,
+        message: found ? `Forbidden pattern detected: ${pattern}` : `Pattern not found: ${pattern}`,
       });
     }
   }
@@ -24,9 +22,7 @@ export function runStaticChecks(request: VibeEvalRequest): RuleCheckResult[] {
       checks.push({
         ruleName: `required file: ${file}`,
         passed: exists,
-        message: exists
-          ? `Required file exists: ${file}`
-          : `Missing required file: ${file}`,
+        message: exists ? `Required file exists: ${file}` : `Missing required file: ${file}`,
       });
     }
   }
@@ -35,9 +31,7 @@ export function runStaticChecks(request: VibeEvalRequest): RuleCheckResult[] {
   checks.push({
     ruleName: "named exports present",
     passed: hasNamedExport,
-    message: hasNamedExport
-      ? "At least one named export detected."
-      : "No named exports found.",
+    message: hasNamedExport ? "At least one named export detected." : "No named exports found.",
   });
 
   const noInlineStyle = !/style=\{\{/.test(combined);
@@ -53,9 +47,7 @@ export function runStaticChecks(request: VibeEvalRequest): RuleCheckResult[] {
   checks.push({
     ruleName: "no any types",
     passed: noAnyType,
-    message: noAnyType
-      ? "No explicit any types detected."
-      : "Explicit any type usage detected.",
+    message: noAnyType ? "No explicit any types detected." : "Explicit any type usage detected.",
   });
 
   return checks;

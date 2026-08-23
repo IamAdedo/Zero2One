@@ -20,7 +20,8 @@ import { LessonTutorial } from "@/components/workspace/LessonTutorial";
 import { runExecution, type ExecutionResponse, type TestResult } from "@/lib/runner";
 import { runnerLabel } from "@/lib/runners";
 import { awardPass, useProfile } from "@/lib/progress";
-import { getLessons, type Lesson, type Module } from "@/data/curriculum";
+import { getCourseByModuleId } from "@/data/courses";
+import { getLessons, modules, type Lesson, type Module } from "@/data/curriculum";
 import { getLessonGuide } from "@/data/lesson-guides";
 import { toast } from "sonner";
 
@@ -84,6 +85,18 @@ export function StandardIde({
   const lessonIndex = moduleLessons.findIndex((item) => item.id === lesson.id);
   const nextLesson = moduleLessons[lessonIndex + 1];
   const drillCompleted = !!profile.completed[lesson.id];
+
+  const course = getCourseByModuleId(module.id);
+  const courseModules = course
+    ? course.moduleIds
+        .map((id) => modules.find((m) => m.id === id))
+        .filter((m): m is Module => m !== undefined)
+    : [];
+  const moduleIndex = courseModules.findIndex((m) => m.id === module.id);
+  const prevModule = moduleIndex > 0 ? courseModules[moduleIndex - 1] : null;
+  const nextModule = moduleIndex < courseModules.length - 1 ? courseModules[moduleIndex + 1] : null;
+  const prevLessonId = prevModule ? getLessons(prevModule.id)[0]?.id : null;
+  const nextLessonId = nextModule ? getLessons(nextModule.id)[0]?.id : null;
 
   function moveToDrill() {
     if (!checkpointPassed) return;
@@ -155,10 +168,44 @@ export function StandardIde({
             Complete the checkpoint to unlock the drill.
           </span>
         )}
-        {!isLesson && nextLesson && (
+        {!isLesson && (
+          <div className="ml-auto flex items-center gap-2">
+            <Button size="sm" variant="outline" disabled={!prevLessonId} asChild={!!prevLessonId}>
+              {prevLessonId ? (
+                <Link
+                  to="/workspace/$lessonId"
+                  params={{ lessonId: prevLessonId }}
+                  search={{ phase: "lesson" }}
+                >
+                  ← {prevModule?.title}
+                </Link>
+              ) : (
+                <span>First module</span>
+              )}
+            </Button>
+            <Button size="sm" variant="outline" disabled={!nextLessonId} asChild={!!nextLessonId}>
+              {nextLessonId ? (
+                <Link
+                  to="/workspace/$lessonId"
+                  params={{ lessonId: nextLessonId }}
+                  search={{ phase: "lesson" }}
+                >
+                  {nextModule?.title} →
+                </Link>
+              ) : (
+                <span>Last module</span>
+              )}
+            </Button>
+          </div>
+        )}
+        {!isLesson && nextLesson && !nextModule && (
           <Button asChild={drillCompleted} size="sm" disabled={!drillCompleted}>
             {drillCompleted ? (
-              <Link to="/workspace/$lessonId" params={{ lessonId: nextLesson.id }} search={{ phase: "lesson" }}>
+              <Link
+                to="/workspace/$lessonId"
+                params={{ lessonId: nextLesson.id }}
+                search={{ phase: "lesson" }}
+              >
                 Next lesson →
               </Link>
             ) : (
@@ -168,142 +215,81 @@ export function StandardIde({
         )}
       </div>
       <ResizablePanelGroup orientation="horizontal" className="flex-1">
-        <ResizablePanel defaultSize="30%" minSize="18%">
+        <ResizablePanel defaultSize="40%" minSize="25%">
           <div className="h-full overflow-y-auto p-6">
-            {isLesson ? (
-              <>
-                <Badge variant="secondary">Lesson · {guide.duration}</Badge>
-                <h2 className="mt-4 font-display text-xl font-semibold">
-                  Learn the idea before you prove it
-                </h2>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">{guide.whyItMatters}</p>
-                <div className="mt-6 space-y-3">
-                  {guide.explain.map((point, index) => (
-                    <div
-                      key={point}
-                      className="rounded-lg border border-border bg-muted/30 p-3 text-sm"
-                    >
-                      <span className="mr-2 font-mono text-xs text-primary">0{index + 1}</span>
-                      {point}
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-6 rounded-lg border border-border bg-card p-4">
-                  <h3 className="font-semibold">Checkpoint</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{guide.checkpoint.question}</p>
-                  <div className="mt-3 space-y-2">
-                    {guide.checkpoint.options.map((option, index) => (
-                      <Button
-                        key={option}
-                        variant={checkpointAnswer === index ? "default" : "outline"}
-                        className="h-auto w-full justify-start whitespace-normal text-left"
-                        onClick={() => setCheckpointAnswer(index)}
-                      >
-                        {option}
-                      </Button>
-                    ))}
-                  </div>
-                  {checkpointAnswer !== null && (
-                    <p
-                      className={`mt-3 text-sm ${checkpointPassed ? "text-primary" : "text-destructive"}`}
-                    >
-                      {checkpointPassed
-                        ? guide.checkpoint.explanation
-                        : "Not quite — revisit the explanation and try again."}
-                    </p>
-                  )}
-                  <Button
-                    className="mt-4 w-full"
-                    disabled={!checkpointPassed}
-                    onClick={moveToDrill}
+            <>
+              <Markdown source={lesson.contentMd} />
+              <h3 className="mt-8 mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+                Test suite
+              </h3>
+              <ul className="space-y-2">
+                {lesson.tests.map((t) => (
+                  <li
+                    key={t.name}
+                    className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs"
                   >
-                    <LockKeyhole className="size-4" />
-                    Unlock drill
+                    {t.hidden ? (
+                      <EyeOff className="size-3.5 text-accent" />
+                    ) : (
+                      <Circle className="size-3.5 text-muted-foreground" />
+                    )}
+                    <span className={t.hidden ? "text-muted-foreground italic" : ""}>
+                      {t.hidden ? "hidden specification test" : t.assert}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          </div>
+        </ResizablePanel>
+        <ResizableHandle withHandle />
+        <ResizablePanel defaultSize="60%" minSize="25%">
+          <ResizablePanelGroup orientation="vertical">
+            <ResizablePanel defaultSize="60%" minSize="25%">
+              <div className="flex h-full flex-col">
+                <div className="flex items-center justify-between border-b border-border px-4 py-2">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    solution.{lesson.language === "python" ? "py" : "js"}
+                  </span>
+                  <Button size="sm" onClick={handleRun} disabled={running}>
+                    {running ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Play className="size-4" />
+                    )}
+                    Run tests
                   </Button>
                 </div>
-              </>
-            ) : (
-              <>
-                <Markdown source={lesson.contentMd} />
-                <h3 className="mt-8 mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-                  Test suite
-                </h3>
-                <ul className="space-y-2">
-                  {lesson.tests.map((t) => (
-                    <li
-                      key={t.name}
-                      className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs"
-                    >
-                      {t.hidden ? (
-                        <EyeOff className="size-3.5 text-accent" />
-                      ) : (
-                        <Circle className="size-3.5 text-muted-foreground" />
-                      )}
-                      <span className={t.hidden ? "text-muted-foreground italic" : ""}>
-                        {t.hidden ? "hidden specification test" : t.assert}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel defaultSize="42%" minSize="25%">
-          <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between border-b border-border px-4 py-2">
-              <span className="font-mono text-xs text-muted-foreground">
-                solution.{lesson.language === "python" ? "py" : "js"}
-              </span>
-              {isLesson ? (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <FastForward className="size-4" />
-                  Worked example
+                <div className="min-h-0 flex-1">
+                  <Editor
+                    height="100%"
+                    theme="vs-dark"
+                    language={lesson.language}
+                    value={code}
+                    onChange={(v) => setCode(v ?? "")}
+                    options={{
+                      fontSize: 13,
+                      fontFamily: "JetBrains Mono, monospace",
+                      minimap: { enabled: false },
+                      smoothScrolling: true,
+                      padding: { top: 16 },
+                      scrollBeyondLastLine: false,
+                      readOnly: false,
+                    }}
+                  />
                 </div>
-              ) : (
-                <Button size="sm" onClick={handleRun} disabled={running}>
-                  {running ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Play className="size-4" />
-                  )}
-                  Run tests
-                </Button>
-              )}
-            </div>
-            <div className="min-h-0 flex-1">
-              <Editor
-                height="100%"
-                theme="vs-dark"
-                language={lesson.language}
-                value={isLesson ? guide.exampleCode : code}
-                onChange={(v) => setCode(v ?? "")}
-                options={{
-                  fontSize: 13,
-                  fontFamily: "JetBrains Mono, monospace",
-                  minimap: { enabled: false },
-                  smoothScrolling: true,
-                  padding: { top: 16 },
-                  scrollBeyondLastLine: false,
-                  readOnly: isLesson,
-                }}
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize="40%" minSize="25%">
+              <ConsolePane
+                outcome={outcome}
+                running={running}
+                label="execution console"
+                emptyMessage="Run the suite to see structured results. Hidden specification tests are graded too."
               />
-            </div>
-          </div>
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel defaultSize="28%" minSize="18%">
-          <ConsolePane
-            outcome={outcome}
-            running={running}
-            label={isLesson ? "demo console" : "execution console"}
-            emptyMessage={
-              isLesson
-                ? `${guide.exampleTitle}: ${guide.walkthrough.join(" ")}`
-                : "Run the suite to see structured results. Hidden specification tests are graded too."
-            }
-          />
+            </ResizablePanel>
+          </ResizablePanelGroup>
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>

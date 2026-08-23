@@ -1,6 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, Check, Clock, Lock, Rocket, Search, Target, Trophy } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  Clock,
+  Lock,
+  Rocket,
+  Search,
+  Target,
+  Trophy,
+} from "lucide-react";
 import { getCourse, courses } from "@/data/courses";
 import { getModules, getLessons, modules } from "@/data/curriculum";
 import { useProfile } from "@/lib/progress";
@@ -52,9 +62,7 @@ function CoursePage() {
   const [query, setQuery] = useState("");
 
   const courseModules = useMemo(() => {
-    return modules
-      .filter((m) => course.moduleIds.includes(m.id))
-      .sort((a, b) => a.order - b.order);
+    return modules.filter((m) => course.moduleIds.includes(m.id)).sort((a, b) => a.order - b.order);
   }, [course.moduleIds]);
 
   const stats = useMemo(() => {
@@ -125,9 +133,7 @@ function CoursePage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-lg font-semibold">Module map</h2>
-              <p className="text-xs text-muted-foreground">
-                {courseModules.length} modules
-              </p>
+              <p className="text-xs text-muted-foreground">{courseModules.length} modules</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative">
@@ -140,12 +146,14 @@ function CoursePage() {
                 />
               </div>
               <div className="flex rounded-lg border border-border p-1">
-                {([
-                  { key: "all", label: "All" },
-                  { key: "lesson", label: "Lessons" },
-                  { key: "drill", label: "Drills" },
-                  { key: "capstone", label: "Capstones" },
-                ] as Array<{ key: Filter; label: string }>).map((tab) => (
+                {(
+                  [
+                    { key: "all", label: "All" },
+                    { key: "lesson", label: "Lessons" },
+                    { key: "drill", label: "Drills" },
+                    { key: "capstone", label: "Capstones" },
+                  ] as Array<{ key: Filter; label: string }>
+                ).map((tab) => (
                   <button
                     key={tab.key}
                     onClick={() => setFilter(tab.key)}

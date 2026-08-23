@@ -15,10 +15,17 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesCourseSlugRouteImport } from './routes/courses.$courseSlug'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardBookmarksRouteImport } from './routes/dashboard.bookmarks'
+import { Route as DashboardCertificationsRouteImport } from './routes/dashboard.certifications'
+import { Route as DashboardMyProgressRouteImport } from './routes/dashboard.my-progress'
+import { Route as DashboardMySpaceRouteImport } from './routes/dashboard.my-space'
+import { Route as ProfileAccountsettingsRouteImport } from './routes/profile/accountsettings'
 import { Route as ProgressIndexRouteImport } from './routes/progress/index'
 import { Route as ProgressBookmarksRouteImport } from './routes/progress/bookmarks'
 import { Route as ProgressMyProgressRouteImport } from './routes/progress/my-progress'
 import { Route as ProgressMySpaceRouteImport } from './routes/progress/my-space'
+import { Route as TracksIndexRouteImport } from './routes/tracks/index'
 import { Route as TracksSlugRouteImport } from './routes/tracks.$slug'
 import { Route as VibeModuleIdRouteImport } from './routes/vibe.$moduleId'
 import { Route as WorkspaceLessonIdRouteImport } from './routes/workspace.$lessonId'
@@ -54,6 +61,36 @@ const CoursesCourseSlugRoute = CoursesCourseSlugRouteImport.update({
   path: '/courses/$courseSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardBookmarksRoute = DashboardBookmarksRouteImport.update({
+  id: '/dashboard/bookmarks',
+  path: '/dashboard/bookmarks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardCertificationsRoute = DashboardCertificationsRouteImport.update({
+  id: '/dashboard/certifications',
+  path: '/dashboard/certifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardMyProgressRoute = DashboardMyProgressRouteImport.update({
+  id: '/dashboard/my-progress',
+  path: '/dashboard/my-progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardMySpaceRoute = DashboardMySpaceRouteImport.update({
+  id: '/dashboard/my-space',
+  path: '/dashboard/my-space',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileAccountsettingsRoute = ProfileAccountsettingsRouteImport.update({
+  id: '/accountsettings',
+  path: '/accountsettings',
+  getParentRoute: () => ProfileRoute,
+} as any)
 const ProgressIndexRoute = ProgressIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -73,6 +110,11 @@ const ProgressMySpaceRoute = ProgressMySpaceRouteImport.update({
   id: '/my-space',
   path: '/my-space',
   getParentRoute: () => ProgressRoute,
+} as any)
+const TracksIndexRoute = TracksIndexRouteImport.update({
+  id: '/tracks/',
+  path: '/tracks/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TracksSlugRoute = TracksSlugRouteImport.update({
   id: '/tracks/$slug',
@@ -99,9 +141,14 @@ const CoursesCourseSlugModuleSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/certifications': typeof CertificationsRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/progress': typeof ProgressRouteWithChildren
   '/courses/$courseSlug': typeof CoursesCourseSlugRouteWithChildren
+  '/dashboard/bookmarks': typeof DashboardBookmarksRoute
+  '/dashboard/certifications': typeof DashboardCertificationsRoute
+  '/dashboard/my-progress': typeof DashboardMyProgressRoute
+  '/dashboard/my-space': typeof DashboardMySpaceRoute
+  '/profile/accountsettings': typeof ProfileAccountsettingsRoute
   '/progress/bookmarks': typeof ProgressBookmarksRoute
   '/progress/my-progress': typeof ProgressMyProgressRoute
   '/progress/my-space': typeof ProgressMySpaceRoute
@@ -109,14 +156,21 @@ export interface FileRoutesByFullPath {
   '/vibe/$moduleId': typeof VibeModuleIdRoute
   '/workspace/$lessonId': typeof WorkspaceLessonIdRoute
   '/courses/': typeof CoursesIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/progress/': typeof ProgressIndexRoute
+  '/tracks/': typeof TracksIndexRoute
   '/courses/$courseSlug/$moduleSlug': typeof CoursesCourseSlugModuleSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/certifications': typeof CertificationsRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/courses/$courseSlug': typeof CoursesCourseSlugRouteWithChildren
+  '/dashboard/bookmarks': typeof DashboardBookmarksRoute
+  '/dashboard/certifications': typeof DashboardCertificationsRoute
+  '/dashboard/my-progress': typeof DashboardMyProgressRoute
+  '/dashboard/my-space': typeof DashboardMySpaceRoute
+  '/profile/accountsettings': typeof ProfileAccountsettingsRoute
   '/progress/bookmarks': typeof ProgressBookmarksRoute
   '/progress/my-progress': typeof ProgressMyProgressRoute
   '/progress/my-space': typeof ProgressMySpaceRoute
@@ -124,16 +178,23 @@ export interface FileRoutesByTo {
   '/vibe/$moduleId': typeof VibeModuleIdRoute
   '/workspace/$lessonId': typeof WorkspaceLessonIdRoute
   '/courses': typeof CoursesIndexRoute
+  '/dashboard': typeof DashboardIndexRoute
   '/progress': typeof ProgressIndexRoute
+  '/tracks': typeof TracksIndexRoute
   '/courses/$courseSlug/$moduleSlug': typeof CoursesCourseSlugModuleSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/certifications': typeof CertificationsRoute
-  '/profile': typeof ProfileRoute
+  '/profile': typeof ProfileRouteWithChildren
   '/progress': typeof ProgressRouteWithChildren
   '/courses/$courseSlug': typeof CoursesCourseSlugRouteWithChildren
+  '/dashboard/bookmarks': typeof DashboardBookmarksRoute
+  '/dashboard/certifications': typeof DashboardCertificationsRoute
+  '/dashboard/my-progress': typeof DashboardMyProgressRoute
+  '/dashboard/my-space': typeof DashboardMySpaceRoute
+  '/profile/accountsettings': typeof ProfileAccountsettingsRoute
   '/progress/bookmarks': typeof ProgressBookmarksRoute
   '/progress/my-progress': typeof ProgressMyProgressRoute
   '/progress/my-space': typeof ProgressMySpaceRoute
@@ -141,7 +202,9 @@ export interface FileRoutesById {
   '/vibe/$moduleId': typeof VibeModuleIdRoute
   '/workspace/$lessonId': typeof WorkspaceLessonIdRoute
   '/courses/': typeof CoursesIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/progress/': typeof ProgressIndexRoute
+  '/tracks/': typeof TracksIndexRoute
   '/courses/$courseSlug/$moduleSlug': typeof CoursesCourseSlugModuleSlugRoute
 }
 export interface FileRouteTypes {
@@ -152,6 +215,11 @@ export interface FileRouteTypes {
     | '/profile'
     | '/progress'
     | '/courses/$courseSlug'
+    | '/dashboard/bookmarks'
+    | '/dashboard/certifications'
+    | '/dashboard/my-progress'
+    | '/dashboard/my-space'
+    | '/profile/accountsettings'
     | '/progress/bookmarks'
     | '/progress/my-progress'
     | '/progress/my-space'
@@ -159,7 +227,9 @@ export interface FileRouteTypes {
     | '/vibe/$moduleId'
     | '/workspace/$lessonId'
     | '/courses/'
+    | '/dashboard/'
     | '/progress/'
+    | '/tracks/'
     | '/courses/$courseSlug/$moduleSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -167,6 +237,11 @@ export interface FileRouteTypes {
     | '/certifications'
     | '/profile'
     | '/courses/$courseSlug'
+    | '/dashboard/bookmarks'
+    | '/dashboard/certifications'
+    | '/dashboard/my-progress'
+    | '/dashboard/my-space'
+    | '/profile/accountsettings'
     | '/progress/bookmarks'
     | '/progress/my-progress'
     | '/progress/my-space'
@@ -174,7 +249,9 @@ export interface FileRouteTypes {
     | '/vibe/$moduleId'
     | '/workspace/$lessonId'
     | '/courses'
+    | '/dashboard'
     | '/progress'
+    | '/tracks'
     | '/courses/$courseSlug/$moduleSlug'
   id:
     | '__root__'
@@ -183,6 +260,11 @@ export interface FileRouteTypes {
     | '/profile'
     | '/progress'
     | '/courses/$courseSlug'
+    | '/dashboard/bookmarks'
+    | '/dashboard/certifications'
+    | '/dashboard/my-progress'
+    | '/dashboard/my-space'
+    | '/profile/accountsettings'
     | '/progress/bookmarks'
     | '/progress/my-progress'
     | '/progress/my-space'
@@ -190,20 +272,28 @@ export interface FileRouteTypes {
     | '/vibe/$moduleId'
     | '/workspace/$lessonId'
     | '/courses/'
+    | '/dashboard/'
     | '/progress/'
+    | '/tracks/'
     | '/courses/$courseSlug/$moduleSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CertificationsRoute: typeof CertificationsRoute
-  ProfileRoute: typeof ProfileRoute
+  ProfileRoute: typeof ProfileRouteWithChildren
   ProgressRoute: typeof ProgressRouteWithChildren
   CoursesCourseSlugRoute: typeof CoursesCourseSlugRouteWithChildren
+  DashboardBookmarksRoute: typeof DashboardBookmarksRoute
+  DashboardCertificationsRoute: typeof DashboardCertificationsRoute
+  DashboardMyProgressRoute: typeof DashboardMyProgressRoute
+  DashboardMySpaceRoute: typeof DashboardMySpaceRoute
   TracksSlugRoute: typeof TracksSlugRoute
   VibeModuleIdRoute: typeof VibeModuleIdRoute
   WorkspaceLessonIdRoute: typeof WorkspaceLessonIdRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+  TracksIndexRoute: typeof TracksIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -250,6 +340,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesCourseSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/bookmarks': {
+      id: '/dashboard/bookmarks'
+      path: '/dashboard/bookmarks'
+      fullPath: '/dashboard/bookmarks'
+      preLoaderRoute: typeof DashboardBookmarksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/certifications': {
+      id: '/dashboard/certifications'
+      path: '/dashboard/certifications'
+      fullPath: '/dashboard/certifications'
+      preLoaderRoute: typeof DashboardCertificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/my-progress': {
+      id: '/dashboard/my-progress'
+      path: '/dashboard/my-progress'
+      fullPath: '/dashboard/my-progress'
+      preLoaderRoute: typeof DashboardMyProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/my-space': {
+      id: '/dashboard/my-space'
+      path: '/dashboard/my-space'
+      fullPath: '/dashboard/my-space'
+      preLoaderRoute: typeof DashboardMySpaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/accountsettings': {
+      id: '/profile/accountsettings'
+      path: '/accountsettings'
+      fullPath: '/profile/accountsettings'
+      preLoaderRoute: typeof ProfileAccountsettingsRouteImport
+      parentRoute: typeof ProfileRoute
+    }
     '/progress/': {
       id: '/progress/'
       path: '/'
@@ -277,6 +409,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/progress/my-space'
       preLoaderRoute: typeof ProgressMySpaceRouteImport
       parentRoute: typeof ProgressRoute
+    }
+    '/tracks/': {
+      id: '/tracks/'
+      path: '/tracks'
+      fullPath: '/tracks/'
+      preLoaderRoute: typeof TracksIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/tracks/$slug': {
       id: '/tracks/$slug'
@@ -308,6 +447,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ProfileRouteChildren {
+  ProfileAccountsettingsRoute: typeof ProfileAccountsettingsRoute
+}
+
+const ProfileRouteChildren: ProfileRouteChildren = {
+  ProfileAccountsettingsRoute: ProfileAccountsettingsRoute,
+}
+
+const ProfileRouteWithChildren =
+  ProfileRoute._addFileChildren(ProfileRouteChildren)
 
 interface ProgressRouteChildren {
   ProgressBookmarksRoute: typeof ProgressBookmarksRoute
@@ -341,13 +491,19 @@ const CoursesCourseSlugRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CertificationsRoute: CertificationsRoute,
-  ProfileRoute: ProfileRoute,
+  ProfileRoute: ProfileRouteWithChildren,
   ProgressRoute: ProgressRouteWithChildren,
   CoursesCourseSlugRoute: CoursesCourseSlugRouteWithChildren,
+  DashboardBookmarksRoute: DashboardBookmarksRoute,
+  DashboardCertificationsRoute: DashboardCertificationsRoute,
+  DashboardMyProgressRoute: DashboardMyProgressRoute,
+  DashboardMySpaceRoute: DashboardMySpaceRoute,
   TracksSlugRoute: TracksSlugRoute,
   VibeModuleIdRoute: VibeModuleIdRoute,
   WorkspaceLessonIdRoute: WorkspaceLessonIdRoute,
   CoursesIndexRoute: CoursesIndexRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+  TracksIndexRoute: TracksIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

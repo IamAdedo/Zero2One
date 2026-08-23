@@ -9,7 +9,10 @@
   "testRunnerType": "pyodide",
   "testSuiteJson": {
     "tests": [
-      { "name": "creates record", "code": "to_record('Ada', 'ada@example.com') == {'name': 'Ada', 'email': 'ada@example.com'}" },
+      {
+        "name": "creates record",
+        "code": "to_record('Ada', 'ada@example.com') == {'name': 'Ada', 'email': 'ada@example.com'}"
+      },
       { "name": "trims fields", "code": "to_record(' Ada ', ' ada@example.com ')['name'] == 'Ada'" }
     ]
   }

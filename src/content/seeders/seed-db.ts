@@ -53,7 +53,9 @@ async function seedTrack(supabase: ReturnType<typeof getSupabaseClient>, trackSl
       const parsed = LessonContentSchema.safeParse(raw);
       if (!parsed.success) {
         console.error(`\nValidation failed for ${file}:`);
-        console.error(parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n"));
+        console.error(
+          parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n"),
+        );
         errors++;
         continue;
       }
@@ -61,20 +63,18 @@ async function seedTrack(supabase: ReturnType<typeof getSupabaseClient>, trackSl
       const lesson = parsed.data as LessonContentSchemaType;
       console.log(`  - ${lesson.title} (${lesson.testRunnerType})`);
 
-      const { error: lessonError } = await supabase
-        .from("lessons")
-        .upsert(
-          {
-            module_id: raw.moduleId,
-            sequence_order: lesson.sequenceOrder,
-            title: lesson.title,
-            content_md: lesson.contentMd,
-            starter_code: lesson.starterCode,
-            test_runner_type: lesson.testRunnerType,
-            test_suite_json: lesson.testSuiteJson,
-          },
-          { onConflict: "module_id,sequence_order" },
-        );
+      const { error: lessonError } = await supabase.from("lessons").upsert(
+        {
+          module_id: raw.moduleId,
+          sequence_order: lesson.sequenceOrder,
+          title: lesson.title,
+          content_md: lesson.contentMd,
+          starter_code: lesson.starterCode,
+          test_runner_type: lesson.testRunnerType,
+          test_suite_json: lesson.testSuiteJson,
+        },
+        { onConflict: "module_id,sequence_order" },
+      );
 
       if (lessonError) {
         console.error(`    Error upserting lesson: ${lessonError.message}`);
@@ -86,7 +86,9 @@ async function seedTrack(supabase: ReturnType<typeof getSupabaseClient>, trackSl
       const parsed = VibeCodingSpecSchema.safeParse(raw);
       if (!parsed.success) {
         console.error(`\nValidation failed for ${file}:`);
-        console.error(parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n"));
+        console.error(
+          parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n"),
+        );
         errors++;
         continue;
       }
@@ -94,19 +96,17 @@ async function seedTrack(supabase: ReturnType<typeof getSupabaseClient>, trackSl
       const spec = parsed.data as VibeCodingSpecSchemaType;
       console.log(`  - ${spec.title} (vibe coding)`);
 
-      const { error: specError } = await supabase
-        .from("vibe_coding_specs")
-        .upsert(
-          {
-            module_id: raw.moduleId,
-            prd_template: spec.prdTemplate,
-            system_rules: spec.systemRules,
-            target_prompt: spec.targetPrompt,
-            eval_criteria: spec.evalCriteria,
-            expected_output_files: spec.expectedOutputFiles,
-          },
-          { onConflict: "module_id" },
-        );
+      const { error: specError } = await supabase.from("vibe_coding_specs").upsert(
+        {
+          module_id: raw.moduleId,
+          prd_template: spec.prdTemplate,
+          system_rules: spec.systemRules,
+          target_prompt: spec.targetPrompt,
+          eval_criteria: spec.evalCriteria,
+          expected_output_files: spec.expectedOutputFiles,
+        },
+        { onConflict: "module_id" },
+      );
 
       if (specError) {
         console.error(`    Error upserting vibe spec: ${specError.message}`);

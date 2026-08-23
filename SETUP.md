@@ -1,4 +1,4 @@
-# Zero2One — Complete Setup Guide
+# Zero2One ï¿½ Complete Setup Guide
 
 This document provides step-by-step instructions to set up Zero2One from scratch, covering database provisioning, environment configuration, development workflow, and deployment.
 
@@ -21,12 +21,12 @@ This document provides step-by-step instructions to set up Zero2One from scratch
 
 ### Required Accounts
 
-| Service | Purpose | Sign Up |
-|---------|---------|---------|
-| **Supabase** | PostgreSQL database, Auth, Realtime | https://supabase.com |
-| **OpenAI** | Track 7 LLM Judge evaluations | https://platform.openai.com |
-| **Anthropic** | Alternative LLM provider | https://console.anthropic.com |
-| **Vercel** | Hosting & deployments | https://vercel.com |
+| Service       | Purpose                             | Sign Up                       |
+| ------------- | ----------------------------------- | ----------------------------- |
+| **Supabase**  | PostgreSQL database, Auth, Realtime | https://supabase.com          |
+| **OpenAI**    | Track 7 LLM Judge evaluations       | https://platform.openai.com   |
+| **Anthropic** | Alternative LLM provider            | https://console.anthropic.com |
+| **Vercel**    | Hosting & deployments               | https://vercel.com            |
 
 ### Required Tools
 
@@ -58,6 +58,7 @@ This document provides step-by-step instructions to set up Zero2One from scratch
 4. Click **Run** (or press Cmd/Ctrl+Enter)
 
 > **Important:** The schema includes:
+>
 > - 7 tracks with fixed UUIDs (referenced by content seeders)
 > - 50 modules for Track 1 (Go/React)
 > - RLS policies for all tables
@@ -69,12 +70,13 @@ This document provides step-by-step instructions to set up Zero2One from scratch
 Run this query in SQL Editor to confirm:
 
 ```sql
-SELECT table_name FROM information_schema.tables 
-WHERE table_schema = 'public' 
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public'
 ORDER BY table_name;
 ```
 
 Expected tables:
+
 - `achievements`
 - `lessons`
 - `modules`
@@ -88,6 +90,7 @@ Expected tables:
 ### 4. Configure Authentication (Optional)
 
 For production, enable auth providers in **Authentication > Providers**:
+
 - Email/Password
 - GitHub OAuth
 - Google OAuth
@@ -97,6 +100,7 @@ For development, you can use Supabase's built-in email magic links.
 ### 5. Get API Keys
 
 Navigate to **Settings > API** and copy:
+
 - **Project URL** ? `SUPABASE_URL`
 - **Service Role Key** (secret!) ? `SUPABASE_SERVICE_ROLE_KEY`
 - **Anon Key** ? `SUPABASE_ANON_KEY`
@@ -163,6 +167,7 @@ bun run seed
 ```
 
 This runs the content seeder (`src/content/seeders/seed-db.ts`) which:
+
 - Reads JSON files from `src/content/tracks/`
 - Validates against Zod schemas
 - Upserts lessons and vibe specs to Supabase
@@ -175,6 +180,7 @@ bun run dev
 ```
 
 The server starts at **http://localhost:3000** with:
+
 - Hot Module Replacement (HMR)
 - SSR with TanStack Start
 - Tailwind CSS v4 via Vite plugin
@@ -182,11 +188,12 @@ The server starts at **http://localhost:3000** with:
 ### 4. Verify Everything Works
 
 Open http://localhost:3000 and check:
+
 - [ ] Landing page loads with track cards
-- [ ] Navigate to `/tracks/go-react-fullstack` — shows 12 modules
-- [ ] Click "Start lesson" on Module 1 — opens workspace
+- [ ] Navigate to `/tracks/go-react-fullstack` ï¿½ shows 12 modules
+- [ ] Click "Start lesson" on Module 1 ï¿½ opens workspace
 - [ ] Monaco editor loads with Go syntax highlighting
-- [ ] Run tests — see pass/fail results
+- [ ] Run tests ï¿½ see pass/fail results
 
 ---
 
@@ -199,12 +206,12 @@ The project uses a file-based content pipeline:
 ```
 src/content/tracks/
 +-- track-01-go-react/
-¦   +-- module-01.json
-¦   +-- module-02.json
-¦   +-- ...
+ï¿½   +-- module-01.json
+ï¿½   +-- module-02.json
+ï¿½   +-- ...
 +-- track-02-python-backend/
-¦   +-- module-01.json
-¦   +-- ...
+ï¿½   +-- module-01.json
+ï¿½   +-- ...
 +-- track-07-vibe-coding/
     +-- module-01.json
     +-- ...
@@ -269,6 +276,7 @@ bun run seed track-01-go-react
 ### Validation
 
 The seeder validates every file against Zod schemas (`src/content/schema/module-schema.ts`):
+
 - `LessonContentSchema` for standard lessons
 - `VibeCodingSpecSchema` for Track 7 specs
 
@@ -336,6 +344,7 @@ supabase db reset
 ### 5. Monitoring & Observability
 
 Enable in Vercel Dashboard:
+
 - **Analytics** ? Web Analytics
 - **Speed Insights** ? Core Web Vitals
 - **Logs** ? Runtime Logs (for server functions)
@@ -382,6 +391,7 @@ bun install
 #### RLS Policy Errors
 
 If you see "row-level security policy" errors:
+
 - Verify user is authenticated (check Supabase Auth)
 - For server functions, use `SUPABASE_SERVICE_ROLE_KEY` (bypasses RLS)
 - For client, ensure RLS policies allow the operation
@@ -413,27 +423,27 @@ bun run preview
 
 ```
 +-------------------------------------------------------------+
-¦                      CLIENT (Browser)                        ¦
-¦  +-------------+  +-------------+  +---------------------+  ¦
-¦  ¦ TanStack    ¦  ¦ Monaco      ¦  ¦ WebContainer /      ¦  ¦
-¦  ¦ Router      ¦  ¦ Editor      ¦  ¦ Pyodide WASM        ¦  ¦
-¦  +-------------+  +-------------+  +---------------------+  ¦
-¦         ¦                ¦                    ¦             ¦
-¦         +----------------+--------------------+             ¦
-¦                          ?                                   ¦
-¦              +---------------------+                         ¦
-¦              ¦ Server Functions    ¦?-- createServerFn      ¦
-¦              ¦ (TanStack Start)    ¦                         ¦
-¦              +---------------------+                         ¦
+ï¿½                      CLIENT (Browser)                        ï¿½
+ï¿½  +-------------+  +-------------+  +---------------------+  ï¿½
+ï¿½  ï¿½ TanStack    ï¿½  ï¿½ Monaco      ï¿½  ï¿½ WebContainer /      ï¿½  ï¿½
+ï¿½  ï¿½ Router      ï¿½  ï¿½ Editor      ï¿½  ï¿½ Pyodide WASM        ï¿½  ï¿½
+ï¿½  +-------------+  +-------------+  +---------------------+  ï¿½
+ï¿½         ï¿½                ï¿½                    ï¿½             ï¿½
+ï¿½         +----------------+--------------------+             ï¿½
+ï¿½                          ?                                   ï¿½
+ï¿½              +---------------------+                         ï¿½
+ï¿½              ï¿½ Server Functions    ï¿½?-- createServerFn      ï¿½
+ï¿½              ï¿½ (TanStack Start)    ï¿½                         ï¿½
+ï¿½              +---------------------+                         ï¿½
 +-------------------------+------------------------------------+
-                          ¦ HTTPS
+                          ï¿½ HTTPS
                           ?
 +-------------------------------------------------------------+
-¦                      SUPABASE                                ¦
-¦  +-------------+  +-------------+  +---------------------+  ¦
-¦  ¦ PostgreSQL  ¦  ¦ Auth        ¦  ¦ Realtime            ¦  ¦
-¦  ¦ (RLS)       ¦  ¦ (Optional)  ¦  ¦ (Optional)          ¦  ¦
-¦  +-------------+  +-------------+  +---------------------+  ¦
+ï¿½                      SUPABASE                                ï¿½
+ï¿½  +-------------+  +-------------+  +---------------------+  ï¿½
+ï¿½  ï¿½ PostgreSQL  ï¿½  ï¿½ Auth        ï¿½  ï¿½ Realtime            ï¿½  ï¿½
+ï¿½  ï¿½ (RLS)       ï¿½  ï¿½ (Optional)  ï¿½  ï¿½ (Optional)          ï¿½  ï¿½
+ï¿½  +-------------+  +-------------+  +---------------------+  ï¿½
 +-------------------------------------------------------------+
 ```
 
@@ -442,18 +452,18 @@ bun run preview
 ```
 src/
 +-- components/
-¦   +-- ui/              # Radix UI primitives
-¦   +-- workspace/       # StandardIde, VibeIde
+ï¿½   +-- ui/              # Radix UI primitives
+ï¿½   +-- workspace/       # StandardIde, VibeIde
 +-- data/
-¦   +-- curriculum.ts    # Track/module/lesson definitions
+ï¿½   +-- curriculum.ts    # Track/module/lesson definitions
 +-- lib/
-¦   +-- api/             # Server function router
-¦   +-- placement/       # Adaptive "Test Out" engine
-¦   +-- progress.ts      # Gamification (XP, streaks)
-¦   +-- runner/          # Execution harness
-¦   +-- supabase/        # Database client
-¦   +-- vibe-eval/       # Track 7 AI evaluation
-¦   +-- seed/            # Content pipeline
+ï¿½   +-- api/             # Server function router
+ï¿½   +-- placement/       # Adaptive "Test Out" engine
+ï¿½   +-- progress.ts      # Gamification (XP, streaks)
+ï¿½   +-- runner/          # Execution harness
+ï¿½   +-- supabase/        # Database client
+ï¿½   +-- vibe-eval/       # Track 7 AI evaluation
+ï¿½   +-- seed/            # Content pipeline
 +-- routes/              # File-based routing
 +-- server-fns/          # TanStack Server Functions
 +-- styles.css           # Tailwind v4 globals
@@ -463,9 +473,10 @@ src/
 ### Server Functions (Backend API)
 
 Located in `src/server-fns/`:
-- `lesson.ts` — Content fetching (lessons, modules, vibe specs)
-- `progress.ts` — User progress, achievements, placements
-- `execution.ts` — Code execution, vibe eval, placement trials
+
+- `lesson.ts` ï¿½ Content fetching (lessons, modules, vibe specs)
+- `progress.ts` ï¿½ User progress, achievements, placements
+- `execution.ts` ï¿½ Code execution, vibe eval, placement trials
 
 These run on the server (Vercel Edge/Node) and are called via TanStack Start's `createServerFn` RPC.
 
@@ -473,12 +484,12 @@ These run on the server (Vercel Edge/Node) and are called via TanStack Start's `
 
 ## Next Steps
 
-1. **Complete Track 1 content** — Add all 50 modules
-2. **Implement authentication** — Integrate Clerk or Supabase Auth
-3. **Add WebContainer integration** — Replace JS harness with real WebContainer
-4. **Build Track 7 evaluator** — Full LLM judge pipeline
-5. **Add Upstash Redis** — Rate limiting, caching
-6. **Set up CI/CD** — GitHub Actions for test + deploy
+1. **Complete Track 1 content** ï¿½ Add all 50 modules
+2. **Implement authentication** ï¿½ Integrate Clerk or Supabase Auth
+3. **Add WebContainer integration** ï¿½ Replace JS harness with real WebContainer
+4. **Build Track 7 evaluator** ï¿½ Full LLM judge pipeline
+5. **Add Upstash Redis** ï¿½ Rate limiting, caching
+6. **Set up CI/CD** ï¿½ GitHub Actions for test + deploy
 
 ---
 
@@ -488,6 +499,6 @@ These run on the server (Vercel Edge/Node) and are called via TanStack Start's `
 - [Supabase Docs](https://supabase.com/docs)
 - [WebContainer API](https://webcontainers.io/api)
 - [Pyodide Docs](https://pyodide.org)
-- [AGENTS.md](./AGENTS.md) — Project architecture & roadmap
-- [DEV_ONBOARDING.md](./docs/DEV_ONBOARDING.md) — Developer guide
-- [PRELAUNCH_QA_CHECKLIST.md](./docs/PRELAUNCH_QA_CHECKLIST.md) — QA checklist
+- [AGENTS.md](./AGENTS.md) ï¿½ Project architecture & roadmap
+- [DEV_ONBOARDING.md](./docs/DEV_ONBOARDING.md) ï¿½ Developer guide
+- [PRELAUNCH_QA_CHECKLIST.md](./docs/PRELAUNCH_QA_CHECKLIST.md) ï¿½ QA checklist

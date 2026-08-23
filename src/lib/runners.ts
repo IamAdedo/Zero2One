@@ -89,11 +89,10 @@ async function loadPyodide(): Promise<PyodideRuntime> {
     const script = existing ?? document.createElement("script");
     const boot = async () => {
       try {
-        const factory = (window as unknown as { loadPyodide: (o: object) => Promise<PyodideRuntime> })
-          .loadPyodide;
-        resolve(
-          await factory({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" }),
-        );
+        const factory = (
+          window as unknown as { loadPyodide: (o: object) => Promise<PyodideRuntime> }
+        ).loadPyodide;
+        resolve(await factory({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" }));
       } catch (error) {
         reject(error as Error);
       }

@@ -55,12 +55,7 @@ export function buildCompletionReward(
   opts: { lessonId: string; firstTry: boolean; isCapstone?: boolean },
 ): CompletionReward {
   const streakCalc = calculateStreak(stats);
-  const xpEarned = calculateXp(
-    !!opts.isCapstone,
-    opts.firstTry,
-    streakCalc.streak,
-    false,
-  );
+  const xpEarned = calculateXp(!!opts.isCapstone, opts.firstTry, streakCalc.streak, false);
 
   return {
     xpEarned,

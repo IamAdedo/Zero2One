@@ -9,7 +9,10 @@
   "testRunnerType": "pyodide",
   "testSuiteJson": {
     "tests": [
-      { "name": "plans ordered change", "code": "migration_plan('users', 'timezone') == ['add users.timezone', 'backfill users.timezone', 'enforce users.timezone']" }
+      {
+        "name": "plans ordered change",
+        "code": "migration_plan('users', 'timezone') == ['add users.timezone', 'backfill users.timezone', 'enforce users.timezone']"
+      }
     ]
   }
 }
