@@ -1,19 +1,18 @@
 import { useAuth } from "@/lib/supabase/auth-context";
 import { useEffect } from "react";
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { state } = useAuth();
   const navigate = useNavigate();
-  const redirectTo = useRouterState({ select: (s) => s.location.href });
 
   const unauthenticated = !state.loading && !state.user;
 
   useEffect(() => {
     if (unauthenticated) {
-      navigate({ to: "/login", search: { redirect: redirectTo }, replace: true });
+      navigate({ to: "/login", replace: true });
     }
-  }, [unauthenticated, navigate, redirectTo]);
+  }, [unauthenticated, navigate]);
 
   if (state.loading || unauthenticated) {
     return (
