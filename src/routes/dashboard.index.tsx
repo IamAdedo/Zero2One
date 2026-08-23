@@ -296,14 +296,7 @@ function RecentActivity({
   lessons: ReturnType<typeof getLessons>;
   completed: Record<string, { firstTry: boolean; byPlacement: boolean }>;
 }) {
-  const recent = Object.entries(completed)
-    .sort(
-      (a, b) =>
-        ((b[1] as Record<string, { unlockedAt?: string }>).unlockedAt ?? "").localeCompare(
-          (a[1] as Record<string, { unlockedAt?: string }>).unlockedAt ?? "",
-        ) ?? 0,
-    )
-    .slice(0, 5);
+  const recent = Object.entries(completed).slice(0, 5);
 
   if (recent.length === 0) {
     return (

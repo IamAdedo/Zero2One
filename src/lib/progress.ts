@@ -27,6 +27,14 @@ export type ProfileState = {
   completed: Record<string, { firstTry: boolean; byPlacement: boolean }>;
   placement: Record<string, PlacementMode>;
   unlockedAchievements: UnlockedAchievement[];
+  user?: {
+    id?: string;
+    email?: string;
+    username?: string;
+    avatar_url?: string | null;
+    bio?: string | null;
+    timezone_offset?: string;
+  };
 };
 
 const STORAGE_KEY = "zero2one.profile.v1";
@@ -75,7 +83,7 @@ export function saveProfile(profile: ProfileState) {
 export function awardPass(
   profile: ProfileState,
   opts: { lessonId: string; firstTry: boolean; isCapstone: boolean },
-): ProfileState {
+): { next: ProfileState; xpGained: number } {
   const todayStr = today();
   let streak = profile.currentStreak;
   if (profile.lastActiveDay !== todayStr) {
@@ -102,25 +110,23 @@ export function awardPass(
   };
 
   saveProfile(updated);
-  return updated;
+  return { next: updated, xpGained: xp };
 }
 
 export function applyPlacement(
   profile: ProfileState,
-  trackId: string,
-  mode: PlacementMode,
-  passedLessons: string[],
+  opts: { trackId: string; mode: PlacementMode; clearedLessonIds: string[] },
 ): ProfileState {
   const updated: ProfileState = {
     ...profile,
     placement: {
       ...profile.placement,
-      [trackId]: mode,
+      [opts.trackId]: opts.mode,
     },
     completed: {
       ...profile.completed,
       ...Object.fromEntries(
-        passedLessons.map((id) => [id, { firstTry: false, byPlacement: true }]),
+        opts.clearedLessonIds.map((id) => [id, { firstTry: false, byPlacement: true }]),
       ),
     },
   };
@@ -130,7 +136,7 @@ export function applyPlacement(
 }
 
 export function useProfile() {
-  const { state, update: updateAuth, signOut } = useAuth();
+  const { state, signOut } = useAuth();
   const [profile, setProfile] = useState<ProfileState>(emptyProfile);
 
   useEffect(() => {
@@ -140,16 +146,18 @@ export function useProfile() {
 
   useEffect(() => {
     if (state.profile) {
-      setProfile({
-        xpTotal: state.profile.xpTotal,
-        currentStreak: state.profile.currentStreak,
-        maxStreak: state.profile.maxStreak,
-        freezeTokens: state.profile.freezeTokens,
-        lastActiveDay: state.profile.lastActiveDay,
-        completed: state.profile.completed,
-        placement: state.profile.placement,
-        unlockedAchievements: state.profile.unlockedAchievements,
-      });
+      setProfile((prev) => ({
+        ...prev,
+        xpTotal: state.profile!.xpTotal,
+        currentStreak: state.profile!.currentStreak,
+        maxStreak: state.profile!.maxStreak,
+        freezeTokens: state.profile!.freezeTokens,
+        lastActiveDay: state.profile!.lastActiveDay,
+        completed: state.profile!.completed,
+        placement: state.profile!.placement,
+        unlockedAchievements: state.profile!.unlockedAchievements,
+        user: state.profile!.user ?? prev.user,
+      }));
     }
   }, [state.profile]);
 
@@ -158,7 +166,8 @@ export function useProfile() {
       const merged = { ...profile, ...next };
       setProfile(merged);
       saveProfile(merged);
-      await syncLocalToSupabase(state.user?.id ?? "");
+      const userId = state.user?.id;
+      if (userId) await syncLocalToSupabase(userId);
     },
     [profile, state.user?.id],
   );

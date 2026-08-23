@@ -57,8 +57,8 @@ export function useSupabaseProfile() {
   }, []);
 
   const update = async (next: Partial<SupabaseProfile>) => {
-    const merged = next ? { ...profile, ...next } : profile;
-    if (!merged) return;
+    if (!profile) return;
+    const merged: SupabaseProfile = { ...profile, ...next };
 
     setProfile(merged);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));

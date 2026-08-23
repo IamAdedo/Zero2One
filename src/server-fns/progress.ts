@@ -36,10 +36,16 @@ export const upsertUserProgress = createServerFn({ method: "POST" })
     }
 
     // Update user stats
+    const { data: currentUser } = await supabase
+      .from("users")
+      .select("xp_total")
+      .eq("id", data.userId)
+      .single();
+
     const { error: userError } = await supabase
       .from("users")
       .update({
-        xp_total: supabase.raw(`xp_total + ${data.xpGained}`),
+        xp_total: (currentUser?.xp_total ?? 0) + data.xpGained,
         current_streak: data.newStreak,
         max_streak: data.newMaxStreak,
         freeze_tokens: data.newFreezeTokens,
