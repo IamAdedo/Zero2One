@@ -67,6 +67,11 @@ security: harden authentication and transaction flow
 
 ## CATALOG & WORKFLOW ARCHITECTURE
 
+### Current implementation status
+
+- The shared authentication provider and all authentication consumers must import the same `AuthContext` instance.
+- Public and dashboard navigation render inside the root-level authentication provider.
+
 ### 1. Catalog Taxonomy (Tracks vs. Micro-Courses)
 
 The platform offers two primary entry pathways:

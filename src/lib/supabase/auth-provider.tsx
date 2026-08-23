@@ -2,22 +2,9 @@ import { useEffect, useState } from "react";
 import { getSupabaseAnonClient } from "@/lib/supabase/client";
 import { getLocalProfile, setLocalProfile } from "@/lib/supabase/profile";
 import type { SupabaseProfile } from "@/lib/supabase/types";
-import { createContext, useContext } from "react";
 import type { AuthState } from "./auth";
 import { useNavigate } from "@tanstack/react-router";
-
-export const AuthContext = createContext<{
-  state: AuthState;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, username: string) => Promise<void>;
-  signOut: () => Promise<void>;
-} | null>(null);
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  return ctx;
-}
+import { AuthContext } from "./auth-context";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>({
