@@ -1780,3 +1780,11 @@ export function getLesson(id: string) {
 export function getVibeSpec(moduleId: string) {
   return (vibeSpecs[moduleId] ?? vibeSpecs["t7-m1"]) as VibeSpec;
 }
+
+lessons.push(
+  ...javascriptFundamentalsLessons,
+  ...t4Lessons,
+  ...t5Lessons,
+  ...t6Lessons,
+  ...t7Lessons,
+);
