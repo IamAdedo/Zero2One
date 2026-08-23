@@ -1,0 +1,15 @@
+{
+  "moduleId": "t2-m4",
+  "sequenceOrder": 4,
+  "title": "Async/Await & Event Loop",
+  "description": "Coroutines, tasks, and asyncio patterns.",
+  "isCapstone": false,
+  "contentMd": "## Coroutines & await\n\nImplement `wait_and_return(value, delay_ms)` that awaits `asyncio.sleep(delay_ms / 1000)` and returns `value`.",
+  "starterCode": "import asyncio\n\nasync def wait_and_return(value, delay_ms):\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "returns after delay", "code": "asyncio.run(wait_and_return(42, 10)) == 42" }
+    ]
+  }
+}

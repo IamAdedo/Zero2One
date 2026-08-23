@@ -1,0 +1,16 @@
+{
+  "moduleId": "t2-m6",
+  "sequenceOrder": 6,
+  "title": "SQLAlchemy 2.0 ORM Patterns",
+  "description": "Modern SQLAlchemy with typed models and async sessions.",
+  "isCapstone": false,
+  "contentMd": "## Model structured records\n\nImplement `to_record(name, email)` to return a dictionary suitable for creating a database record. Both fields must be stripped.",
+  "starterCode": "def to_record(name, email):\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "creates record", "code": "to_record('Ada', 'ada@example.com') == {'name': 'Ada', 'email': 'ada@example.com'}" },
+      { "name": "trims fields", "code": "to_record(' Ada ', ' ada@example.com ')['name'] == 'Ada'" }
+    ]
+  }
+}

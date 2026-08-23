@@ -1,0 +1,23 @@
+{
+  "moduleId": "t7-m7",
+  "sequenceOrder": 7,
+  "title": "Agent Orchestration in Cursor",
+  "description": "Coordinating multiple AI agents for complex tasks.",
+  "isCapstone": false,
+  "prdTemplate": "# PRD — Multi-Agent Orchestrator\n\n**Goal:** coordinate multiple agents working on related files.\n\n## Requirements\n1. Define agent roles (planner, coder, reviewer).\n2. Pass context between agents via shared state.\n3. Detect and resolve conflicts.\n4. Aggregate results into a single PR.",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Async orchestration with proper error handling.\n- Log all agent interactions.",
+  "targetPrompt": "Build an orchestrator that coordinates planner, coder, and reviewer agents.",
+  "evalCriteria": {
+    "maxPromptTokens": 3000,
+    "requiredKeywords": [
+      "Defines agent roles",
+      "Passes context between agents",
+      "Detects conflicts",
+      "Aggregates results"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — Multi-Agent Orchestrator\n\n**Goal:** coordinate multiple agents working on related files.\n\n## Requirements\n1. Define agent roles (planner, coder, reviewer).\n2. Pass context between agents via shared state.\n3. Detect and resolve conflicts.\n4. Aggregate results into a single PR.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Async orchestration with proper error handling.\n- Log all agent interactions.\n\nBuild an orchestrator that coordinates planner, coder, and reviewer agents.",
+    "expectedOutputFiles": ["src/lib/agent-orchestrator.ts"]
+  },
+  "expectedOutputFiles": ["src/lib/agent-orchestrator.ts"]
+}

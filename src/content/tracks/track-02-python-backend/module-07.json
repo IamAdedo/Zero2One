@@ -1,0 +1,15 @@
+{
+  "moduleId": "t2-m7",
+  "sequenceOrder": 7,
+  "title": "Alembic Migrations & Versioning",
+  "description": "Database schema evolution with Alembic.",
+  "isCapstone": false,
+  "contentMd": "## Describe a safe schema change\n\nImplement `migration_plan(table, column)` returning a list with add, backfill, and enforce steps in that order.",
+  "starterCode": "def migration_plan(table, column):\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "plans ordered change", "code": "migration_plan('users', 'timezone') == ['add users.timezone', 'backfill users.timezone', 'enforce users.timezone']" }
+    ]
+  }
+}

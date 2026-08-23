@@ -1,0 +1,20 @@
+{
+  "moduleId": "t1-m11",
+  "sequenceOrder": 11,
+  "title": "Edge-Case Drill: Race Conditions",
+  "description": "Detecting and fixing data races in concurrent Go code.",
+  "isCapstone": false,
+  "isDrill": true,
+  "contentMd": "## Shared mutable state\n\nImplement `detectRace(actions)` that simulates concurrent actions and returns true if a final state is inconsistent.",
+  "starterCode": "function detectRace(actions) {\n  // TODO\n}\n\nmodule.exports = { detectRace };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "detects inconsistency",
+        "code": "detectRace([{op:'inc',val:1},{op:'inc',val:2}]) === true",
+        "isHidden": false
+      }
+    ]
+  }
+}

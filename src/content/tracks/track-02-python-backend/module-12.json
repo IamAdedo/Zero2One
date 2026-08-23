@@ -1,0 +1,18 @@
+{
+  "moduleId": "t2-m12",
+  "sequenceOrder": 12,
+  "title": "Capstone: Deployed Python Backend",
+  "description": "End-to-end deployed FastAPI service with tests and CI.",
+  "isCapstone": true,
+  "contentMd": "## Ship it\n\nImplement `scaffold_service()` that returns an object with `api`, `database`, `tests`, and `deploy` representing a production-ready Python backend.",
+  "starterCode": "def scaffold_service():\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "has api", "code": "scaffold_service().api !== undefined" },
+      { "name": "has database", "code": "scaffold_service().database !== undefined" },
+      { "name": "has tests", "code": "scaffold_service().tests !== undefined" },
+      { "name": "has deploy", "code": "scaffold_service().deploy !== undefined" }
+    ]
+  }
+}

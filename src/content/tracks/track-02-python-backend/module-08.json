@@ -1,0 +1,16 @@
+{
+  "moduleId": "t2-m8",
+  "sequenceOrder": 8,
+  "title": "Celery Task Queues & Retries",
+  "description": "Distributed task processing with retry logic.",
+  "isCapstone": false,
+  "contentMd": "## Retry transient work\n\nImplement `retry_delays(attempts)` to return exponential delays beginning at 1: 1, 2, 4 and so on.",
+  "starterCode": "def retry_delays(attempts):\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "uses exponential delays", "code": "retry_delays(4) == [1, 2, 4, 8]" },
+      { "name": "handles no attempts", "code": "retry_delays(0) == []" }
+    ]
+  }
+}

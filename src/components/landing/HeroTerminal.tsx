@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Play, Terminal, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,39 +28,39 @@ export function HeroTerminal() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl rounded-xl border border-slate-800 bg-slate-950 shadow-2xl overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
-        <span className="size-3 rounded-full bg-red-500/80" />
-        <span className="size-3 rounded-full bg-yellow-500/80" />
-        <span className="size-3 rounded-full bg-green-500/80" />
-        <span className="ml-3 font-mono text-xs text-slate-400">zero2one — lesson-01.go</span>
+    <div className="mx-auto max-w-5xl overflow-hidden rounded-xl border border-border bg-card shadow-panel">
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <span className="size-3 rounded-full bg-destructive/70" />
+        <span className="size-3 rounded-full bg-accent/70" />
+        <span className="size-3 rounded-full bg-primary/70" />
+        <span className="ml-3 font-mono text-xs text-muted-foreground">zero2one � lesson-01.js</span>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-800">
+      <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-y-0 md:divide-x md:divide-border">
         <div className="p-5">
-          <p className="font-mono text-xs text-cyan-400 mb-2">LESSON</p>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Go forces explicit typing. Before opening the Go toolchain, rehearse the same discipline
-            in the browser runtime. Implement <code className="font-mono text-cyan-300">sum</code> so
-            it returns the total of an array of numbers.
+          <p className="mb-2 font-mono text-xs text-accent">LESSON</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Before opening the Go toolchain, rehearse the same discipline in the browser runtime.
+            Implement <code className="font-mono text-primary">sum</code> so it returns the total of an
+            array of numbers.
           </p>
-          <ul className="mt-4 space-y-2 text-xs text-slate-400">
+          <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
             <li className="flex items-center gap-2">
-              <CheckCircle2 className="size-3.5 text-emerald-400" />
+              <CheckCircle2 className="size-3.5 text-primary" />
               Visible: sums a list
             </li>
             <li className="flex items-center gap-2">
-              <CheckCircle2 className="size-3.5 text-emerald-400" />
+              <CheckCircle2 className="size-3.5 text-primary" />
               Visible: empty list is zero
             </li>
-            <li className="flex items-center gap-2 text-slate-500">
+            <li className="flex items-center gap-2 text-muted-foreground/70">
               <Terminal className="size-3.5" />
               Hidden specification test
             </li>
           </ul>
         </div>
         <div className="p-5">
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-xs text-cyan-400 mb-2">EDITOR</p>
+          <div className="mb-2 flex items-center justify-between">
+            <p className="font-mono text-xs text-accent">EDITOR</p>
             <Button size="sm" onClick={handleRun} disabled={running}>
               {running ? (
                 <span className="size-3.5 animate-spin rounded-full border border-current border-t-transparent" />
@@ -70,31 +70,29 @@ export function HeroTerminal() {
               {running ? "Running..." : "Run tests"}
             </Button>
           </div>
-          <pre className="mt-3 overflow-x-auto rounded-lg bg-slate-900/80 p-4 font-mono text-xs leading-relaxed text-slate-200">
+          <pre className="mt-3 overflow-x-auto rounded-lg bg-background p-4 font-mono text-xs leading-relaxed text-foreground">
             {DEMO_CODE}
           </pre>
         </div>
         <div className="p-5">
-          <p className="font-mono text-xs text-cyan-400 mb-2">CONSOLE</p>
+          <p className="mb-2 font-mono text-xs text-accent">CONSOLE</p>
           {results.length === 0 && !running && (
-            <p className="text-xs text-slate-500">Run the suite to see structured results.</p>
+            <p className="text-xs text-muted-foreground">Run the suite to see structured results.</p>
           )}
-          {running && (
-            <p className="text-xs text-slate-400">booting runtime...</p>
-          )}
+          {running && <p className="text-xs text-muted-foreground">booting runtime...</p>}
           <div className="mt-2 space-y-2">
             {results.map((r) => (
               <div key={r.name} className="flex items-start gap-2">
                 {r.passed ? (
-                  <CheckCircle2 className="mt-0.5 size-4 text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 size-4 text-primary" />
                 ) : (
-                  <XCircle className="mt-0.5 size-4 text-red-400" />
+                  <XCircle className="mt-0.5 size-4 text-destructive" />
                 )}
                 <div>
-                  <p className={`text-xs font-medium ${r.passed ? "text-slate-200" : "text-red-300"}`}>
+                  <p className={`text-xs font-medium ${r.passed ? "text-foreground" : "text-destructive"}`}>
                     {r.name}
                   </p>
-                  <p className="text-[11px] text-slate-500">{r.message}</p>
+                  <p className="text-[11px] text-muted-foreground">{r.message}</p>
                 </div>
               </div>
             ))}

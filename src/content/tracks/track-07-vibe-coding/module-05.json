@@ -1,0 +1,23 @@
+{
+  "moduleId": "t7-m5",
+  "sequenceOrder": 5,
+  "title": "Decomposing Work Into Agent Tasks",
+  "description": "Breaking features into parallelizable agent work units.",
+  "isCapstone": false,
+  "prdTemplate": "# PRD — Task Decomposer\n\n**Goal:** split a feature into independent agent tasks.\n\n## Requirements\n1. Accept a feature description and tech stack.\n2. Identify independent work streams.\n3. Define task boundaries with clear inputs/outputs.\n4. Estimate token budget per task.",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Pure functions.\n- Return task array with dependencies.",
+  "targetPrompt": "Decompose a full-stack authentication feature into parallel agent tasks.",
+  "evalCriteria": {
+    "maxPromptTokens": 2000,
+    "requiredKeywords": [
+      "Identifies independent streams",
+      "Clear task boundaries",
+      "Token budget estimates",
+      "Dependency graph included"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — Task Decomposer\n\n**Goal:** split a feature into independent agent tasks.\n\n## Requirements\n1. Accept a feature description and tech stack.\n2. Identify independent work streams.\n3. Define task boundaries with clear inputs/outputs.\n4. Estimate token budget per task.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Pure functions.\n- Return task array with dependencies.\n\nDecompose a full-stack authentication feature into parallel agent tasks.",
+    "expectedOutputFiles": ["src/lib/task-decomposer.ts"]
+  },
+  "expectedOutputFiles": ["src/lib/task-decomposer.ts"]
+}

@@ -1,0 +1,24 @@
+{
+  "moduleId": "t1-m3",
+  "sequenceOrder": 3,
+  "title": "Goroutines, Channels & Select",
+  "description": "Concurrency primitives, channel patterns, and select statements.",
+  "isCapstone": false,
+  "contentMd": "## Fan-out work\n\nGo's goroutine pool limits concurrency. Model a worker pool with a fixed number of workers consuming jobs from a shared queue.",
+  "starterCode": "function createWorkerPool(workers, jobs) {\n  // TODO: return Promise that resolves when all jobs complete\n}\n\nmodule.exports = { createWorkerPool };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "processes all jobs",
+        "code": "createWorkerPool(2, [1,2,3]).then(r => r.length === 3)",
+        "isHidden": false
+      },
+      {
+        "name": "preserves order",
+        "code": "createWorkerPool(2, [1,2,3]).then(r => r[0] === 1 && r[1] === 2)",
+        "isHidden": false
+      }
+    ]
+  }
+}

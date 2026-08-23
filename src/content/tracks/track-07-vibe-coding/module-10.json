@@ -1,0 +1,23 @@
+{
+  "moduleId": "t7-m10",
+  "sequenceOrder": 10,
+  "title": "Shipping Guardrails",
+  "description": "Safety rails for autonomous agent deployments.",
+  "isCapstone": false,
+  "prdTemplate": "# PRD — Deployment Guardrails\n\n**Goal:** prevent unsafe agent deployments to production.\n\n## Requirements\n1. Validate all tests pass before deploy.\n2. Check for security vulnerabilities in generated code.\n3. Require human approval for sensitive changes.\n4. Rollback on health check failure.",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Blocking checks before deploy.\n- Audit trail for all decisions.",
+  "targetPrompt": "Build a deployment pipeline with test, security, and approval gates.",
+  "evalCriteria": {
+    "maxPromptTokens": 2000,
+    "requiredKeywords": [
+      "Validates tests pass",
+      "Security vulnerability scan",
+      "Human approval gate",
+      "Automatic rollback"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — Deployment Guardrails\n\n**Goal:** prevent unsafe agent deployments to production.\n\n## Requirements\n1. Validate all tests pass before deploy.\n2. Check for security vulnerabilities in generated code.\n3. Require human approval for sensitive changes.\n4. Rollback on health check failure.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Blocking checks before deploy.\n- Audit trail for all decisions.\n\nBuild a deployment pipeline with test, security, and approval gates.",
+    "expectedOutputFiles": ["src/lib/deploy-guardrails.ts"]
+  },
+  "expectedOutputFiles": ["src/lib/deploy-guardrails.ts"]
+}

@@ -1,0 +1,29 @@
+{
+  "moduleId": "t1-m12",
+  "sequenceOrder": 12,
+  "title": "Capstone: Deployed Go + React Product",
+  "description": "End-to-end deployment with CI/CD pipeline.",
+  "isCapstone": true,
+  "contentMd": "## Ship it\n\nImplement `scaffoldProject()` that returns an object with `backend`, `frontend`, and `deploy` methods representing a deployed full-stack product.",
+  "starterCode": "function scaffoldProject() {\n  // TODO\n}\n\nmodule.exports = { scaffoldProject };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "has backend",
+        "code": "scaffoldProject().backend !== undefined",
+        "isHidden": false
+      },
+      {
+        "name": "has frontend",
+        "code": "scaffoldProject().frontend !== undefined",
+        "isHidden": false
+      },
+      {
+        "name": "has deploy",
+        "code": "scaffoldProject().deploy !== undefined",
+        "isHidden": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "moduleId": "t1-m7",
+  "sequenceOrder": 7,
+  "title": "React 19 Rendering Model",
+  "description": "Server components, streaming, and Suspense boundaries.",
+  "isCapstone": false,
+  "contentMd": "## Server component simulation\n\nImplement `renderServer(component)` that marks a component as a server component and returns its static output.",
+  "starterCode": "function renderServer(component) {\n  // TODO\n}\n\nmodule.exports = { renderServer };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "marks server component",
+        "code": "renderServer(() => \"html\").isServer === true",
+        "isHidden": false
+      }
+    ]
+  }
+}

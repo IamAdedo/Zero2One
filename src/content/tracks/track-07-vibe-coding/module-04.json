@@ -1,0 +1,23 @@
+{
+  "moduleId": "t7-m4",
+  "sequenceOrder": 4,
+  "title": "PRD Drafting for Agents",
+  "description": "Writing specs that agents can execute without ambiguity.",
+  "isCapstone": false,
+  "prdTemplate": "# PRD — Feature Spec Compiler\n\n**Goal:** a tool that compiles a PRD into structured agent tasks.\n\n## Requirements\n1. Parse markdown PRD into sections.\n2. Extract requirements as numbered tasks.\n3. Identify dependencies between tasks.\n4. Output JSON task graph for agent consumption.",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Pure parsing functions.\n- Output valid JSON.",
+  "targetPrompt": "Parse a PRD markdown file and output a JSON task graph with dependencies.",
+  "evalCriteria": {
+    "maxPromptTokens": 2000,
+    "requiredKeywords": [
+      "Parses markdown sections",
+      "Extracts numbered requirements",
+      "Identifies task dependencies",
+      "Outputs valid JSON task graph"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — Feature Spec Compiler\n\n**Goal:** a tool that compiles a PRD into structured agent tasks.\n\n## Requirements\n1. Parse markdown PRD into sections.\n2. Extract requirements as numbered tasks.\n3. Identify dependencies between tasks.\n4. Output JSON task graph for agent consumption.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Pure parsing functions.\n- Output valid JSON.\n\nParse a PRD markdown file and output a JSON task graph with dependencies.",
+    "expectedOutputFiles": ["src/lib/prd-compiler.ts"]
+  },
+  "expectedOutputFiles": ["src/lib/prd-compiler.ts"]
+}

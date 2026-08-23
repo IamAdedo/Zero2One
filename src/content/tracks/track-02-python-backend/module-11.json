@@ -1,0 +1,16 @@
+{
+  "moduleId": "t2-m11",
+  "sequenceOrder": 11,
+  "title": "Edge-Case Drill: Concurrency Bugs",
+  "description": "Finding and fixing race conditions in async Python.",
+  "isCapstone": false,
+  "isDrill": true,
+  "contentMd": "## Async race condition\n\nImplement `detect_race(coroutines)` that runs coroutines concurrently and detects if shared state becomes inconsistent.",
+  "starterCode": "import asyncio\n\ndef detect_race(coroutines):\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "detects race", "code": "detect_race([asyncio.sleep(0.01) for _ in range(10)]) === true" }
+    ]
+  }
+}

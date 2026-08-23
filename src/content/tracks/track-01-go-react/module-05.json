@@ -1,0 +1,19 @@
+{
+  "moduleId": "t1-m5",
+  "sequenceOrder": 5,
+  "title": "PostgreSQL Access Patterns",
+  "description": "database/sql, prepared statements, and connection pooling.",
+  "isCapstone": false,
+  "contentMd": "## Query builder\n\nImplement `select(table, columns)` that returns a SQL SELECT string and parameter array for use with prepared statements.",
+  "starterCode": "function select(table, columns) {\n  // TODO\n}\n\nmodule.exports = { select };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "builds select",
+        "code": "const [sql, params] = select(\"users\", [\"id\", \"name\"]); sql.includes(\"SELECT\") && params.length === 0",
+        "isHidden": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "moduleId": "t1-m8",
+  "sequenceOrder": 8,
+  "title": "App Router & Server Components",
+  "description": "Next.js 14+ routing, layouts, and data fetching.",
+  "isCapstone": false,
+  "contentMd": "## Layout nesting\n\nImplement `composeLayouts(layouts, children)` that wraps children in layout components from outermost to innermost.",
+  "starterCode": "function composeLayouts(layouts, children) {\n  // TODO\n}\n\nmodule.exports = { composeLayouts };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "wraps correctly",
+        "code": "composeLayouts([l => x => l(x)], \"body\").includes(\"body\")",
+        "isHidden": false
+      }
+    ]
+  }
+}

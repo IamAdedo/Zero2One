@@ -1,0 +1,16 @@
+{
+  "moduleId": "t2-m10",
+  "sequenceOrder": 10,
+  "title": "PyTest Discipline & Fixtures",
+  "description": "Testing Python code with PyTest best practices.",
+  "isCapstone": false,
+  "contentMd": "## Test behavior, not implementation\n\nImplement `is_valid_email(value)` which accepts a non-empty local and domain part separated by one `@`.",
+  "starterCode": "def is_valid_email(value):\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "accepts a simple email", "code": "is_valid_email('ada@example.com') is True" },
+      { "name": "rejects incomplete address", "code": "is_valid_email('ada@') is False" }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "moduleId": "t1-m4",
+  "sequenceOrder": 4,
+  "title": "net/http From First Principles",
+  "description": "Building HTTP servers without frameworks.",
+  "isCapstone": false,
+  "contentMd": "## Route matching\n\nImplement a minimal `Router` that registers handlers by method and path, and dispatches requests to the correct handler.",
+  "starterCode": "class Router {\n  constructor() {\n    this.routes = [];\n  }\n  get(path, handler) {\n    // TODO\n  }\n  handle(req) {\n    // TODO\n  }\n}\n\nmodule.exports = { Router };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "routes GET",
+        "code": "const r = new Router(); r.get(\"/hi\", () => \"ok\"); r.handle({method:\"GET\",path:\"/hi\"}) === \"ok\"",
+        "isHidden": false
+      }
+    ]
+  }
+}

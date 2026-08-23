@@ -1,0 +1,36 @@
+{
+  "moduleId": "t7-m12",
+  "sequenceOrder": 12,
+  "title": "Capstone: 48-Hour SaaS Launch",
+  "description": "End-to-end AI-driven product shipping.",
+  "isCapstone": true,
+  "prdTemplate": "# PRD — 48-Hour SaaS Launch\n\n**Goal:** ship a complete SaaS product using AI agents in 48 hours.\n\n## Requirements\n1. PRD ? task decomposition ? agent execution pipeline.\n2. Backend API with auth, database, and payments.\n3. Frontend with landing page, dashboard, and billing.\n4. CI/CD pipeline with staging and production.\n5. Monitoring, alerts, and rollback capability.\n\n## Tech Stack\n- Next.js 14+ App Router\n- PostgreSQL (Supabase)\n- Stripe Billing\n- Vercel Deployment\n- Vercel AI SDK for agent integration",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- All code must pass typecheck, lint, and tests.\n- Use established patterns from previous modules.\n- Document all agent decisions in CHANGELOG.md.\n- Ship to production with feature flags.",
+  "targetPrompt": "Orchestrate the full 48-hour SaaS launch: PRD, decomposition, agents, deploy.",
+  "evalCriteria": {
+    "maxPromptTokens": 8000,
+    "requiredKeywords": [
+      "Complete backend API",
+      "Complete frontend",
+      "CI/CD pipeline",
+      "Production deployment",
+      "Monitoring and rollback"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — 48-Hour SaaS Launch\n\n**Goal:** ship a complete SaaS product using AI agents in 48 hours.\n\n## Requirements\n1. PRD ? task decomposition ? agent execution pipeline.\n2. Backend API with auth, database, and payments.\n3. Frontend with landing page, dashboard, and billing.\n4. CI/CD pipeline with staging and production.\n5. Monitoring, alerts, and rollback capability.\n\n## Tech Stack\n- Next.js 14+ App Router\n- PostgreSQL (Supabase)\n- Stripe Billing\n- Vercel Deployment\n- Vercel AI SDK for agent integration\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- All code must pass typecheck, lint, and tests.\n- Use established patterns from previous modules.\n- Document all agent decisions in CHANGELOG.md.\n- Ship to production with feature flags.\n\nOrchestrate the full 48-hour SaaS launch: PRD, decomposition, agents, deploy.",
+    "expectedOutputFiles": [
+      "apps/web/",
+      "apps/api/",
+      "infra/",
+      ".github/workflows/",
+      "CHANGELOG.md"
+    ]
+  },
+  "expectedOutputFiles": [
+    "apps/web/",
+    "apps/api/",
+    "infra/",
+    ".github/workflows/",
+    "CHANGELOG.md"
+  ]
+}

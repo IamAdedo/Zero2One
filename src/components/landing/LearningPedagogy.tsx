@@ -1,4 +1,4 @@
-import { GraduationCap, FlaskConical, Trophy, Terminal, Flame, Zap } from "lucide-react";
+﻿import { GraduationCap, FlaskConical, Trophy, Terminal, Flame, Zap } from "lucide-react";
 
 const ITEMS = [
   {
@@ -7,7 +7,7 @@ const ITEMS = [
     description:
       "Concise conceptual exposition with key takeaways, demo code, and real-world context before any graded work.",
     icon: GraduationCap,
-    accent: "text-cyan-400",
+    accent: "text-primary",
   },
   {
     title: "Drill",
@@ -15,7 +15,7 @@ const ITEMS = [
     description:
       "Graded hands-on application with visible and hidden specification tests. You only advance by proving skill.",
     icon: FlaskConical,
-    accent: "text-emerald-400",
+    accent: "text-primary",
   },
   {
     title: "Adaptive Placement",
@@ -23,7 +23,7 @@ const ITEMS = [
     description:
       "Already know the basics? Test out of repetitive modules and unlock advanced checkpoints instantly.",
     icon: Trophy,
-    accent: "text-amber-400",
+    accent: "text-accent",
   },
   {
     title: "In-Browser Execution",
@@ -31,7 +31,7 @@ const ITEMS = [
     description:
       "No local setup. Write code, run tests, and see results in a real runtime inside the browser.",
     icon: Terminal,
-    accent: "text-indigo-400",
+    accent: "text-primary",
   },
   {
     title: "Gamification",
@@ -39,7 +39,7 @@ const ITEMS = [
     description:
       "Daily streaks, freeze tokens, XP multipliers, and achievement unlocks keep learning momentum.",
     icon: Flame,
-    accent: "text-orange-400",
+    accent: "text-accent",
   },
   {
     title: "AI Vibe Evaluation",
@@ -47,7 +47,7 @@ const ITEMS = [
     description:
       "Track 7 grades prompt quality, AST compliance, and agent outputs using LLM-as-a-Judge evaluation.",
     icon: Zap,
-    accent: "text-fuchsia-400",
+    accent: "text-accent",
   },
 ];
 
@@ -55,8 +55,8 @@ export function LearningPedagogy() {
   return (
     <div className="mx-auto max-w-7xl px-6">
       <div className="text-center">
-        <h2 className="text-3xl font-bold text-slate-100">Lesson-First + Hands-On Drill</h2>
-        <p className="mt-3 max-w-2xl mx-auto text-slate-400">
+        <h2 className="font-display text-3xl font-bold text-foreground">Lesson-First + Hands-On Drill</h2>
+        <p className="mt-3 max-w-2xl mx-auto text-muted-foreground">
           We combined the best learning mechanics from Duolingo, Coursera, W3Schools, freeCodeCamp, and 01Edu into one engine.
         </p>
       </div>
@@ -64,14 +64,12 @@ export function LearningPedagogy() {
         {ITEMS.map((item) => (
           <div
             key={item.title}
-            className="surface-panel group rounded-xl border border-slate-800 bg-slate-950/60 p-6 transition-colors hover:border-slate-700"
+            className="surface-panel group rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/50"
           >
             <item.icon className={`size-6 ${item.accent}`} />
-            <h3 className="mt-4 font-display text-lg font-semibold text-slate-100">
-              {item.title}
-            </h3>
-            <p className="mt-1 font-mono text-xs text-slate-500">{item.subtitle}</p>
-            <p className="mt-3 text-sm text-slate-400 leading-relaxed">{item.description}</p>
+            <h3 className="mt-4 font-display text-lg font-semibold text-foreground">{item.title}</h3>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">{item.subtitle}</p>
+            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{item.description}</p>
           </div>
         ))}
       </div>

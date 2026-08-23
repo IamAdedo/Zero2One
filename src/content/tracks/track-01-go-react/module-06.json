@@ -1,0 +1,19 @@
+{
+  "moduleId": "t1-m6",
+  "sequenceOrder": 6,
+  "title": "Redis Caching & Rate Limits",
+  "description": "Redis client, TTL strategies, and token bucket rate limiting.",
+  "isCapstone": false,
+  "contentMd": "## Token bucket\n\nImplement `take(tokens, capacity, rate)` returning true if the request is allowed, and updating the bucket state.",
+  "starterCode": "class TokenBucket {\n  constructor(capacity, rate) {\n    // TODO\n  }\n  take(tokens) {\n    // TODO\n  }\n}\n\nmodule.exports = { TokenBucket };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "allows within capacity",
+        "code": "const b = new TokenBucket(5, 1); b.take(1) === true",
+        "isHidden": false
+      }
+    ]
+  }
+}

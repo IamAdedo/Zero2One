@@ -1,0 +1,19 @@
+{
+  "moduleId": "t1-m2",
+  "sequenceOrder": 2,
+  "title": "Memory, Pointers & Allocation",
+  "description": "Stack vs heap, escape analysis, and garbage collection basics.",
+  "isCapstone": false,
+  "contentMd": "## Copy or share?\n\nPassing a pointer shares memory; passing a value copies it. Implement `clone(obj)` returning a **deep** copy so mutating the copy never touches the original.",
+  "starterCode": "function clone(obj) {\n  // TODO: deep copy\n}\n\nmodule.exports = { clone };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "copies nested data",
+        "code": "(() => { const a = { x: { y: 1 } }; const b = clone(a); b.x.y = 9; return a.x.y === 1 && b.x.y === 9; })()",
+        "isHidden": false
+      }
+    ]
+  }
+}

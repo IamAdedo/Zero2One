@@ -1,0 +1,23 @@
+{
+  "moduleId": "t7-m8",
+  "sequenceOrder": 8,
+  "title": "Claude Code Multi-File Refactors",
+  "description": "Using Claude Code for large-scale codebase changes.",
+  "isCapstone": false,
+  "prdTemplate": "# PRD — Multi-File Refactor Agent\n\n**Goal:** an agent that performs coordinated refactors across many files.\n\n## Requirements\n1. Accept a refactor specification (e.g., rename symbol, change signature).\n2. Find all affected files via AST analysis.\n3. Apply changes atomically.\n4. Run tests to verify no regressions.",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST for accurate refactoring.\n- Verify with test suite after changes.",
+  "targetPrompt": "Rename a function across 50 files and update all call sites.",
+  "evalCriteria": {
+    "maxPromptTokens": 3000,
+    "requiredKeywords": [
+      "Finds all affected files",
+      "Applies changes atomically",
+      "Runs test verification",
+      "Handles rollback on failure"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — Multi-File Refactor Agent\n\n**Goal:** an agent that performs coordinated refactors across many files.\n\n## Requirements\n1. Accept a refactor specification (e.g., rename symbol, change signature).\n2. Find all affected files via AST analysis.\n3. Apply changes atomically.\n4. Run tests to verify no regressions.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST for accurate refactoring.\n- Verify with test suite after changes.\n\nRename a function across 50 files and update all call sites.",
+    "expectedOutputFiles": ["src/lib/refactor-agent.ts"]
+  },
+  "expectedOutputFiles": ["src/lib/refactor-agent.ts"]
+}

@@ -1,0 +1,19 @@
+{
+  "moduleId": "t1-m10",
+  "sequenceOrder": 10,
+  "title": "Docker Multi-Stage Builds",
+  "description": "Optimized Go images, build args, and multi-arch support.",
+  "isCapstone": false,
+  "contentMd": "## Stages as strings\n\nImplement `parseDockerStages(dockerfile)` that returns an array of stage names from `FROM ... AS name` directives.",
+  "starterCode": "function parseDockerStages(dockerfile) {\n  // TODO\n}\n\nmodule.exports = { parseDockerStages };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "extracts stages",
+        "code": "parseDockerStages('FROM node AS build\\nFROM build AS runtime').includes('build')",
+        "isHidden": false
+      }
+    ]
+  }
+}

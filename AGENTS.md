@@ -1,12 +1,8 @@
 <!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+[!IMPORTANT]
+This project is connected to [Lovable](https://lovable.dev). Avoid rewriting published git history — force pushing, or rebasing/amending/squashing commits that are already pushed — as it rewrites history on Lovable's side and the user will likely lose their project history.
+
+Commits you push to the connected branch sync back to Lovable and show up in the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
 
@@ -17,9 +13,9 @@ GIT WORKFLOW
 - ALWAYS use the host system's configured global/local Git user.
 - If committing via terminal commands, do NOT pass custom '--author' flags.
 
-always commit as your are progressing.
+- Always commit as your are progressing.
 
-Use meaningful commits.
+- Use meaningful commits.
 
 Examples:
 
@@ -30,25 +26,65 @@ test: add recovery integration tests
 security: harden authentication and transaction flow
 
 
-# Zero2One — Project Architecture & Tech Stack
+# AGENT OPERATIONAL MANDATE & PROJECT ARCHITECTURE
 
-## System Topology & Tech Stack
+## 🚨 MANDATORY AGENT STATE PROTOCOL (READ BEFORE EXECUTING ANY TASK)
+1. **ALWAYS READ `WORKING.md` FIRST:** Before writing or modifying any code, check `WORKING.md` at the root of the project to understand the current task phase, pending items, and active context.
+2. **KEEP `WORKING.md` UPDATED:** At the end of every prompt turn or whenever the user introduces new features, update `WORKING.md` with the current status, new feature decisions, and immediate next steps.
+3. **DO NOT DEVIATE OR REVERT:** NEVER drop or rewrite core features established here (e.g., Dual-Phase Lessons, Career Tracks vs. Micro-Courses taxonomy, or COOP/COEP isolation headers).
+
+---
+
+## GIT WORKFLOW RULES
+- NEVER use bot names or placeholder agent details for Git signatures.
+- ALWAYS use the host system's configured global/local Git user.
+- If committing via terminal commands, do NOT pass custom `--author` flags.
+- Commit continuously after verifying functional increments using meaningful commit messages:
+  - `chore: initialize TanStack Start application`
+  - `feat: add database schema & dual-phase micro-module model`
+  - `feat: implement dual-phase lesson/drill workspace`
+  - `feat: add career tracks vs micro-courses catalog explorer`
+  - `test: add placement engine and WASM runner integration tests`
+
+
+## SYSTEM TOPOLOGY & TECH STACK
 - **Frontend Framework:** TanStack Start (Vite-based meta-framework, file-system routes, SSR, server functions).
 - **Routing:** TanStack Router (type-safe file-based routing with loaders).
 - **UI & Layout:** Tailwind CSS v4, Framer Motion, Lucide Icons, `react-resizable-panels` (3-pane workspace).
-- **Editor Engine:** `@monaco-editor/react` (dynamic language syntax, themes, stubs).
+- **Editor Engine:** `@monaco-editor/react` (dynamic syntax highlighting, themes, stubs).
 - **In-Browser Execution Engine:**
-  - Node.js / JavaScript / TypeScript: **WebContainers API** (Service Worker runtime) or sandboxed Function harness.
+  - Node.js / JS / TS: **WebContainers API** (Service Worker runtime).
   - Python / Data Logic: **Pyodide** (WASM-compiled CPython).
-  - Go / C / Rust: **Go WASM Compiler** / WebAssembly workers with Judge0 API container fallback.
+  - Go / C / Rust: **Go WASM Compiler** / WebAssembly workers with Judge0 fallback.
 - **Bundler:** Vite.
-- **Data Fetching / State:** TanStack Query.
+- **Data Fetching / State:** TanStack Query & Zustand (`useAppStore.ts`).
 - **Database Layer:** PostgreSQL (via Supabase) with RLS enabled.
-- **Caching & Rate Limiting:** Upstash Redis.
-- **Asset Storage:** Cloudflare R2.
+- **Branding Assets:** `public/logo.svg` (Quantum Terminal 0➔1 Shift theme).
 
+---
 
-## Database Schema (PostgreSQL / Supabase DDL)
+## CATALOG & WORKFLOW ARCHITECTURE
+
+### 1. Catalog Taxonomy (Tracks vs. Micro-Courses)
+The platform offers two primary entry pathways:
+- **Career Tracks (Role-Based Mastery):** End-to-end paths (e.g., *Full-Stack Backend Architect*) composed of sequential micro-courses.
+- **Micro-Courses (Language/Tool Specific):** Focused, isolated learning paths (e.g., *JavaScript Fundamentals*, *Go Syntax*, *React 19*).
+
+### 2. Dual-Phase Micro-Module Workflow
+Every micro-module operates in a **2-Phase Step Progress**:
+
+```
+
+[ PHASE 1: CONCEPT LESSON ] ───► [ PHASE 2: HANDS-ON DRILL ]
+(Read & Interactive Demo)         (Write Code & Run Suite)
+
+```
+- **Phase 1 (LESSON):** Conceptual Markdown explanation, key takeaways, and executable non-graded demo code snippets (Coursera/Udemy/W3Schools style).
+- **Phase 2 (DRILL):** Problem statement, starter code, visible test assertions, and hidden specification grading (01Edu/freeCodeCamp style).
+
+---
+
+## DATABASE SCHEMA (SUPABASE POSTGRESQL DDL)
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
@@ -73,7 +109,7 @@ CREATE TABLE users (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 2. Tracks Table (7 Core Engineering Tracks)
+-- 2. Tracks Table
 CREATE TABLE tracks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title VARCHAR(255) NOT NULL,
@@ -85,71 +121,107 @@ CREATE TABLE tracks (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 3. Modules Table (50-Micro-Module Hierarchy)
-CREATE TABLE modules (
+-- 3. Courses Table
+CREATE TABLE courses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    track_id UUID NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
-    sequence_order INT NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
     title VARCHAR(255) NOT NULL,
+    technology VARCHAR(100) NOT NULL,
+    category VARCHAR(50) NOT NULL,
     description TEXT,
-    is_capstone BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(track_id, sequence_order)
-);
-
--- 4. Lessons Table
-CREATE TABLE lessons (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    module_id UUID NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
-    sequence_order INT NOT NULL,
-    title VARCHAR(255) NOT NULL,
-    content_md TEXT NOT NULL,
-    starter_code TEXT NOT NULL,
-    test_runner_type VARCHAR(50) NOT NULL, -- 'webcontainer', 'pyodide', 'wasm', 'judge0'
-    test_suite_json JSONB NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(module_id, sequence_order)
-);
-
--- 5. Track 7 Vibe Coding Specs Extension
-CREATE TABLE vibe_coding_specs (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    module_id UUID NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
-    prd_template TEXT NOT NULL,
-    system_rules TEXT,
-    target_prompt TEXT NOT NULL,
-    eval_criteria JSONB NOT NULL,
-    expected_output_files JSONB NOT NULL,
+    estimated_minutes INT DEFAULT 180,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 6. User Progress & Diagnostic Placement
+-- 4. Modules Table (Dual-Phase Support)
+CREATE TABLE modules (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    track_id UUID REFERENCES tracks(id) ON DELETE CASCADE,
+    course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
+    sequence_order INT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    lesson_content JSONB NOT NULL, -- { markdownContent, keyTakeaways, demoCode }
+    drill_content JSONB NOT NULL,  -- { instructions, starterCode, testSuite }
+    xp_reward INT DEFAULT 50,
+    is_capstone BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 5. User Progress & Placement Flags
 CREATE TABLE user_progress (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    lesson_id UUID NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+    module_id UUID NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
     is_completed BOOLEAN DEFAULT FALSE,
     completed_at TIMESTAMPTZ,
     passed_by_placement BOOLEAN DEFAULT FALSE,
-    UNIQUE(user_id, lesson_id)
+    UNIQUE(user_id, module_id)
 );
 
--- 7. Badges & Achievements
-CREATE TABLE achievements (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    code VARCHAR(100) UNIQUE NOT NULL,
-    title VARCHAR(255) NOT NULL,
-    description TEXT,
-    icon_name VARCHAR(100) NOT NULL
-);
-
-CREATE TABLE user_achievements (
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    achievement_id UUID REFERENCES achievements(id) ON DELETE CASCADE,
-    unlocked_at TIMESTAMPTZ DEFAULT NOW(),
-    PRIMARY KEY (user_id, achievement_id)
-);
 ```
+
+---
+
+## REQUIRED HEADERS & SECURITY CONSTRAINTS
+
+Ensure `next.config.mjs` or Vite dev server outputs Cross-Origin Isolation headers to support `SharedArrayBuffer` memory allocation for WASM engines:
+
+```javascript
+{
+  key: 'Cross-Origin-Opener-Policy', value: 'same-origin',
+  key: 'Cross-Origin-Embedder-Policy', value: 'require-corp'
+}
+
+```
+
+```
+
+---
+
+### Step 2: Create a `WORKING.md` File in Your Project Root
+
+Create `WORKING.md` at the root of your project. This file acts as the AI's **scratchpad and state tracker**. Whenever an agent session starts, restarts, or finishes a prompt turn, it will read and update this file so context is never lost.
+
+```markdown
+# ZERO2ONE ACTIVE DEVELOPMENT STATE
+
+## 🟢 CURRENT PHASE
+**Phase:** Core Architecture & Component Setup
+**Last Updated:** Session Start
+
+---
+
+## 🎯 ACTIVE ROADMAP & TASK BACKLOG
+
+### 1. Database & Schema
+- [x] Initial DDL defined in `AGENTS.md` with Dual-Phase support.
+- [ ] Apply Supabase migration with `tracks`, `courses`, and `modules` tables.
+
+### 2. UI & Landing Page
+- [x] SVG Brand Logo (`public/logo.svg`) designed.
+- [ ] Implement `CatalogExplorer.tsx` to toggle between Career Tracks and Micro-Courses.
+- [ ] Implement `HeroTerminal.tsx` preview component for the homepage.
+
+### 3. Dual-Phase Workspace Engine
+- [x] Zod schemas defined for `lesson` and `drill` components.
+- [x] State store phase transitions (`LESSON` -> `DRILL`) created.
+- [ ] Connect Monaco Editor tab swapping based on active phase state.
+
+---
+
+## 📝 NEW FEATURE DECISIONS (LOG)
+*Keep this section updated when adding new ideas during chats.*
+- **Dual-Taxonomy:** Users can choose full **Career Tracks** (e.g., Backend Architect) OR single **Micro-Courses** (e.g., JS Fundamentals).
+- **Lesson-First Execution:** Every module must show theory and executable demo code before unlocking the graded test suite drill.
+
+---
+
+## 🚨 IMMEDIATE NEXT STEP FOR AGENT
+1. Run local development setup and verify schema structure.
+2. Build `src/components/landing/CatalogExplorer.tsx` to display Career Tracks and Micro-Courses.
+
+
 
 
 ## Curriculum Taxonomy (7 Core Engineering Tracks)
@@ -212,3 +284,7 @@ Execute the project setup sequentially according to these steps:
 4. **Step 4:** Build the WebContainers & Pyodide execution harness adapters in TypeScript (`src/lib/runners.ts`).
 5. **Step 5:** Assemble the 3-Pane Monaco Workspace UI with resizable panel handles (`src/components/workspace/StandardIde.tsx`).
 6. **Step 6:** Seed database with initial micro-module content for Track 1 (Go/React) and Track 7 (Vibe Coding).
+
+
+[!IMPORTANT]
+Always update the agents.md, anytime we add anything, add to where it is supposed to belong here and format it cleanly.

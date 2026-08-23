@@ -1,0 +1,18 @@
+{
+  "moduleId": "t2-m5",
+  "sequenceOrder": 5,
+  "title": "FastAPI Fundamentals",
+  "description": "Building REST APIs with FastAPI.",
+  "isCapstone": false,
+  "contentMd": "## Minimal API surface\n\nImplement a `create_app()` function that returns a FastAPI app with a single `GET /` route returning `{\"status\": \"ok\"}`.",
+  "starterCode": "from fastapi import FastAPI\n\ndef create_app():\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "returns health json",
+        "code": "app = create_app(); route = [r for r in app.routes if getattr(r, 'path', '') == '/'][0]; route.endpoint()['status'] == 'ok'"
+      }
+    ]
+  }
+}

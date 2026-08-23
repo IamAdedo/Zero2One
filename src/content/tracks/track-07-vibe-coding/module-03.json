@@ -1,0 +1,24 @@
+{
+  "moduleId": "t7-m3",
+  "sequenceOrder": 3,
+  "title": "Model Context Protocol (MCP)",
+  "description": "Standardized context sharing between AI tools and your codebase.",
+  "isCapstone": false,
+  "prdTemplate": "# PRD — MCP Server Scaffold\n\n**Goal:** an MCP server that exposes your project'\''s file tree as a resource.\n\n## Requirements\n1. Implement the MCP resource/list and resource/read handlers.\n2. Return file contents for any path in the workspace.\n3. Support pagination for large directories.\n4. Include file metadata (size, modified time).",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Use the MCP TypeScript SDK.\n- Handle errors gracefully.",
+  "targetPrompt": "Build an MCP server that serves the current workspace file tree as resources.",
+  "evalCriteria": {
+    "maxPromptTokens": 3000,
+    "requiredKeywords": [
+      "Implements resource/list",
+      "Implements resource/read",
+      "Returns file contents",
+      "Supports pagination",
+      "Includes metadata"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — MCP Server Scaffold\n\n**Goal:** an MCP server that exposes your project'\''s file tree as a resource.\n\n## Requirements\n1. Implement the MCP resource/list and resource/read handlers.\n2. Return file contents for any path in the workspace.\n3. Support pagination for large directories.\n4. Include file metadata (size, modified time).\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Use the MCP TypeScript SDK.\n- Handle errors gracefully.\n\nBuild an MCP server that serves the current workspace file tree as resources.",
+    "expectedOutputFiles": ["src/mcp/server.ts"]
+  },
+  "expectedOutputFiles": ["src/mcp/server.ts"]
+}

@@ -1,0 +1,16 @@
+{
+  "moduleId": "t2-m9",
+  "sequenceOrder": 9,
+  "title": "Redis Caching & Rate Limits",
+  "description": "Redis patterns for caching and rate limiting.",
+  "isCapstone": false,
+  "contentMd": "## Name cache entries consistently\n\nImplement `cache_key(namespace, identifier)` returning lowercase `namespace:identifier` with surrounding whitespace removed.",
+  "starterCode": "def cache_key(namespace, identifier):\n    # TODO\n    pass\n",
+  "testRunnerType": "pyodide",
+  "testSuiteJson": {
+    "tests": [
+      { "name": "creates cache key", "code": "cache_key('user', 42) == 'user:42'" },
+      { "name": "normalizes namespace", "code": "cache_key(' Session ', 'abc') == 'session:abc'" }
+    ]
+  }
+}

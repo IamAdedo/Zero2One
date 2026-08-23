@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { FlaskConical, Terminal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -45,23 +45,23 @@ export function CatalogExplorer() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-6 py-12">
-      <div className="flex items-center justify-center space-x-4 mb-12">
+      <div className="mb-12 flex items-center justify-center gap-2">
         <button
           onClick={() => setActiveTab("TRACKS")}
-          className={`px-6 py-3 rounded-lg font-mono font-bold text-sm transition-all ${
+          className={`rounded-lg px-6 py-3 font-mono font-bold text-sm transition-all ${
             activeTab === "TRACKS"
-              ? "bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20"
-              : "bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800"
+              ? "bg-primary text-primary-foreground"
+              : "border border-border bg-card text-muted-foreground hover:text-foreground"
           }`}
         >
           CAREER TRACKS
         </button>
         <button
           onClick={() => setActiveTab("COURSES")}
-          className={`px-6 py-3 rounded-lg font-mono font-bold text-sm transition-all ${
+          className={`rounded-lg px-6 py-3 font-mono font-bold text-sm transition-all ${
             activeTab === "COURSES"
-              ? "bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20"
-              : "bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800"
+              ? "bg-primary text-primary-foreground"
+              : "border border-border bg-card text-muted-foreground hover:text-foreground"
           }`}
         >
           COURSES
@@ -69,43 +69,39 @@ export function CatalogExplorer() {
       </div>
 
       {activeTab === "TRACKS" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {tracks.map((track, i) => (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {tracks.slice(0, 4).map((track, i) => (
             <Link
               key={track.id}
               to="/tracks/$slug"
               params={{ slug: track.slug }}
-              className="surface-panel group flex flex-col rounded-xl border border-slate-800 bg-slate-950/60 p-6 transition-all hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/10"
+              className="surface-panel group flex flex-col rounded-xl border border-border bg-card p-6 transition hover:border-primary/50"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-3 py-1 rounded-full">
-                  Full Career Path
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs text-primary">
+                  Track {String(i + 1).padStart(2, "0")}
                 </span>
                 <Badge variant="secondary" className="font-mono text-xs">
                   {track.primaryLanguage}
                 </Badge>
               </div>
-              <h3 className="text-2xl font-bold text-slate-50 mt-4">{track.title}</h3>
-              <p className="text-slate-400 text-sm mt-2">{track.description}</p>
-              <div className="mt-6 flex items-center space-x-4 text-xs font-mono text-slate-500">
-                <span>• {track.stack.length} Technologies</span>
-                <span>• 50 Modules</span>
-                <span>• ~{track.estimatedHours}h</span>
+              <h3 className="mt-4 font-display text-xl font-semibold text-foreground group-hover:text-primary">
+                {track.title}
+              </h3>
+              <p className="mt-2 flex-1 text-sm text-muted-foreground">{track.description}</p>
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {track.stack.slice(0, 4).map((s) => (
+                  <span
+                    key={s}
+                    className="rounded border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  >
+                    {s}
+                  </span>
+                ))}
               </div>
-              <div className="mt-6 pt-6 border-t border-slate-800 flex items-center justify-between">
-                <div className="flex space-x-2">
-                  {track.stack.slice(0, 3).map((s) => (
-                    <span
-                      key={s}
-                      className="px-2 py-1 bg-slate-800 text-slate-300 rounded text-xs"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-                <span className="text-cyan-400 font-bold text-sm group-hover:underline">
-                  View Path →
-                </span>
+              <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs font-mono text-muted-foreground">
+                <span>~{track.estimatedHours}h</span>
+                <span className="text-primary">Explore ?</span>
               </div>
             </Link>
           ))}
@@ -113,30 +109,39 @@ export function CatalogExplorer() {
       )}
 
       {activeTab === "COURSES" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {COURSES.map((course) => (
             <Link
               key={course.id}
-              to="/courses/$courseSlug/$moduleSlug"
-              params={{ courseSlug: course.slug, moduleSlug: "module-01" }}
-              className="surface-panel group rounded-xl border border-slate-800 bg-slate-950/60 p-6 transition-all hover:border-slate-700"
+              to="/courses/$courseSlug"
+              params={{ courseSlug: course.slug }}
+              className="surface-panel group flex flex-col rounded-xl border border-border bg-card p-6 transition hover:border-primary/50"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-cyan-400">{course.category}</span>
-                <span className="text-xs text-slate-500">{course.moduleCount} Modules</span>
+                <span className="font-mono text-xs text-accent">{course.category}</span>
+                <span className="text-xs text-muted-foreground">{course.moduleCount} Modules</span>
               </div>
-              <h4 className="text-xl font-bold text-slate-100 mt-2">{course.title}</h4>
-              <p className="text-slate-400 text-xs mt-2">{course.description}</p>
-              <div className="mt-6 flex items-center justify-between">
-                <span className="text-xs text-slate-500">~{course.estimatedMinutes} min</span>
-                <span className="text-cyan-400 font-bold text-sm group-hover:underline">
-                  Start Course →
-                </span>
+              <h4 className="mt-2 font-display text-lg font-semibold text-foreground group-hover:text-primary">
+                {course.title}
+              </h4>
+              <p className="mt-2 flex-1 text-xs text-muted-foreground">{course.description}</p>
+              <div className="mt-6 flex items-center justify-between text-xs text-muted-foreground">
+                <span>~{course.estimatedMinutes} min</span>
+                <span className="text-primary">Start ?</span>
               </div>
             </Link>
           ))}
         </div>
       )}
+
+      <div className="mt-10 text-center">
+        <Link
+          to={activeTab === "TRACKS" ? "/tracks" : "/courses"}
+          className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+        >
+          View all {activeTab === "TRACKS" ? "tracks" : "courses"} ?
+        </Link>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,24 @@
+{
+  "moduleId": "t1-m9",
+  "sequenceOrder": 9,
+  "title": "WebSockets & Realtime State",
+  "description": "Gorilla WebSocket, message broadcasting, and React integration.",
+  "isCapstone": false,
+  "contentMd": "## Message contract\n\nImplement `handleChatMessage(type, payload)` that validates the message shape and returns a normalized chat event.",
+  "starterCode": "function handleChatMessage(type, payload) {\n  // TODO\n}\n\nmodule.exports = { handleChatMessage };",
+  "testRunnerType": "webcontainer",
+  "testSuiteJson": {
+    "tests": [
+      {
+        "name": "normalizes chat",
+        "code": "handleChatMessage('chat', {text:'hi'}).text === 'hi'",
+        "isHidden": false
+      },
+      {
+        "name": "rejects unknown",
+        "code": "handleChatMessage('unknown', {}).error === 'unsupported'",
+        "isHidden": false
+      }
+    ]
+  }
+}

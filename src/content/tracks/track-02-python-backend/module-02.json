@@ -1,10 +1,11 @@
 {
-  "moduleId": "t2-m1",
+  "moduleId": "t2-m2",
   "sequenceOrder": 2,
   "title": "Bounds & Sequence Access",
+  "description": "Safe access patterns for sequences.",
+  "isCapstone": false,
   "contentMd": "## Safe access patterns\n\nImplement `at(items, index)` returning the element at `index`, or `\"out of range\"` for invalid indexes including negatives.",
   "starterCode": "def at(items, index):\n    # TODO\n    pass\n\nprint(at([1,2,3], 1))\n",
-  "language": "python",
   "testRunnerType": "pyodide",
   "testSuiteJson": {
     "tests": [

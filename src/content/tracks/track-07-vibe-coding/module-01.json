@@ -1,0 +1,23 @@
+{
+  "moduleId": "t7-m1",
+  "sequenceOrder": 1,
+  "title": "Context Window Management",
+  "description": "Token economics and context optimization strategies.",
+  "isCapstone": false,
+  "prdTemplate": "# PRD — Pricing Section\n\n**Goal:** a responsive pricing section for a developer tool.\n\n## Requirements\n1. Three tiers: Hobby, Pro, Team.\n2. Monthly/annual toggle, annual shows a 20% discount.\n3. The Pro tier is visually highlighted as recommended.\n4. Fully keyboard accessible and responsive at 375px and 1440px.",
+  "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Tailwind utility classes only; no inline style objects.\n- No new dependencies.\n- Components are pure and exported by name.\n- Never invent an API that is not in the PRD.",
+  "targetPrompt": "Build the pricing section described in the PRD as a single React component.",
+  "evalCriteria": {
+    "maxPromptTokens": 2000,
+    "requiredKeywords": [
+      "Three tiers rendered with correct names",
+      "Billing toggle changes displayed prices",
+      "Recommended tier is visually distinguished",
+      "No hardcoded colors outside the design tokens"
+    ],
+    "forbiddenPatterns": [],
+    "rubricPrompt": "# PRD — Pricing Section\n\n**Goal:** a responsive pricing section for a developer tool.\n\n## Requirements\n1. Three tiers: Hobby, Pro, Team.\n2. Monthly/annual toggle, annual shows a 20% discount.\n3. The Pro tier is visually highlighted as recommended.\n4. Fully keyboard accessible and responsive at 375px and 1440px.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Tailwind utility classes only; no inline style objects.\n- No new dependencies.\n- Components are pure and exported by name.\n- Never invent an API that is not in the PRD.\n\nBuild the pricing section described in the PRD as a single React component.",
+    "expectedOutputFiles": ["src/components/Pricing.tsx"]
+  },
+  "expectedOutputFiles": ["src/components/Pricing.tsx"]
+}
