@@ -1,25 +1,21 @@
-﻿import { Link, useLocation } from "@tanstack/react-router";
-import { ChartNoAxesCombined, Flame } from "lucide-react";
+﻿import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/lib/supabase/auth-context";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { useProfile } from "@/lib/progress";
-
-const NAV_LINKS = [
-  { label: "Home", to: "/", matchPrefix: false },
-  { label: "Courses", to: "/courses", matchPrefix: true },
-  { label: "Tracks", to: "/tracks", matchPrefix: true },
-  { label: "Dashboard", to: "/dashboard", matchPrefix: true },
-  { label: "Profile", to: "/profile", matchPrefix: false },
-] as const;
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ChartNoAxesCombined, Flame, LogIn, LogOut, UserRound } from "lucide-react";
 
 export function HeaderNav() {
-  const location = useLocation();
-  const { profile } = useProfile();
-
-  function isActive(to: string, matchPrefix: boolean) {
-    if (to === "/") return location.pathname === "/";
-    return matchPrefix ? location.pathname.startsWith(to) : location.pathname === to;
-  }
+  const { state, signOut } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
@@ -28,7 +24,7 @@ export function HeaderNav() {
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 512 512"
-            className="size-8 text-primary"
+            className="size-8 text-cyan-400"
             aria-hidden="true"
           >
             <defs>
@@ -66,50 +62,82 @@ export function HeaderNav() {
           <span className="font-display text-lg font-bold">Zero2One</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              className={`rounded-md px-3 py-2 transition-colors ${
-                isActive(link.to, link.matchPrefix)
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="hidden space-x-8 text-sm font-medium text-muted-foreground md:flex">
+          <Link to="/tracks" className="hover:text-primary transition-colors">
+            Tracks
+          </Link>
+          <Link to="/courses" className="hover:text-primary transition-colors">
+            Courses
+          </Link>
+          <Link to="/dashboard" className="hover:text-primary transition-colors">
+            Dashboard
+          </Link>
         </nav>
 
         <div className="flex items-center gap-3">
-          <Badge variant="secondary" className="hidden font-mono sm:inline-flex">
-            <Flame className="mr-1 size-3.5 text-orange-500" />
-            {profile.currentStreak}d
-          </Badge>
-          <Button asChild size="sm">
-            <Link to="/tracks/$slug" params={{ slug: "go-react-fullstack" }}>
-              Start Learning
-            </Link>
-          </Button>
+          {state.loading ? (
+            <div className="h-8 w-8 animate-pulse rounded-full bg-muted" />
+          ) : state.user ? (
+            <>
+              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <Link to="/dashboard">
+                  <ChartNoAxesCombined className="size-4" />
+                  Dashboard
+                </Link>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback className="bg-primary/10 font-mono text-xs font-bold text-primary">
+                        {state.user.username?.slice(0, 2).toUpperCase() ?? "Z1"}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium">{state.user.username}</p>
+                      <p className="text-xs text-muted-foreground">{state.user.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile" className="cursor-pointer">
+                      <UserRound className="mr-2 size-4" />
+                      Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/dashboard" className="cursor-pointer">
+                      <ChartNoAxesCombined className="mr-2 size-4" />
+                      Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={signOut} className="cursor-pointer text-destructive">
+                    <LogOut className="mr-2 size-4" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <Link to="/login">
+                  <LogIn className="size-4" />
+                  Sign in
+                </Link>
+              </Button>
+              <Button asChild size="sm">
+                <Link to="/signup">Get started</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
-
-      <nav className="flex items-center gap-1 overflow-x-auto border-t border-border px-6 py-2 text-sm font-medium md:hidden">
-        {NAV_LINKS.map((link) => (
-          <Link
-            key={link.label}
-            to={link.to}
-            className={`whitespace-nowrap rounded-md px-3 py-1.5 transition-colors ${
-              isActive(link.to, link.matchPrefix)
-                ? "bg-secondary text-foreground"
-                : "text-muted-foreground"
-            }`}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
     </header>
   );
 }

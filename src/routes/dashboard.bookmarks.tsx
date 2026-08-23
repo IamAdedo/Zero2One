@@ -8,15 +8,20 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
+import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/dashboard/bookmarks")({
   head: () => ({
     meta: [
-      { title: "Bookmarks � Zero2One" },
+      { title: "Bookmarks — Zero2One" },
       { name: "description", content: "Your bookmarked courses, modules, and lessons." },
     ],
   }),
-  component: BookmarksPage,
+  component: () => (
+    <ProtectedRoute>
+      <BookmarksPage />
+    </ProtectedRoute>
+  ),
 });
 
 function BookmarksPage() {

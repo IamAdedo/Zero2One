@@ -8,18 +8,23 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
+import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/dashboard/my-space")({
   head: () => ({
     meta: [
-      { title: "My Space � Zero2One" },
+      { title: "My Space — Zero2One" },
       {
         name: "description",
         content: "Your personal learning workspace with saved items, history, and notes.",
       },
     ],
   }),
-  component: MySpacePage,
+  component: () => (
+    <ProtectedRoute>
+      <MySpacePage />
+    </ProtectedRoute>
+  ),
 });
 
 function MySpacePage() {

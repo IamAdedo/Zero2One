@@ -4,6 +4,24 @@ import type { SupabaseProfile } from "@/lib/supabase/types";
 
 const STORAGE_KEY = "zero2one.profile.v1";
 
+export function getLocalProfile(): SupabaseProfile | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as SupabaseProfile;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+export function setLocalProfile(profile: SupabaseProfile) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function useSupabaseProfile() {
   const [profile, setProfile] = useState<SupabaseProfile | null>(null);
   const [loading, setLoading] = useState(true);

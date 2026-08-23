@@ -15,18 +15,23 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
+import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/dashboard/my-progress")({
   head: () => ({
     meta: [
-      { title: "My Progress � Zero2One" },
+      { title: "My Progress — Zero2One" },
       {
         name: "description",
         content: "Detailed breakdown of your learning progress across all tracks and courses.",
       },
     ],
   }),
-  component: MyProgressPage,
+  component: () => (
+    <ProtectedRoute>
+      <MyProgressPage />
+    </ProtectedRoute>
+  ),
 });
 
 function MyProgressPage() {

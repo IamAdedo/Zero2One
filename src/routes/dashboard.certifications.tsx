@@ -6,15 +6,20 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
+import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/dashboard/certifications")({
   head: () => ({
     meta: [
-      { title: "Certifications � Zero2One" },
+      { title: "Certifications — Zero2One" },
       { name: "description", content: "Your Zero2One certifications and completion certificates." },
     ],
   }),
-  component: CertificationsPage,
+  component: () => (
+    <ProtectedRoute>
+      <CertificationsPage />
+    </ProtectedRoute>
+  ),
 });
 
 function CertificationsPage() {

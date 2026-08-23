@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
+import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/profile/accountsettings")({
   head: () => ({
@@ -16,7 +17,11 @@ export const Route = createFileRoute("/profile/accountsettings")({
       { name: "description", content: "Manage your Zero2One account settings and preferences." },
     ],
   }),
-  component: AccountSettingsPage,
+  component: () => (
+    <ProtectedRoute>
+      <AccountSettingsPage />
+    </ProtectedRoute>
+  ),
 });
 
 function AccountSettingsPage() {

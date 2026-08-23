@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Track, Module, Lesson } from "@/data/curriculum";
+import { useAuth } from "@/lib/supabase/auth-context";
+import { syncLocalToSupabase } from "@/lib/supabase/sync";
 
 export type PlacementMode = "beginner" | "test_out";
 
@@ -48,167 +50,122 @@ export function streakMultiplier(streak: number) {
   return 1;
 }
 
-function utcDay(date = new Date()) {
-  return date.toISOString().slice(0, 10);
+function today() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function dayDiff(from: string, to: string) {
-  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+export function loadProfile(): ProfileState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return { ...emptyProfile, ...(JSON.parse(raw) as ProfileState) };
+  } catch {
+    // ignore
+  }
+  return emptyProfile;
+}
+
+export function saveProfile(profile: ProfileState) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    // storage full or unavailable
+  }
 }
 
 export function awardPass(
   profile: ProfileState,
-  opts: { lessonId: string; firstTry: boolean; isCapstone?: boolean },
-): { next: ProfileState; xpGained: number } {
-  const today = utcDay();
-  let { currentStreak, maxStreak, freezeTokens } = profile;
-
-  if (profile.lastActiveDay !== today) {
-    const gap = profile.lastActiveDay ? dayDiff(profile.lastActiveDay, today) : 1;
-    if (gap === 1 || !profile.lastActiveDay) currentStreak += 1;
-    else if (gap === 2 && freezeTokens > 0) {
-      freezeTokens -= 1;
-      currentStreak += 1;
-    } else currentStreak = 1;
-
-    maxStreak = Math.max(maxStreak, currentStreak);
-    if (currentStreak % 10 === 0) freezeTokens = Math.min(2, freezeTokens + 1);
+  opts: { lessonId: string; firstTry: boolean; isCapstone: boolean },
+): ProfileState {
+  const todayStr = today();
+  let streak = profile.currentStreak;
+  if (profile.lastActiveDay !== todayStr) {
+    streak = streak + 1;
   }
 
-  const alreadyDone = !!profile.completed[opts.lessonId];
-  const base = (opts.isCapstone ? XP.capstone : XP.lesson) + (opts.firstTry ? XP.firstTry : 0);
-  const xpGained = alreadyDone ? 0 : Math.round(base * streakMultiplier(currentStreak));
+  let xp = opts.isCapstone ? XP.capstone : XP.lesson;
+  if (opts.firstTry) xp += XP.firstTry;
+  xp = Math.round(xp * streakMultiplier(streak));
 
-  const next = {
+  const updated: ProfileState = {
     ...profile,
-    currentStreak,
-    maxStreak,
-    freezeTokens,
-    lastActiveDay: today,
-    xpTotal: profile.xpTotal + xpGained,
+    xpTotal: profile.xpTotal + xp,
+    currentStreak: streak,
+    maxStreak: Math.max(profile.maxStreak, streak),
+    lastActiveDay: todayStr,
     completed: {
       ...profile.completed,
-      [opts.lessonId]: { firstTry: opts.firstTry, byPlacement: false },
+      [opts.lessonId]: {
+        firstTry: opts.firstTry,
+        byPlacement: false,
+      },
     },
   };
 
-  return { next: checkAchievements(next), xpGained };
+  saveProfile(updated);
+  return updated;
 }
 
 export function applyPlacement(
   profile: ProfileState,
-  opts: { trackId: string; mode: PlacementMode; clearedLessonIds: string[] },
+  trackId: string,
+  mode: PlacementMode,
+  passedLessons: string[],
 ): ProfileState {
-  const completed = { ...profile.completed };
-  for (const id of opts.clearedLessonIds) {
-    completed[id] = { firstTry: false, byPlacement: true };
-  }
-  const next = {
+  const updated: ProfileState = {
     ...profile,
-    completed,
-    xpTotal: profile.xpTotal + opts.clearedLessonIds.length * 25,
-    placement: { ...profile.placement, [opts.trackId]: opts.mode },
+    placement: {
+      ...profile.placement,
+      [trackId]: mode,
+    },
+    completed: {
+      ...profile.completed,
+      ...Object.fromEntries(
+        passedLessons.map((id) => [id, { firstTry: false, byPlacement: true }]),
+      ),
+    },
   };
-  return checkAchievements(next);
-}
 
-const ACHIEVEMENTS: Achievement[] = [
-  {
-    id: "first_test",
-    code: "first_test",
-    title: "First Test",
-    description: "Pass your first lesson test suite.",
-    iconName: "FlaskConical",
-  },
-  {
-    id: "streak_7",
-    code: "streak_7",
-    title: "7-Day Streak",
-    description: "Maintain a 7-day learning streak.",
-    iconName: "Flame",
-  },
-  {
-    id: "streak_30",
-    code: "streak_30",
-    title: "30-Day Streak",
-    description: "Maintain a 30-day learning streak.",
-    iconName: "Flame",
-  },
-  {
-    id: "capstone_1",
-    code: "capstone_1",
-    title: "Capstone Completer",
-    description: "Complete your first capstone project.",
-    iconName: "Trophy",
-  },
-  {
-    id: "test_out",
-    code: "test_out",
-    title: "Test Out Elite",
-    description: "Test out of a track using placement diagnostics.",
-    iconName: "Zap",
-  },
-];
-
-function checkAchievements(profile: ProfileState): ProfileState {
-  const unlocked = new Set(profile.unlockedAchievements.map((a) => a.achievementId));
-  const newUnlocks: UnlockedAchievement[] = [];
-
-  const completedCount = Object.keys(profile.completed).length;
-  if (completedCount >= 1 && !unlocked.has("first_test")) {
-    newUnlocks.push({ achievementId: "first_test", unlockedAt: new Date().toISOString() });
-  }
-
-  if (profile.currentStreak >= 7 && !unlocked.has("streak_7")) {
-    newUnlocks.push({ achievementId: "streak_7", unlockedAt: new Date().toISOString() });
-  }
-
-  if (profile.currentStreak >= 30 && !unlocked.has("streak_30")) {
-    newUnlocks.push({ achievementId: "streak_30", unlockedAt: new Date().toISOString() });
-  }
-
-  const capstonesCompleted = Object.entries(profile.completed).filter(
-    ([_, v]) => v.byPlacement === false,
-  ).length;
-  if (capstonesCompleted >= 1 && !unlocked.has("capstone_1")) {
-    newUnlocks.push({ achievementId: "capstone_1", unlockedAt: new Date().toISOString() });
-  }
-
-  const testOutUsed = Object.values(profile.placement).some((m) => m === "test_out");
-  if (testOutUsed && !unlocked.has("test_out")) {
-    newUnlocks.push({ achievementId: "test_out", unlockedAt: new Date().toISOString() });
-  }
-
-  if (newUnlocks.length === 0) return profile;
-
-  return {
-    ...profile,
-    unlockedAchievements: [...profile.unlockedAchievements, ...newUnlocks],
-  };
+  saveProfile(updated);
+  return updated;
 }
 
 export function useProfile() {
+  const { state, update: updateAuth, signOut } = useAuth();
   const [profile, setProfile] = useState<ProfileState>(emptyProfile);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setProfile({ ...emptyProfile, ...(JSON.parse(raw) as ProfileState) });
-    } catch {
-      /* ignore corrupt state */
-    }
-    setLoaded(true);
+    const local = loadProfile();
+    setProfile(local);
   }, []);
 
-  const update = useCallback((next: ProfileState) => {
-    setProfile(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* storage unavailable */
+  useEffect(() => {
+    if (state.profile) {
+      setProfile({
+        xpTotal: state.profile.xpTotal,
+        currentStreak: state.profile.currentStreak,
+        maxStreak: state.profile.maxStreak,
+        freezeTokens: state.profile.freezeTokens,
+        lastActiveDay: state.profile.lastActiveDay,
+        completed: state.profile.completed,
+        placement: state.profile.placement,
+        unlockedAchievements: state.profile.unlockedAchievements,
+      });
     }
-  }, []);
+  }, [state.profile]);
 
-  return { profile, update, loaded };
+  const update = useCallback(
+    async (next: Partial<ProfileState>) => {
+      const merged = { ...profile, ...next };
+      setProfile(merged);
+      saveProfile(merged);
+      await syncLocalToSupabase(state.user?.id ?? "");
+    },
+    [profile, state.user?.id],
+  );
+
+  return { profile, update, signOut };
+}
+
+export function useSupabaseProfile() {
+  return useProfile();
 }
