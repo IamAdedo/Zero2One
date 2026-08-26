@@ -48,13 +48,7 @@ function ProfilePage() {
 
   const achievements = profile.unlockedAchievements.length;
 
-  const recentActivity = Object.entries(profile.completed)
-    .sort(
-      (a, b) =>
-        ((b[1] as { unlockedAt?: number }).unlockedAt ?? 0) -
-        ((a[1] as { unlockedAt?: number }).unlockedAt ?? 0),
-    )
-    .slice(0, 5);
+  const recentActivity = Object.entries(profile.completed).slice(0, 5);
 
   return (
     <div className="min-h-screen bg-background">
