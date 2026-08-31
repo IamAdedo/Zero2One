@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -13,6 +14,17 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/supabase/auth-provider";
+import { HeaderNav } from "@/components/layout/HeaderNav";
+import { GlobalFooter } from "@/components/landing/GlobalFooter";
+
+const FULL_SCREEN_PATHS = ["/workspace", "/vibe"];
+const HIDDEN_LAYOUT_PATHS = ["/login", "/signup"];
+
+function shouldHideLayout(pathname: string) {
+  if (FULL_SCREEN_PATHS.some((p) => pathname.startsWith(p))) return true;
+  if (HIDDEN_LAYOUT_PATHS.includes(pathname)) return true;
+  return false;
+}
 
 function NotFoundComponent() {
   return (
@@ -131,11 +143,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const location = useLocation();
+  const hideLayout = shouldHideLayout(location.pathname);
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        {!hideLayout && <HeaderNav />}
         <Outlet />
+        {!hideLayout && <GlobalFooter />}
       </AuthProvider>
       <Toaster position="bottom-right" />
     </QueryClientProvider>

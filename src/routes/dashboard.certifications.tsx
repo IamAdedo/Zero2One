@@ -4,8 +4,6 @@ import { useProfile } from "@/lib/progress";
 import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { HeaderNav } from "@/components/layout/HeaderNav";
-import { GlobalFooter } from "@/components/landing/GlobalFooter";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/dashboard/certifications")({
@@ -44,7 +42,6 @@ function CertificationsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <HeaderNav />
       <main className="mx-auto max-w-5xl px-6 py-12">
         <div className="mb-8">
           <h1 className="font-display text-3xl font-bold">Certifications</h1>
@@ -136,7 +133,6 @@ function CertificationsPage() {
           </div>
         </section>
       </main>
-      <GlobalFooter />
     </div>
   );
 }

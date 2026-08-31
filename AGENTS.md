@@ -235,7 +235,7 @@ Create `WORKING.md` at the root of your project. This file acts as the AI's **sc
 
 
 
-## Curriculum Taxonomy (7 Core Engineering Tracks)
+## Curriculum Taxonomy (Core Engineering Tracks)
 
 Every track consists of **50 bite-sized micro-modules** structured into:
 `[10 Micro-Lessons] -> [1 Edge-Case Drill] -> [1 Capstone Project]`
@@ -247,6 +247,46 @@ Every track consists of **50 bite-sized micro-modules** structured into:
 5. **DevOps, Cloud & Systems Infrastructure:** Bash, Docker, Multi-Stage Builds, Kubernetes, Terraform, GitHub Actions, Prometheus/Grafana.
 6. **AI & Applied Machine Learning:** Python Data Science, OpenAI/Anthropic APIs, LangChain, Pgvector, Pinecone, RAG Workflows.
 7. **Vibe Coding & AI-Driven Product Engineering:** Context Window Management, `.cursorrules`/`.clauderules`, MCP (Model Context Protocol), PRD Drafting, Cursor/Claude Code Agent Orchestration, 48-Hour SaaS Launch.
+8. **HTML & CSS Foundations:** HTML Document Structure, Semantic Elements, Text & Typography, Links & Navigation, Images & Media, Forms & Input Validation, Tables, Accessibility & ARIA, SEO & Open Graph, Flexbox & Grid.
+
+## Enterprise LMS Architecture — Dynamic Taxonomy + RBAC
+
+### 5-Tier Educational Hierarchy (CMS-driven, buildable in the Authoring Studio)
+
+1. **Track:** highest-level career bundle (Super Admin/Admin managed) containing multiple courses.
+2. **Course:** standalone topic with pricing metadata, target skill levels, rating aggregates, publish/draft flags, and assigned Authors (Teachers).
+3. **Module:** sequential topic grouping within a Course.
+4. **Lesson:** atomic instructional unit (Markdown content, video URLs, code blocks).
+5. **Drill:** automatic-graded assessments (MCQ, code execution, text/manual submissions) attached to Lessons or Modules.
+
+### Role-Based Access Control (4 tiers)
+
+- **super_admin (System Director):** global analytics, full CRUD on all entities, hard delete, role assignment, suspensions, global content overrides, bypass author checks.
+- **admin (Operations & Content Manager):** create tracks/courses/curriculum, moderate teacher drafts, learner/teacher ops, certification engine, rating moderation.
+- **teacher (Author):** owns authored courses — build/reorder modules-lessons-drills, cohort grading, performance analytics for owned content.
+- **learner (Student):** dashboard, interactive player, drills, ratings/reviews for enrolled courses only, certification vault, monetization hooks.
+
+`ROLE_PERMISSIONS` matrix + `hasPermission`/`canPerform` live in `src/lib/domain/types.ts`. Frontend helpers: `src/lib/rbac.ts` (`useEffectiveRole`, `useCan`, `useIsAuthenticated`) and `src/components/rbac/RoleGate.tsx` (guards with `allow` role list).
+
+### Database Schema
+
+- Full production DDL with RLS policies: `supabase/schema.sql`
+- Core tables: `users`, `roles`, `user_roles`, `tracks`, `course_tracks`, `courses`, `course_authors`, `modules`, `lessons`, `drills`, `drill_submissions`, `enrollments`, `user_progress`, `course_reviews`, `certifications`, `user_placements`, `bookmarks`, `achievements`, `user_achievements`.
+- Indexed on `user_id`, content `slug`, and FKs; enforce cascade deletes and constraint checks (rating 1-5, frozen tokens 0-2, progress 0-100).
+- Seeded roles via `INSERT INTO roles`; default role for new profiles is `learner`.
+
+### Python Engineering Mastery Seed Curriculum
+
+- Source: `src/data/python-curriculum.ts` (domain-typed Track/Course/Module/Lesson)
+- Adapter: `src/data/python-adapter.ts` maps domain objects to the legacy catalog/workspace shapes
+- Integrated into `src/data/curriculum.ts` (track `pt` + 14 modules + 34 lessons) and `src/data/courses.ts` (4 courses)
+- 4 courses: Core Foundations, OOP & Advanced Mechanics, Concurrency/Systems/Performance, Production Engineering/Testing/Distribution. 14 modules, 34 lessons, all with Pyodide-tested starter code.
+
+### Role-Based UI Portals
+
+- `/admin` — System Director & Admin console: global stats, user/role management stubs, content control (gated `["super_admin", "admin"]`).
+- `/studio` — Authoring Studio for Super Admin/Admin/Teacher: course/module/lesson/submission builder tabs fed by the Python seed data.
+- `/dashboard` — Learner portal (existing). HeaderNav renders `Studio`/`Admin` links only for staff roles.
 
 
 ## Gamification & Adaptive Placement Engine

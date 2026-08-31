@@ -18,10 +18,10 @@ type LlmJudgeResponse = {
 };
 
 async function callLlmJudge(request: LlmJudgeRequest): Promise<LlmJudgeResponse> {
-  const response = await fetch(request.model ?? DEFAULT_ENDPOINT, {
+  const response = await fetch(DEFAULT_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(request),
+    body: JSON.stringify({ ...request, model: request.model }),
   });
 
   if (!response.ok) {

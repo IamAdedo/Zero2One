@@ -22,10 +22,11 @@ export function calculateStreak(
 ): { streak: number; maxStreak: number; freezeTokens: number; incremented: boolean } {
   const today = utcDay(activityDate);
   let { currentStreak, maxStreak, freezeTokens } = stats;
+  let incremented = false;
 
   if (stats.lastActivityAt !== today) {
     const gap = stats.lastActivityAt ? dayDiff(stats.lastActivityAt, today) : 1;
-    const incremented = gap === 1 || !stats.lastActivityAt;
+    incremented = gap === 1 || !stats.lastActivityAt;
     if (incremented) currentStreak += 1;
     else if (gap === 2 && freezeTokens > 0) {
       freezeTokens -= 1;
@@ -36,7 +37,7 @@ export function calculateStreak(
     if (currentStreak % 10 === 0) freezeTokens = Math.min(2, freezeTokens + 1);
   }
 
-  return { streak: currentStreak, maxStreak, freezeTokens, incremented: false };
+  return { streak: currentStreak, maxStreak, freezeTokens, incremented };
 }
 
 export function calculateXp(

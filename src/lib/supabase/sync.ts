@@ -33,6 +33,7 @@ export type SupabaseProfile = {
     createdAt: string;
   }>;
   certifications: Array<{ id: string; title: string; description: string; issuedAt: string }>;
+  roles: string[];
   user: SupabaseUser;
 };
 
@@ -53,6 +54,22 @@ export function setLocalProfile(profile: SupabaseProfile) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch {
     /* storage unavailable */
+  }
+}
+
+export async function fetchUserRoles(userId: string): Promise<string[]> {
+  try {
+    const supabase = getSupabaseAnonClient();
+    const { data } = await supabase
+      .from("user_roles")
+      .select("roles ( name )")
+      .eq("user_id", userId);
+    const roles = (data ?? [])
+      .map((row) => (row.roles as { name?: string } | null)?.name)
+      .filter((name): name is string => Boolean(name));
+    return roles.length > 0 ? roles : ["learner"];
+  } catch {
+    return ["learner"];
   }
 }
 
@@ -130,6 +147,7 @@ export async function fetchProfile(userId: string): Promise<SupabaseProfile | nu
       description: c.description,
       issuedAt: c.issued_at,
     })),
+    roles: await fetchUserRoles(userId),
     user: {
       id: user.id,
       email: user.email,

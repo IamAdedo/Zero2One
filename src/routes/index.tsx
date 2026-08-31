@@ -4,12 +4,10 @@ import { tracks } from "@/data/curriculum";
 import { courses } from "@/data/courses";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { HeaderNav } from "@/components/layout/HeaderNav";
 import { HeroTerminal } from "@/components/landing/HeroTerminal";
 import { LearningPedagogy } from "@/components/landing/LearningPedagogy";
 import { CatalogExplorer } from "@/components/landing/CatalogExplorer";
 import { GamificationBanners } from "@/components/landing/GamificationBanners";
-import { GlobalFooter } from "@/components/landing/GlobalFooter";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,14 +64,13 @@ const STEPS = [
 function Home() {
   return (
     <div className="min-h-screen bg-background">
-      <HeaderNav />
       <main>
         {/* HERO */}
         <section className="mx-auto max-w-7xl px-6 pt-20 pb-16 text-center">
           <p className="font-mono text-xs tracking-[0.3em] text-accent uppercase">
             zero knowledge ? shipping engineer
           </p>
-          <h1 className="mt-5 max-w-3xl text-5xl leading-[1.05] font-bold text-balance md:text-6xl">
+          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-bold text-balance md:text-6xl">
             Learn to code by <span className="text-signal">actually coding.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
@@ -215,8 +212,6 @@ function Home() {
           </div>
         </section>
       </main>
-
-      <GlobalFooter />
     </div>
   );
 }

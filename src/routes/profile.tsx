@@ -14,8 +14,6 @@ import { useProfile } from "@/lib/progress";
 import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { HeaderNav } from "@/components/layout/HeaderNav";
-import { GlobalFooter } from "@/components/landing/GlobalFooter";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/profile")({
@@ -52,7 +50,6 @@ function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <HeaderNav />
       <main className="mx-auto max-w-5xl px-6 py-12">
         {/* PROFILE HEADER */}
         <section className="surface-panel rounded-2xl border border-border bg-card p-8 shadow-sm">
@@ -216,7 +213,6 @@ function ProfilePage() {
           </Button>
         </section>
       </main>
-      <GlobalFooter />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 export type TrackType =
   "language" | "role_frontend" | "role_backend" | "role_fullstack" | "vibe_coding";
 
+import { pythonLegacyTrack, pythonLegacyModules, pythonLegacyLessons } from "./python-adapter";
+
 export type RunnerType = "webcontainer" | "pyodide" | "wasm" | "judge0";
 
 export type TestCase = {
@@ -131,6 +133,17 @@ export const tracks: Track[] = [
     estimatedHours: 80,
     stack: ["Context", ".cursorrules", "MCP", "PRD", "Agents", "Ship in 48h"],
   },
+  {
+    id: "t8",
+    slug: "html-css-foundations",
+    title: "HTML & CSS Foundations",
+    type: "language",
+    primaryLanguage: "HTML",
+    description:
+      "Semantic document structure, accessible markup, responsive layouts, and modern CSS — from the first tag to a production-ready page.",
+    estimatedHours: 60,
+    stack: ["HTML5", "Semantic Markup", "Accessibility", "CSS3", "Flexbox", "Grid"],
+  },
 ];
 
 /** [10 micro-lessons] -> [1 edge-case drill] -> [1 capstone] repeated to 50 modules. */
@@ -244,6 +257,21 @@ const t6Titles = [
   "Capstone: Production RAG System",
 ];
 
+const t8Titles = [
+  "HTML Document Structure & DOCTYPE",
+  "Semantic HTML Elements",
+  "Text Content & Typography",
+  "Links, Navigation & Metadata",
+  "Images & Media Elements",
+  "HTML Forms & Input Validation",
+  "Tables & Data Display",
+  "Accessibility & ARIA",
+  "HTML APIs, Open Graph & SEO",
+  "Modern CSS Layout: Flexbox & Grid",
+  "Edge-Case Drill: Responsive Semantic Page",
+  "Capstone: Full Accessible HTML & CSS Site",
+];
+
 function buildModules(trackId: string, titles: string[]): Module[] {
   return titles.map((title, i) => {
     const order = i + 1;
@@ -273,6 +301,7 @@ export const modules: Module[] = [
   ...buildModules("t5", t5Titles),
   ...buildModules("t6", t6Titles),
   ...buildModules("t7", t7Titles),
+  ...buildModules("t8", t8Titles),
 ];
 
 export const vibeSpecs: Record<string, VibeSpec> = {
@@ -1757,6 +1786,370 @@ const t7Lessons: Lesson[] = [
   },
 ];
 
+// Track 8: HTML & CSS Foundations lessons
+const t8Lessons: Lesson[] = [
+  {
+    id: "t8-m1-l1",
+    moduleId: "t8-m1",
+    order: 1,
+    title: "HTML Document Structure & DOCTYPE",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nEvery HTML page begins with a document declaration and a predictable skeleton. Getting the structure right from the start ensures cross-browser compatibility and correct rendering modes.\n\n## Key Concepts\n- \`<!DOCTYPE html>\`: tells the browser to use standards mode\n- \`<html lang="en">\`: root element with language attribute for accessibility\n- \`<head>\`: metadata, title, links to stylesheets and scripts\n- \`<body>\`: all visible content lives here\n- \`<meta charset="UTF-8">\`: character encoding must be first in head\n- \`<meta name="viewport">\`: essential for responsive design\n\n## Syntax & Usage\nA minimal valid HTML document has three mandatory elements: doctype, html root, and title inside head.\n\n## Example\n\`<!DOCTYPE html>\\n<html lang="en">\\n<head>\\n  <meta charset="UTF-8">\\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\\n  <title>Page Title</title>\\n</head>\\n<body>\\n  <h1>Hello World</h1>\\n</body>\\n</html>\`\n\n## Common Mistakes\n- Forgetting the DOCTYPE (triggers quirks mode)\n- Missing lang attribute on html element\n- Placing visible content outside the body\n- Not setting charset before title\n\n## Practice\nBuild a valid HTML document skeleton with proper head metadata.\n\n## Key Takeaways\n- Always declare DOCTYPE first\n- Set lang attribute for screen readers\n- charset must precede title in head`,
+    starterCode: `function buildDocumentSkeleton(title) {\n  // Return a valid HTML document string with:\n  // - DOCTYPE\n  // - html element with lang="en"\n  // - head with charset, viewport, and title\n  // - empty body\n  return "";\n}\n\nmodule.exports = { buildDocumentSkeleton };`,
+    tests: [
+      { name: "has doctype", assert: "buildDocumentSkeleton('Test').includes('<!DOCTYPE html>')" },
+      {
+        name: "has lang attribute",
+        assert: "buildDocumentSkeleton('Test').includes('lang=\"en\"')",
+      },
+      {
+        name: "has charset",
+        assert: "buildDocumentSkeleton('Test').includes('charset=\"UTF-8\"')",
+      },
+      { name: "has viewport", assert: "buildDocumentSkeleton('Test').includes('viewport')" },
+      {
+        name: "includes title",
+        assert: "buildDocumentSkeleton('My Page').includes('<title>My Page</title>')",
+      },
+    ],
+  },
+  {
+    id: "t8-m2-l1",
+    moduleId: "t8-m2",
+    order: 1,
+    title: "Semantic HTML Elements",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nSemantic elements describe the meaning and role of content, not just its appearance. Search engines, screen readers, and other developers all benefit from markup that communicates intent.\n\n## Key Concepts\n- \`<header>\`: introductory content or navigational aids\n- \`<nav>\`: major navigation blocks\n- \`<main>\`: the dominant content of the page (one per page)\n- \`<article>\`: self-contained, independently distributable content\n- \`<section>\`: thematic grouping with a heading\n- \`<aside>\`: tangentially related content\n- \`<footer>\`: footer for its nearest sectioning ancestor\n\n## Syntax & Usage\nReplace generic \`<div>\` elements with their semantic equivalents based on the role the content plays.\n\n## Example\nA blog post uses \`<article>\` wrapping a \`<header>\` with title, a \`<section>\` for the body, and a \`<footer>\` with author info.\n\n## Common Mistakes\n- Using \`<div>\` for everything (loses semantic meaning)\n- Skipping heading levels (h1 to h3)\n- Multiple \`<main>\` elements per page\n- Nesting sections without headings\n\n## Practice\nConvert a div-heavy page skeleton into proper semantic HTML.\n\n## Key Takeaways\n- Semantic elements improve SEO and accessibility\n- One <main> per page\n- Prefer native elements over generic divs`,
+    starterCode: `function semanticLayout() {\n  // Return an object with semantic structure:\n  // { hasHeader: bool, hasNav: bool, hasMain: bool, hasArticle: bool, hasFooter: bool }\n  // All should be true\n  return {};\n}\n\nmodule.exports = { semanticLayout };`,
+    tests: [
+      { name: "has header", assert: "semanticLayout().hasHeader === true" },
+      { name: "has nav", assert: "semanticLayout().hasNav === true" },
+      { name: "has main", assert: "semanticLayout().hasMain === true" },
+      { name: "has article", assert: "semanticLayout().hasArticle === true" },
+      { name: "has footer", assert: "semanticLayout().hasFooter === true" },
+    ],
+  },
+  {
+    id: "t8-m3-l1",
+    moduleId: "t8-m3",
+    order: 1,
+    title: "Text Content & Typography",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nHTML provides rich text elements that convey structure and emphasis beyond what plain text can express. Choosing the right elements improves readability and accessibility.\n\n## Key Concepts\n- Headings: \`<h1>\` through \`<h6>\` — strict hierarchy, never skip levels\n- Paragraphs: \`<p>\` — block-level text containers\n- Lists: \`<ul>\` (unordered), \`<ol>\` (ordered), \`<li>\` (items)\n- Inline: \`<strong>\` (importance), \`<em>\` (emphasis), \`<code>\` (code), \`<mark>\` (highlight)\n- Block: \`<blockquote>\` (quoted), \`<pre>\` (preformatted), \`<figure>\` + \`<figcaption>\`\n- Details: \`<details>\` + \`<summary>\` for collapsible content\n\n## Syntax & Usage\nEvery page has exactly one \`<h1>\`. Subsequent headings follow in order without skipping (h1, h2, h3 — never h1, h3).\n\n## Common Mistakes\n- Using bold \`<b>\` instead of \`<strong>\` for importance\n- Using italic \`<i>\` instead of \`<em>\` for emphasis\n- Skipping heading levels\n- Wrapping block elements inside inline elements\n\n## Practice\nWrite a function that validates heading hierarchy in a list of heading levels.\n\n## Key Takeaways\n- One h1 per page, sequential heading levels\n- <strong> and <em> carry meaning; <b> and <i> do not\n- Prefer <blockquote> and <figure> over styled divs`,
+    starterCode: `function validateHeadingOrder(levels) {\n  // levels is an array of numbers like [1, 2, 3, 2, 4]\n  // Return true if headings never skip levels (e.g. 1->3 is invalid)\n  // Return true for empty array\n  return false;\n}\n\nmodule.exports = { validateHeadingOrder };`,
+    tests: [
+      { name: "valid sequence", assert: "validateHeadingOrder([1, 2, 3, 2]) === true" },
+      { name: "skip detected", assert: "validateHeadingOrder([1, 3]) === false" },
+      { name: "empty is valid", assert: "validateHeadingOrder([]) === true" },
+      { name: "h2 after h1", assert: "validateHeadingOrder([1, 2]) === true" },
+      { name: "big skip", assert: "validateHeadingOrder([1, 2, 4]) === false" },
+    ],
+  },
+  {
+    id: "t8-m4-l1",
+    moduleId: "t8-m4",
+    order: 1,
+    title: "Links, Navigation & Metadata",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nLinks are the fundamental connective tissue of the web. The \`<a>\` element creates hyperlinks, while the \`<nav>\` element groups them into navigation patterns.\n\n## Key Concepts\n- \`<a href="url">\`: inline link to another page, resource, or anchor\n- Relative vs absolute paths: \`./about\` vs \`https://example.com/about\`\n- \`<a href="mailto:">\`: link that opens email client\n- \`<a download>\`: link triggers file download\n- \`target="_blank"\`: opens in new tab (always add rel="noopener")\n- \`<nav>\`: wraps primary navigation links\n- \`<link>\`: connects external resources in head (stylesheets, icons)\n- \`<meta>\`: defines metadata (description, Open Graph, viewport)\n\n## Syntax & Usage\nNavigation links live inside \`<nav>\`. Each link should have descriptive text — avoid "click here" patterns.\n\n## Common Mistakes\n- Using "click here" as link text (bad for screen readers)\n- target="_blank" without rel="noopener noreferrer"\n- Broken relative paths\n- Missing meta description for SEO\n\n## Practice\nBuild a navigation function that returns an array of link objects with proper attributes.\n\n## Key Takeaways\n- Link text should describe the destination\n- Always pair target="_blank" with rel="noopener noreferrer"\n- Use <nav> for primary navigation groups`,
+    starterCode: `function buildNavLink(text, href, isNewTab) {\n  // Return a link object: { text, href, target: "_blank"|"_self", rel: string|null }\n  // If isNewTab is true, set target="_blank" and rel="noopener noreferrer"\n  // If isNewTab is false, set target="_self" and rel to null\n  return {};\n}\n\nmodule.exports = { buildNavLink };`,
+    tests: [
+      {
+        name: "simple link",
+        assert:
+          "JSON.stringify(buildNavLink('Home', '/', false)) === JSON.stringify({text:'Home',href:'/',target:'_self',rel:null})",
+      },
+      {
+        name: "new tab link",
+        assert:
+          "buildNavLink('Docs', '/docs', true).target === '_blank' && buildNavLink('Docs', '/docs', true).rel === 'noopener noreferrer'",
+      },
+    ],
+  },
+  {
+    id: "t8-m5-l1",
+    moduleId: "t8-m5",
+    order: 1,
+    title: "Images & Media Elements",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nImages, video, and audio bring content to life. The \`<img>\` element requires special attention to accessibility (alt text), performance (lazy loading), and responsiveness (srcset).\n\n## Key Concepts\n- \`<img src="" alt="">\`: mandatory src and alt attributes\n- \`<picture>\`: art direction with multiple sources for different viewports\n- \`<figure>\` + \`<figcaption>\`: captions for images, code blocks, diagrams\n- \`loading="lazy"\`: defers offscreen images for performance\n- \`srcset\` + \`sizes\`: responsive images served at the right resolution\n- \`<video>\` and \`<audio>\`: embedded media with controls, sources, and fallbacks\n- Alt text: describe the image's purpose, not just appearance\n\n## Syntax & Usage\nDecorative images use \`alt=""\` (empty). Meaningful images have descriptive alt text. Complex images include a \`<figcaption>\`.\n\n## Common Mistakes\n- Missing alt attribute entirely (invalid HTML)\n- Alt text that repeats the filename ("image1.png")\n- Not providing width and height (causes layout shift)\n- Using images for text (bad for accessibility)\n\n## Practice\nWrite a function that validates an image element object for required attributes.\n\n## Key Takeaways\n- Every <img> must have an alt attribute\n- Use loading="lazy" for below-the-fold images\n- <picture> enables responsive art direction`,
+    starterCode: `function validateImage(img) {\n  // img is { src: string, alt: string|undefined, width: number|undefined, loading: string|undefined }\n  // Return array of error strings. Empty array means valid.\n  // Errors: "missing src", "missing alt", "missing width", "missing loading attribute"\n  return [];\n}\n\nmodule.exports = { validateImage };`,
+    tests: [
+      {
+        name: "valid image",
+        assert: "validateImage({src:'a.png',alt:'photo',width:100,loading:'lazy'}).length === 0",
+      },
+      {
+        name: "missing src",
+        assert: "validateImage({alt:'x',width:100,loading:'lazy'}).includes('missing src')",
+      },
+      {
+        name: "missing alt",
+        assert: "validateImage({src:'a.png',width:100,loading:'lazy'}).includes('missing alt')",
+      },
+      {
+        name: "missing width",
+        assert: "validateImage({src:'a.png',alt:'x',loading:'lazy'}).includes('missing width')",
+      },
+      {
+        name: "missing loading",
+        assert:
+          "validateImage({src:'a.png',alt:'x',width:100}).includes('missing loading attribute')",
+      },
+    ],
+  },
+  {
+    id: "t8-m6-l1",
+    moduleId: "t8-m6",
+    order: 1,
+    title: "HTML Forms & Input Validation",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nForms collect user input and are the primary interface for data submission on the web. HTML5 provides built-in validation, input types, and accessibility features that reduce JavaScript overhead.\n\n## Key Concepts\n- \`<form>\` with \`action\` and \`method\` attributes\n- \`<label>\` must be associated with every input (via \`for\`/\`id\`)\n- Input types: \`text\`, \`email\`, \`password\`, \`number\`, \`tel\`, \`url\`, \`search\`, \`date\`, \`file\`, \`checkbox\`, \`radio\`, \`submit\`\n- Validation: \`required\`, \`minlength\`, \`maxlength\`, \`pattern\`, \`min\`, \`max\`\n- \`<fieldset>\` + \`<legend>\`: groups related inputs with a label\n- \`<datalist>\`: predefined suggestions for input fields\n- \`<output>\`: displays calculation results\n\n## Syntax & Usage\nAlways wrap inputs in labels. Group related fields with fieldset. Use built-in validation attributes before reaching for JavaScript.\n\n## Common Mistakes\n- Inputs without associated labels (screen readers can't identify them)\n- Using placeholder as a label (placeholder disappears on input)\n- Missing required attribute on mandatory fields\n- No form validation feedback\n\n## Practice\nBuild a registration form validator that checks for required fields and email format.\n\n## Key Takeaways\n- Always use <label> with inputs\n- Built-in validation reduces JS code\n- <fieldset> groups related inputs semantically`,
+    starterCode: `function validateRegistration(data) {\n  // data: { name: string, email: string, password: string }\n  // Return array of error strings. Empty array means valid.\n  // Errors: "name required", "email required", "invalid email format", "password required", "password too short (min 8)"\n  return [];\n}\n\nmodule.exports = { validateRegistration };`,
+    tests: [
+      {
+        name: "valid data",
+        assert:
+          "validateRegistration({name:'Ada',email:'ada@test.com',password:'secure123'}).length === 0",
+      },
+      {
+        name: "missing name",
+        assert:
+          "validateRegistration({name:'',email:'a@b.com',password:'long'}).includes('name required')",
+      },
+      {
+        name: "bad email",
+        assert:
+          "validateRegistration({name:'A',email:'notemail',password:'long'}).includes('invalid email format')",
+      },
+      {
+        name: "short password",
+        assert:
+          "validateRegistration({name:'A',email:'a@b.com',password:'ab'}).includes('password too short (min 8)')",
+      },
+      {
+        name: "missing email",
+        assert:
+          "validateRegistration({name:'A',email:'',password:'long'}).includes('email required')",
+      },
+    ],
+  },
+  {
+    id: "t8-m7-l1",
+    moduleId: "t8-m7",
+    order: 1,
+    title: "Tables & Data Display",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nHTML tables display tabular data in a structured, accessible way. Proper table markup with headers, captions, and scope attributes ensures screen readers can navigate cell relationships.\n\n## Key Concepts\n- \`<table>\`: container for tabular data\n- \`<caption>\`: title for the table (required for accessibility)\n- \`<thead>\`, \`<tbody>\`, \`<tfoot>\`: groups rows semantically\n- \`<th>\`: header cell with optional \`scope="col"\` or \`scope="row"\`\n- \`<td>\`: data cell\n- \`colspan\` and \`rowspan\`: cells that span multiple columns or rows\n- Tables are for data, NOT for layout\n\n## Syntax & Usage\nEvery table should have a caption. Header cells use \`<th>\` with scope. Data cells use \`<td>\`.\n\n## Example\n\`<table>\\n  <caption>Quarterly Revenue</caption>\\n  <thead>\\n    <tr><th scope="col">Quarter</th><th scope="col">Revenue</th></tr>\\n  </thead>\\n  <tbody>\\n    <tr><td>Q1</td><td>$50k</td></tr>\\n  </tbody>\\n</table>\`\n\n## Common Mistakes\n- Using tables for page layout\n- Missing caption element\n- th cells without scope attribute\n- No thead/tbody grouping\n\n## Practice\nBuild a function that validates table structure for accessibility compliance.\n\n## Key Takeaways\n- Tables are for data only, never layout\n- Every table needs a caption\n- th cells must have scope="col" or scope="row"`,
+    starterCode: `function validateTable(table) {\n  // table: { caption: string|null, hasThead: bool, hasTbody: bool, headers: [{text, scope}] }\n  // Return array of error strings. Empty = valid.\n  // Errors: "missing caption", "missing thead", "missing tbody", "header missing scope"\n  return [];\n}\n\nmodule.exports = { validateTable };`,
+    tests: [
+      {
+        name: "valid table",
+        assert:
+          "validateTable({caption:'Rev',hasThead:true,hasTbody:true,headers:[{text:'Q',scope:'col'}]}).length === 0",
+      },
+      {
+        name: "no caption",
+        assert:
+          "validateTable({caption:null,hasThead:true,hasTbody:true,headers:[{text:'Q',scope:'col'}]}).includes('missing caption')",
+      },
+      {
+        name: "no thead",
+        assert:
+          "validateTable({caption:'T',hasThead:false,hasTbody:true,headers:[{text:'Q',scope:'col'}]}).includes('missing thead')",
+      },
+      {
+        name: "header missing scope",
+        assert:
+          "validateTable({caption:'T',hasThead:true,hasTbody:true,headers:[{text:'Q',scope:''}]}).includes('header missing scope')",
+      },
+    ],
+  },
+  {
+    id: "t8-m8-l1",
+    moduleId: "t8-m8",
+    order: 1,
+    title: "Accessibility & ARIA",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nWeb accessibility ensures that all users, including those using screen readers, keyboard navigation, and other assistive technologies, can perceive and interact with your content.\n\n## Key Concepts\n- ARIA landmarks: \`role="banner"\`, \`role="navigation"\`, \`role="main"\`, \`role="contentinfo"\`\n- \`aria-label\`: provides an accessible name when visible text is insufficient\n- \`aria-describedby\`: links an element to a description elsewhere on the page\n- \`aria-hidden="true"\`: hides decorative elements from assistive technology\n- \`aria-expanded\`: indicates whether a collapsible section is open or closed\n- \`tabindex\`: controls keyboard focus order (0 = natural, -1 = programmatic only)\n- Focus management: ensuring logical tab order matches visual layout\n\n## Syntax & Usage\nNative HTML semantics come first. Use ARIA only when native elements cannot express the required role.\n\n## Common Mistakes\n- Using aria-hidden on focusable elements\n- Adding tabindex greater than 0 (disrupts natural flow)\n- Divs with role="button" instead of actual <button>\n- Missing aria-label on icon-only buttons\n\n## Practice\nAudit a list of elements and identify accessibility violations.\n\n## Key Takeaways\n- The first rule of ARIA: don't use ARIA if native HTML works\n- aria-label on icon buttons is essential\n- tabindex > 0 disrupts keyboard navigation`,
+    starterCode: `function auditAccessibility(elements) {\n  // elements: [{ tag: string, role: string, ariaHidden: bool, tabindex: number, ariaLabel: string }]\n  // Return array of violation strings.\n  // "focusable element is aria-hidden" if ariaHidden && tabindex >= 0\n  // "positive tabindex disrupts flow" if tabindex > 0\n  // "icon button missing aria-label" if tag === "button" && no ariaLabel and role is not "button" (button role implied)\n  return [];\n}\n\nmodule.exports = { auditAccessibility };`,
+    tests: [
+      {
+        name: "clean elements",
+        assert:
+          "auditAccessibility([{tag:'button',role:'',ariaHidden:false,tabindex:0,ariaLabel:'Close'}]).length === 0",
+      },
+      {
+        name: "aria-hidden focusable",
+        assert:
+          "auditAccessibility([{tag:'a',role:'',ariaHidden:true,tabindex:0,ariaLabel:''}]).length > 0",
+      },
+      {
+        name: "positive tabindex",
+        assert:
+          "auditAccessibility([{tag:'div',role:'',ariaHidden:false,tabindex:3,ariaLabel:''}]).length > 0",
+      },
+      {
+        name: "icon button no label",
+        assert:
+          "auditAccessibility([{tag:'button',role:'',ariaHidden:false,tabindex:0,ariaLabel:''}]).length > 0",
+      },
+    ],
+  },
+  {
+    id: "t8-m9-l1",
+    moduleId: "t8-m9",
+    order: 1,
+    title: "HTML APIs, Open Graph & SEO",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nThe \`<head>\` section contains metadata that search engines, social media platforms, and browsers use to understand and display your content correctly.\n\n## Key Concepts\n- \`<meta name="description">\`: page summary for search engine results\n- Open Graph tags (\`og:title\`, \`og:description\`, \`og:image\`, \`og:url\`): control how links appear on social media\n- Twitter Card tags (\`twitter:card\`, \`twitter:title\`): preview when shared on Twitter/X\n- \`<link rel="canonical">\`: declares the preferred URL for duplicate content\n- \`<link rel="icon">\`: favicon for the browser tab\n- \`<meta name="robots">\`: controls search engine indexing (index/noindex, follow/nofollow)\n- Structured data: JSON-LD in \`<script type="application/ld+json">\` for rich search results\n\n## Syntax & Usage\nPlace all meta tags inside \`<head>\` in a consistent order: charset, viewport, title, description, Open Graph, Twitter, canonical, robots.\n\n## Common Mistakes\n- Missing OG tags (social shares look broken)\n- Duplicate content without canonical URL\n- Missing robots meta (accidentally noindexing pages)\n- Description too long (truncated in search results)\n\n## Practice\nBuild an SEO metadata generator that produces proper head tags.\n\n## Key Takeaways\n- OG tags are essential for social sharing\n- Canonical URLs prevent duplicate content penalties\n- Structured data enables rich search results`,
+    starterCode: `function buildSeoMeta(title, description, imageUrl, pageUrl) {\n  // Return array of meta objects: [{ property: string, content: string }]\n  // Include: title (og:title), description (og:description + meta description),\n  // image (og:image), url (og:url), twitter:card = "summary_large_image"\n  return [];\n}\n\nmodule.exports = { buildSeoMeta };`,
+    tests: [
+      {
+        name: "includes og tags",
+        assert:
+          "buildSeoMeta('T','D','img.png','https://x.com').some(m => m.property === 'og:title')",
+      },
+      {
+        name: "has twitter card",
+        assert:
+          "buildSeoMeta('T','D','img.png','https://x.com').some(m => m.property === 'twitter:card' && m.content === 'summary_large_image')",
+      },
+      {
+        name: "meta description",
+        assert:
+          "buildSeoMeta('T','Desc','i.png','u').some(m => m.property === 'og:description' && m.content === 'Desc')",
+      },
+      {
+        name: "has url",
+        assert:
+          "buildSeoMeta('T','D','i.png','https://x.com').some(m => m.content === 'https://x.com')",
+      },
+    ],
+  },
+  {
+    id: "t8-m10-l1",
+    moduleId: "t8-m10",
+    order: 1,
+    title: "Modern CSS Layout: Flexbox & Grid",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Introduction\nCSS Flexbox and Grid are the two modern layout systems that replaced float-based hacks. Flexbox handles one-dimensional layouts (row or column), while Grid handles two-dimensional layouts (rows and columns simultaneously).\n\n## Key Concepts\n- Flexbox: \`display: flex\`, \`justify-content\`, \`align-items\`, \`flex-direction\`, \`flex-wrap\`, \`gap\`\n- Grid: \`display: grid\`, \`grid-template-columns\`, \`grid-template-rows\`, \`grid-gap\`, \`grid-area\`\n- \`fr\` unit: fractional unit that distributes available space in Grid\n- \`auto-fit\` and \`auto-fill\`: responsive grids without media queries\n- \`minmax()\`: constrains grid items between minimum and maximum sizes\n- \`place-items: center\`: shorthand for centering in both axes\n\n## Syntax & Usage\nUse Flexbox for navigation bars, card rows, centering. Use Grid for page layouts, dashboards, and complex two-dimensional designs.\n\n## Common Mistakes\n- Using margin auto for centering (use flexbox/grid instead)\n- Hardcoding grid columns instead of using auto-fit/auto-fill\n- Not using gap (relying on margins that create uneven spacing)\n- Overriding flex/grid with floats\n\n## Practice\nWrite a function that generates responsive CSS grid rules.\n\n## Key Takeaways\n- Flexbox = one dimension, Grid = two dimensions\n- Use gap instead of margins for consistent spacing\n- auto-fit + minmax() creates responsive grids without media queries`,
+    starterCode: `function generateResponsiveGrid(minColumnWidth, maxColumns) {\n  // Return a CSS object string:\n  // { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(MINpx, 1fr))", gap: "1rem" }\n  // But as an object with those keys\n  return {};\n}\n\nmodule.exports = { generateResponsiveGrid };`,
+    tests: [
+      {
+        name: "is grid display",
+        assert: "generateResponsiveGrid(250, 4).display === 'grid'",
+      },
+      {
+        name: "has minmax",
+        assert: "generateResponsiveGrid(250, 4).gridTemplateColumns.includes('minmax')",
+      },
+      {
+        name: "has gap",
+        assert: "generateResponsiveGrid(250, 4).gap === '1rem'",
+      },
+      {
+        name: "uses min column width",
+        assert: "generateResponsiveGrid(300, 3).gridTemplateColumns.includes('300px')",
+      },
+    ],
+  },
+  {
+    id: "t8-m11-l1",
+    moduleId: "t8-m11",
+    order: 1,
+    title: "Edge-Case Drill: Responsive Semantic Page",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Timed Drill\nBuild a page builder that enforces semantic HTML, proper accessibility, responsive CSS, and SEO metadata — all at once. Every constraint must be satisfied.\n\n## Requirements\n1. Valid DOCTYPE and lang attribute\n2. All required meta tags (charset, viewport, description, OG tags)\n3. At least 4 semantic landmarks (header, nav, main, footer)\n4. Every image has alt text and loading="lazy"\n5. Every form input has a label\n6. Table has caption and scope attributes on headers\n7. ARIA violations are zero\n8. Responsive grid uses auto-fit with minmax\n\nYou have 10 minutes.`,
+    starterCode: `function buildAccessiblePage(config) {\n  // config: { title, description, images: [{src, alt}], sections: [{title, content}] }\n  // Return object: { validDoctype: bool, langPresent: bool, metaTags: number, landmarks: number, imagesWithAlt: number, imagesWithLazy: number, inputLabels: number, tableCompliant: bool, ariaViolations: number, hasResponsiveGrid: bool }\n  return {};\n}\n\nmodule.exports = { buildAccessiblePage };`,
+    tests: [
+      {
+        name: "valid doctype",
+        assert:
+          "buildAccessiblePage({title:'T',description:'D',images:[],sections:[]}).validDoctype === true",
+      },
+      {
+        name: "lang present",
+        assert:
+          "buildAccessiblePage({title:'T',description:'D',images:[],sections:[]}).langPresent === true",
+      },
+      {
+        name: "enough meta tags",
+        assert:
+          "buildAccessiblePage({title:'T',description:'D',images:[],sections:[]}).metaTags >= 3",
+      },
+      {
+        name: "enough landmarks",
+        assert:
+          "buildAccessiblePage({title:'T',description:'D',images:[],sections:[]}).landmarks >= 4",
+      },
+      {
+        name: "zero aria violations",
+        assert:
+          "buildAccessiblePage({title:'T',description:'D',images:[],sections:[]}).ariaViolations === 0",
+      },
+    ],
+  },
+  {
+    id: "t8-m12-l1",
+    moduleId: "t8-m12",
+    order: 1,
+    title: "Capstone: Full Accessible HTML & CSS Site",
+    language: "javascript",
+    runner: "webcontainer",
+    contentMd: `## Capstone Project\nBuild a complete, production-quality HTML page generator that combines every skill from this course into a single, accessible, SEO-optimised, responsive site.\n\n## Specification\n1. Generates a complete HTML document with DOCTYPE, lang, charset, viewport\n2. Includes full SEO metadata: title, description, OG tags, Twitter cards, canonical URL\n3. Has semantic structure: header, nav, main, article, section, aside, footer\n4. Navigation uses <nav> with descriptive link text\n5. Images use srcset, loading="lazy", descriptive alt, and <figure>/<figcaption>\n6. Form has labelled inputs, fieldsets, and built-in validation\n7. Data table has caption, thead, tbody, scope attributes\n8. Zero ARIA violations\n9. Responsive CSS using Grid with auto-fit and minmax\n10. Proper heading hierarchy (h1 → h2 → h3)\n\nThis is a graded capstone. Hidden tests verify structural completeness.`,
+    starterCode: `function generateSite(config) {\n  // config: { siteTitle, description, navLinks: [{text,href}], articles: [{title,body,images:[{src,alt}]}], form: {fields:[{label,type,required}]}, tableData: {caption,headers:[],rows:[][]} }\n  // Return a site report object:\n  // { doctype: bool, lang: bool, charset: bool, viewport: bool, seoMetaCount: number,\n  //   semanticLandmarks: number, navLinks: number, imagesWithAlt: number,\n  //   formFieldsWithLabels: number, tableHasCaption: bool, tableHeadersWithScope: number,\n  //   ariaViolations: number, responsiveGrid: bool, headingOrderValid: bool }\n  return {};\n}\n\nmodule.exports = { generateSite };`,
+    tests: [
+      {
+        name: "valid doctype",
+        assert:
+          "generateSite({siteTitle:'S',description:'D',navLinks:[],articles:[],form:{fields:[]},tableData:{caption:'T',headers:[],rows:[]}}).doctype === true",
+      },
+      {
+        name: "has lang",
+        assert:
+          "generateSite({siteTitle:'S',description:'D',navLinks:[],articles:[],form:{fields:[]},tableData:{caption:'T',headers:[],rows:[]}}).lang === true",
+      },
+      {
+        name: "seo meta",
+        assert:
+          "generateSite({siteTitle:'S',description:'D',navLinks:[],articles:[],form:{fields:[]},tableData:{caption:'T',headers:[],rows:[]}}).seoMetaCount >= 3",
+      },
+      {
+        name: "semantic landmarks",
+        assert:
+          "generateSite({siteTitle:'S',description:'D',navLinks:[],articles:[],form:{fields:[]},tableData:{caption:'T',headers:[],rows:[]}}).semanticLandmarks >= 4",
+      },
+      {
+        name: "no aria violations",
+        assert:
+          "generateSite({siteTitle:'S',description:'D',navLinks:[],articles:[],form:{fields:[]},tableData:{caption:'T',headers:[],rows:[]}}).ariaViolations === 0",
+      },
+      {
+        name: "responsive grid",
+        assert:
+          "generateSite({siteTitle:'S',description:'D',navLinks:[],articles:[],form:{fields:[]},tableData:{caption:'T',headers:[],rows:[]}}).responsiveGrid === true",
+      },
+      {
+        name: "heading order",
+        assert:
+          "generateSite({siteTitle:'S',description:'D',navLinks:[],articles:[],form:{fields:[]},tableData:{caption:'T',headers:[],rows:[]}}).headingOrderValid === true",
+      },
+    ],
+  },
+];
+
 export function getTrack(slug: string) {
   return tracks.find((t) => t.slug === slug);
 }
@@ -1787,4 +2180,9 @@ lessons.push(
   ...t5Lessons,
   ...t6Lessons,
   ...t7Lessons,
+  ...t8Lessons,
 );
+
+tracks.push(pythonLegacyTrack);
+modules.push(...pythonLegacyModules);
+lessons.push(...pythonLegacyLessons);

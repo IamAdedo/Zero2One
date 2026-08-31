@@ -20,7 +20,127 @@ const python = {
   exampleCode: `def solve(input):\n    # 1. Validate the contract and its edge cases\n    # 2. Apply one small, readable transformation\n    # 3. Return the result without mutating input\n    pass`,
 };
 
+const htmlGuide: Omit<LessonGuide, "duration"> = {
+  whyItMatters:
+    "HTML is the foundation of every web application. Correct document structure ensures cross-browser compatibility, proper SEO indexing, and screen reader accessibility from the very first line of markup.",
+  explain: [
+    "Every HTML document starts with a DOCTYPE declaration that triggers standards mode in the browser.",
+    "The lang attribute on <html> tells screen readers which language to use for pronunciation.",
+    "Charset must be the first tag in <head> to prevent encoding-based security issues.",
+  ],
+  exampleTitle: "A minimal valid HTML document",
+  exampleCode: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>`,
+  walkthrough: [
+    "Start with <!DOCTYPE html> — no leading spaces, no quotes around html.",
+    "Set lang='en' (or appropriate BCP 47 language tag).",
+    "Place charset before title to prevent charset-switching attacks.",
+  ],
+  checkpoint: {
+    question: "What happens if you omit the DOCTYPE declaration?",
+    options: [
+      "Nothing, browsers handle it fine",
+      "Browser enters quirks mode",
+      "Page won't load at all",
+      "JavaScript stops working",
+    ],
+    answer: 1,
+    explanation:
+      "Without DOCTYPE, browsers use quirks mode which applies legacy rendering rules and breaks modern CSS layouts.",
+  },
+};
+
+const semanticGuide: Omit<LessonGuide, "duration"> = {
+  whyItMatters:
+    "Semantic elements communicate content meaning to browsers, search engines, and assistive technologies — enabling better SEO rankings and screen reader navigation without any extra JavaScript.",
+  explain: [
+    "<header> wraps introductory content or navigational aids for its nearest sectioning ancestor.",
+    "<main> represents the dominant content — there should be exactly one per page.",
+    "<article> holds self-contained content that could be independently syndicated (blog post, news story).",
+  ],
+  exampleTitle: "A semantic blog layout",
+  exampleCode: `<article>\n  <header>\n    <h1>Understanding Semantic HTML</h1>\n    <time datetime="2025-01-15">Jan 15, 2025</time>\n  </header>\n  <section>\n    <p>Semantic elements describe meaning, not appearance.</p>\n  </section>\n  <footer>\n    <p>Written by Ada Lovelace</p>\n  </footer>\n</article>`,
+  walkthrough: [
+    "Wrap the headline and date in <header> inside the article.",
+    "Each thematic section gets its own <section> with a heading.",
+    "The author byline goes in <footer> scoped to the article.",
+  ],
+  checkpoint: {
+    question: "How many <main> elements should a page have?",
+    options: [
+      "As many as needed",
+      "Exactly one",
+      "Two: desktop and mobile",
+      "Zero, use div instead",
+    ],
+    answer: 1,
+    explanation:
+      "The spec mandates a single <main> element per page so screen readers can jump directly to primary content.",
+  },
+};
+
+const formsGuide: Omit<LessonGuide, "duration"> = {
+  whyItMatters:
+    "Forms are the primary data collection interface on the web. Built-in HTML5 validation reduces JavaScript, proper labelling enables accessibility, and correct input types improve mobile UX.",
+  explain: [
+    "Every input must be associated with a <label> using the for/id pattern or by wrapping the input inside the label.",
+    "Use input type='email' to trigger native email validation and mobile keyboard layout.",
+    "The required attribute provides immediate validation without JavaScript.",
+  ],
+  exampleTitle: "A properly labelled form field",
+  exampleCode: `<form>\n  <fieldset>\n    <legend>Account Details</legend>\n    <label for="email">Email Address</label>\n    <input id="email" type="email" required\n           placeholder="you@example.com">\n  </fieldset>\n</form>`,
+  walkthrough: [
+    "<fieldset> groups related inputs; <legend> provides the group label.",
+    "The for attribute on <label> must match the id on <input>.",
+    "type='email' and required work together for native validation.",
+  ],
+  checkpoint: {
+    question: "Why should placeholder text never replace a label?",
+    options: [
+      "It looks unprofessional",
+      "It disappears when the user starts typing",
+      "It slows down the page",
+      "Browsers don't support it",
+    ],
+    answer: 1,
+    explanation:
+      "Placeholders vanish on input, leaving no visible label for the field. Labels must always be visible and associated.",
+  },
+};
+
+const a11yGuide: Omit<LessonGuide, "duration"> = {
+  whyItMatters:
+    "Over 1 billion people live with disabilities. Accessible HTML ensures your application works for everyone — screen reader users, keyboard navigators, and people with motor or cognitive impairments.",
+  explain: [
+    "ARIA attributes supplement native HTML when semantics are insufficient — but native elements always come first.",
+    "aria-label provides an accessible name when visible text is insufficient (e.g., icon-only buttons).",
+    "tabindex values greater than 0 disrupt natural keyboard flow — only use 0 or -1.",
+  ],
+  exampleTitle: "An icon-only button with proper ARIA",
+  exampleCode: `<button aria-label="Close dialog" type="button">\n  <svg aria-hidden="true" focusable="false">\n    <path d="M18 6L6 18M6 6l12 12"/>\n  </svg>\n</button>`,
+  walkthrough: [
+    "The button gets aria-label so screen readers announce its purpose.",
+    "The SVG icon is marked aria-hidden='true' because it is decorative.",
+    "focusable='false' prevents the SVG from receiving keyboard focus in IE.",
+  ],
+  checkpoint: {
+    question: "What is the first rule of ARIA?",
+    options: [
+      "Use ARIA on every element",
+      "Don't use ARIA if a native HTML element works",
+      "ARIA is only for screen readers",
+      "ARIA replaces semantic HTML",
+    ],
+    answer: 1,
+    explanation:
+      "Native HTML elements provide semantics and keyboard behavior for free. ARIA should only supplement when native elements cannot express the required role.",
+  },
+};
+
 const guides: Record<string, Omit<LessonGuide, "duration"> & { duration?: string }> = {
+  "t8-m1-l1": { duration: "7 min", ...htmlGuide },
+  "t8-m2-l1": { duration: "7 min", ...semanticGuide },
+  "t8-m6-l1": { duration: "7 min", ...formsGuide },
+  "t8-m8-l1": { duration: "8 min", ...a11yGuide },
   "t1-m1-l1": {
     whyItMatters:
       "Every API, calculation, and concurrent worker starts with values flowing through functions. Clear types make those flows predictable before a bug reaches production.",

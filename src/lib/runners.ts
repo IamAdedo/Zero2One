@@ -29,7 +29,6 @@ function runJsHarness(code: string, tests: TestCase[]): Omit<RunOutcome, "durati
   let exports: Record<string, unknown> = {};
   try {
     const moduleObj = { exports: {} as Record<string, unknown> };
-    // eslint-disable-next-line no-new-func
     const factory = new Function("module", "exports", "console", `"use strict";\n${code}`);
     factory(moduleObj, moduleObj.exports, sandboxConsole);
     exports = moduleObj.exports;
@@ -52,7 +51,6 @@ function runJsHarness(code: string, tests: TestCase[]): Omit<RunOutcome, "durati
 
   const results = tests.map((test) => {
     try {
-      // eslint-disable-next-line no-new-func
       const fn = new Function(...names, `"use strict"; return (${test.assert});`);
       const ok = fn(...values) === true;
       return {

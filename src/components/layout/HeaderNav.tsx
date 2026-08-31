@@ -17,6 +17,11 @@ export function HeaderNav() {
   const { state, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const roles = state.roles ?? [];
+  const isSuperAdmin = roles.includes("super_admin");
+  const isAdmin = roles.includes("admin");
+  const isStaff = isSuperAdmin || isAdmin || roles.includes("teacher");
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -72,6 +77,16 @@ export function HeaderNav() {
           <Link to="/dashboard" className="hover:text-primary transition-colors">
             Dashboard
           </Link>
+          {isStaff && (
+            <Link to="/studio" className="hover:text-primary transition-colors">
+              Studio
+            </Link>
+          )}
+          {(isAdmin || isSuperAdmin) && (
+            <Link to="/admin" className="hover:text-primary transition-colors">
+              Admin
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-3">

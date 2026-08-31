@@ -86,8 +86,26 @@ export function awardPass(
 ): { next: ProfileState; xpGained: number } {
   const todayStr = today();
   let streak = profile.currentStreak;
+  let freezeTokens = profile.freezeTokens;
+  let freezeTokenUsed = false;
+
   if (profile.lastActiveDay !== todayStr) {
-    streak = streak + 1;
+    const gap = profile.lastActiveDay
+      ? Math.round((Date.parse(todayStr) - Date.parse(profile.lastActiveDay)) / 86_400_000)
+      : 1;
+    if (gap === 1 || !profile.lastActiveDay) {
+      streak = streak + 1;
+    } else if (gap === 2 && freezeTokens > 0) {
+      freezeTokens -= 1;
+      freezeTokenUsed = true;
+      streak = streak + 1;
+    } else {
+      streak = 1;
+    }
+  }
+
+  if (streak > 0 && streak % 10 === 0) {
+    freezeTokens = Math.min(2, freezeTokens + 1);
   }
 
   let xp = opts.isCapstone ? XP.capstone : XP.lesson;
@@ -99,6 +117,7 @@ export function awardPass(
     xpTotal: profile.xpTotal + xp,
     currentStreak: streak,
     maxStreak: Math.max(profile.maxStreak, streak),
+    freezeTokens,
     lastActiveDay: todayStr,
     completed: {
       ...profile.completed,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getSupabaseAnonClient } from "@/lib/supabase/client";
-import { getLocalProfile, setLocalProfile } from "@/lib/supabase/profile";
+import { getLocalProfile, setLocalProfile, fetchUserRoles } from "@/lib/supabase/profile";
 import type { SupabaseProfile } from "@/lib/supabase/types";
 import type { AuthState } from "./auth";
 import { useNavigate } from "@tanstack/react-router";
@@ -12,8 +12,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     profile: null,
     loading: true,
     error: null,
+    roles: [],
   });
   const navigate = useNavigate();
+
+  const rolesOf = (p: SupabaseProfile | null) =>
+    (p?.roles?.length ? p.roles : ["learner"]) as import("@/lib/domain/types").UserRole[];
 
   useEffect(() => {
     let cancelled = false;
@@ -26,19 +30,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const { data, error } = await supabase.auth.getUser();
           if (!cancelled) {
             if (error || !data.user) {
-              setState({ user: local.user, profile: local, loading: false, error: null });
+              setState({
+                user: local.user,
+                profile: local,
+                loading: false,
+                error: null,
+                roles: rolesOf(local),
+              });
             } else {
               const profile = await syncUser(data.user.id, data.user.email ?? local.user.email);
-              setState({ user: profile?.user ?? null, profile, loading: false, error: null });
+              setState({
+                user: profile?.user ?? null,
+                profile,
+                loading: false,
+                error: null,
+                roles: rolesOf(profile),
+              });
             }
           }
         } catch {
           if (!cancelled) {
-            setState({ user: local.user, profile: local, loading: false, error: null });
+            setState({
+              user: local.user,
+              profile: local,
+              loading: false,
+              error: null,
+              roles: rolesOf(local),
+            });
           }
         }
       } else {
-        if (!cancelled) setState({ user: null, profile: null, loading: false, error: null });
+        if (!cancelled)
+          setState({ user: null, profile: null, loading: false, error: null, roles: [] });
       }
     }
 
@@ -46,7 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [navigate]);
 
   async function syncUser(userId: string, email?: string) {
     const supabase = getSupabaseAnonClient();
@@ -93,6 +116,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .select("*")
         .eq("user_id", userId);
 
+      const roles = await fetchUserRoles(userId);
+
       const completed: Record<string, { firstTry: boolean; byPlacement: boolean }> = {};
       for (const p of progress ?? []) {
         completed[p.lesson_id] = { firstTry: false, byPlacement: p.passed_by_placement };
@@ -117,6 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         })),
         bookmarks: [],
         certifications: [],
+        roles,
         user: {
           id: user.id,
           email: user.email,
@@ -153,7 +179,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error) throw error;
 
       const profile = await syncUser(data.user.id, data.user.email);
-      setState({ user: profile?.user ?? null, profile, loading: false, error: null });
+      setState({
+        user: profile?.user ?? null,
+        profile,
+        loading: false,
+        error: null,
+        roles: rolesOf(profile),
+      });
       navigate({ to: "/dashboard" });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to sign in";
@@ -199,6 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           unlockedAchievements: [],
           bookmarks: [],
           certifications: [],
+          roles: ["learner"],
           user: {
             id: data.user.id,
             email,
@@ -217,7 +250,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
 
         setLocalProfile(profile);
-        setState({ user: profile?.user ?? null, profile, loading: false, error: null });
+        setState({
+          user: profile.user,
+          profile,
+          loading: false,
+          error: null,
+          roles: ["learner"],
+        });
         navigate({ to: "/dashboard" });
       }
     } catch (err) {
@@ -234,7 +273,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-    setState({ user: null, profile: null, loading: false, error: null });
+    setState({ user: null, profile: null, loading: false, error: null, roles: [] });
     navigate({ to: "/" });
   }
 

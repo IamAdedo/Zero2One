@@ -11,7 +11,7 @@ export type AuthContextValue = {
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 const fallbackAuth: AuthContextValue = {
-  state: { user: null, profile: null, loading: false, error: null },
+  state: { user: null, profile: null, loading: false, error: null, roles: [] },
   signIn: async () => {},
   signUp: async () => {},
   signOut: async () => {},

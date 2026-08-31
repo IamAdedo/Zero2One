@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { HeaderNav } from "@/components/layout/HeaderNav";
-import { GlobalFooter } from "@/components/landing/GlobalFooter";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/profile/accountsettings")({
@@ -48,7 +46,6 @@ function AccountSettingsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <HeaderNav />
       <main className="mx-auto max-w-3xl px-6 py-12">
         <div className="mb-8">
           <Button asChild variant="ghost" size="sm" className="mb-4">
@@ -191,7 +188,6 @@ function AccountSettingsPage() {
           </div>
         </div>
       </main>
-      <GlobalFooter />
     </div>
   );
 }

@@ -6,8 +6,6 @@ import { useProfile } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { HeaderNav } from "@/components/layout/HeaderNav";
-import { GlobalFooter } from "@/components/landing/GlobalFooter";
 
 export const Route = createFileRoute("/tracks/")({
   head: () => ({
@@ -52,7 +50,6 @@ function TracksCatalogPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <HeaderNav />
       <main className="mx-auto max-w-7xl px-6 py-12">
         <div className="text-center mb-12">
           <p className="font-mono text-xs tracking-[0.3em] text-accent uppercase">Career tracks</p>
@@ -168,7 +165,6 @@ function TracksCatalogPage() {
           </div>
         </section>
       </main>
-      <GlobalFooter />
     </div>
   );
 }

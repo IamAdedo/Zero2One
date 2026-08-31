@@ -83,6 +83,30 @@ export const courses: Course[] = [
     estimatedMinutes: 600,
     icon: "PY",
   },
+  {
+    id: "html-foundations",
+    slug: "html-css-foundations",
+    title: "HTML & CSS Foundations",
+    technology: "HTML/CSS",
+    category: "FRONTEND",
+    description:
+      "Semantic document structure, accessible forms, responsive layouts, Flexbox & Grid — from DOCTYPE to production-ready pages.",
+    moduleIds: [
+      "t8-m1",
+      "t8-m2",
+      "t8-m3",
+      "t8-m4",
+      "t8-m5",
+      "t8-m6",
+      "t8-m7",
+      "t8-m8",
+      "t8-m9",
+      "t8-m10",
+    ],
+    checkpointModuleIds: ["t8-m5", "t8-m10"],
+    estimatedMinutes: 360,
+    icon: "HTML",
+  },
 ];
 
 export function getCourse(slug: string) {
@@ -92,3 +116,6 @@ export function getCourse(slug: string) {
 export function getCourseByModuleId(moduleId: string) {
   return courses.find((c) => c.moduleIds.includes(moduleId));
 }
+
+import { pythonLegacyCourses } from "./python-adapter";
+courses.push(...(pythonLegacyCourses as Course[]));

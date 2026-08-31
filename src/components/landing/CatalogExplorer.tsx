@@ -3,42 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { FlaskConical, Terminal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { tracks } from "@/data/curriculum";
-
-const COURSES = [
-  {
-    id: "js-fundamentals",
-    slug: "javascript-fundamentals",
-    title: "JavaScript Fundamentals",
-    technology: "JavaScript",
-    category: "FRONTEND" as const,
-    description: "Learn modern JS ES6+, async/await, closures, and DOM manipulation from scratch.",
-    moduleCount: 25,
-    estimatedMinutes: 180,
-    icon: "JS",
-  },
-  {
-    id: "go-syntax",
-    slug: "go-syntax",
-    title: "Go Syntax & Concurrency",
-    technology: "Go",
-    category: "BACKEND" as const,
-    description: "Static typing, slices, goroutines, channels, and the Go memory model.",
-    moduleCount: 30,
-    estimatedMinutes: 240,
-    icon: "GO",
-  },
-  {
-    id: "react-19",
-    slug: "react-19",
-    title: "React 19 & Modern UI",
-    technology: "React",
-    category: "FRONTEND" as const,
-    description: "Server Components, actions, hooks, and production-grade state management.",
-    moduleCount: 28,
-    estimatedMinutes: 210,
-    icon: "RE",
-  },
-];
+import { courses } from "@/data/courses";
 
 export function CatalogExplorer() {
   const [activeTab, setActiveTab] = useState<"TRACKS" | "COURSES">("TRACKS");
@@ -110,7 +75,7 @@ export function CatalogExplorer() {
 
       {activeTab === "COURSES" && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {COURSES.map((course) => (
+          {courses.map((course) => (
             <Link
               key={course.id}
               to="/courses/$courseSlug"
@@ -119,7 +84,9 @@ export function CatalogExplorer() {
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs text-accent">{course.category}</span>
-                <span className="text-xs text-muted-foreground">{course.moduleCount} Modules</span>
+                <span className="text-xs text-muted-foreground">
+                  {course.moduleIds.length} Modules
+                </span>
               </div>
               <h4 className="mt-2 font-display text-lg font-semibold text-foreground group-hover:text-primary">
                 {course.title}

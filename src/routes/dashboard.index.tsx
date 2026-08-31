@@ -13,8 +13,6 @@ import { useProfile } from "@/lib/progress";
 import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { HeaderNav } from "@/components/layout/HeaderNav";
-import { GlobalFooter } from "@/components/landing/GlobalFooter";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
 
 export const Route = createFileRoute("/dashboard/")({
@@ -63,7 +61,6 @@ function ProgressDashboardPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <HeaderNav />
       <main className="mx-auto max-w-7xl px-6 py-12">
         {/* HEADER STATS */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
@@ -243,7 +240,6 @@ function ProgressDashboardPage() {
           </section>
         </div>
       </main>
-      <GlobalFooter />
     </div>
   );
 }

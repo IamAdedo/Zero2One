@@ -1,26 +1,55 @@
 # ZERO2ONE ACTIVE DEVELOPMENT STATE
 
 ## Current Phase
-**Phase:** Deep reliability, security, and cross-device stabilization audit
-**Last Updated:** 2026-08-26
+
+**Phase:** Enterprise LMS architecture (RBAC + dynamic taxonomy) rollout
+**Last Updated:** 2026-08-31
 
 ## Completed
+
 - [x] TanStack Start application and dark terminal design system
 - [x] Career Tracks and Courses catalog
 - [x] Dual-phase lesson and drill workspace
 - [x] Standard and Vibe IDE experiences
 - [x] Curriculum seed data and progress mechanics
 - [x] Shared authentication context wired across provider and consumers
+- [x] Deep-scan remediation: fixed CRLF line endings, streak/freeze logic, LLM judge URL, auth deps, schema DDL, COOP/COEP headers, dead code, data deduplication
+- [x] Global header/footer navigation: moved HeaderNav + GlobalFooter to root layout, removed 13 duplicated usages, routes missing navigation (/courses, /tracks/$slug) now inherit it
+- [x] HTML & CSS Foundations course (Track t8): 12 modules with lessons covering document structure, semantic elements, typography, links, images, forms, tables, accessibility, SEO, Flexbox/Grid, drill, and capstone. Registered in courses.ts with lesson guides.
+- [x] Enterprise schema (`supabase/schema.sql`): 18 tables (users, roles, user_roles, tracks, course_tracks, courses, course_authors, modules, lessons, drills, drill_submissions, enrollments, user_progress, course_reviews, certifications, user_placements, bookmarks, achievements, user_achievements) with RLS policies + seeded role rows.
+- [x] Domain types + RBAC permission matrix (`src/lib/domain/types.ts`): 4-tier roles, `ROLE_PERMISSIONS`, `hasPermission`, `canPerform`.
+- [x] Auth roles plumbing (`src/lib/supabase/*`): `AuthState.roles`, `fetchUserRoles`, default `["learner"]` on new accounts, roles populated on sign-in/sync.
+- [x] RBAC UI layer: `src/lib/rbac.ts` (`useEffectiveRole`, `useCan`, `useIsAuthenticated`) + `src/components/rbac/RoleGate.tsx` guard.
+- [x] Python Engineering Mastery seed: `src/data/python-curriculum.ts` (4 courses, 14 modules, 34 lessons) + `src/data/python-adapter.ts` bridging into legacy catalog/workspace; registered into curriculum.ts (track `pt`) and courses.ts (4 courses).
+- [x] Role-based portals: `/admin` (Super Admin/Admin console) and `/studio` (Authoring Studio for staff). HeaderNav shows Studio/Admin links for staff roles only.
 
 ## Active Roadmap
-- [ ] Complete persistent backend schema and seed expansion
+
+- [ ] Wire admin user table and content overrides to Supabase (`user_roles`, `course_authors`)
 - [ ] Expand Track 1 and Track 7 curriculum content
 - [ ] Validate browser execution adapters across supported languages
+- [ ] Build drill-submission grading flow (teacher review of `drill_submissions`)
 
 ## Feature Decisions
+
 - Career Tracks and Courses remain separate catalog pathways.
 - Every module presents the concept lesson before the graded drill.
 - WASM execution must retain COOP/COEP isolation headers.
 
 ## Immediate Next Step
-Execute the approved deep-scan remediation plan: repair tests and execution adapters, harden authentication and server functions, reconcile the database schema, fix progress invariants, then run route-level browser regression checks.
+
+Wire the `/admin` user table and `/studio` authoring casts to Supabase `user_roles`/`course_authors`, then build the drill-submission grading flow for teachers.
+
+## Bug Fixes Applied (2026-08-26)
+
+- **CRLF line endings:** Added `.gitattributes` with `eol=lf`, set `"endOfLine": "lf"` in `.prettierrc`, reformatted all source files.
+- **`calculateStreak()` always returned `incremented: false`:** Hoisted `incremented` variable to function scope so it returns the computed value.
+- **`awardPass()` missing freeze token logic:** Added gap=2 freeze token consumption, 10-day milestone grant, and `freezeTokens` update to profile state.
+- **`callLlmJudge()` used model name as URL:** Changed `fetch(request.model ?? DEFAULT_ENDPOINT)` to `fetch(DEFAULT_ENDPOINT)` and passed model in body.
+- **`auth-provider.tsx` stale closure:** Added `navigate` to `useEffect` dependency array.
+- **`auth.ts` dead imports:** Removed unused `useEffect`, `useState`, `getSupabaseAnonClient` imports.
+- **`profile.ts` duplicated localStorage helpers:** Refactored to import `getLocalProfile`/`setLocalProfile` from `sync.ts`.
+- **`CatalogExplorer.tsx` hardcoded COURSES:** Replaced hardcoded array with import from `@/data/courses`, derived `moduleCount` from `course.moduleIds.length`.
+- **`vite.config.ts` missing COOP/COEP headers:** Added `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers for WASM SharedArrayBuffer.
+- **`runners.ts` stale eslint-disable:** Removed two unused `eslint-disable-next-line no-new-func` directives.
+- **`supabase/schema.sql` broken quotes:** Replaced `'\''` with `'` throughout, added missing `bookmarks` and `certifications` tables, aligned certifications columns with migration.

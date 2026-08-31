@@ -6,8 +6,6 @@ import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { HeaderNav } from "@/components/layout/HeaderNav";
-import { GlobalFooter } from "@/components/landing/GlobalFooter";
 
 export const Route = createFileRoute("/progress/my-space")({
   head: () => ({
@@ -58,7 +56,6 @@ function MySpacePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <HeaderNav />
       <main className="mx-auto max-w-5xl px-6 py-12">
         <div className="mb-8">
           <h1 className="font-display text-3xl font-bold">My Space</h1>
@@ -125,7 +122,6 @@ function MySpacePage() {
           {activeTab === "notes" && <NotesView />}
         </div>
       </main>
-      <GlobalFooter />
     </div>
   );
 }

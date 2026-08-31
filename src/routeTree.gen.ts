@@ -10,11 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CertificationsRouteImport } from './routes/certifications'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesCourseSlugRouteImport } from './routes/courses.$courseSlug'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
@@ -36,6 +38,11 @@ import { Route as CoursesCourseSlugModuleSlugRouteImport } from './routes/course
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CertificationsRoute = CertificationsRouteImport.update({
@@ -61,6 +68,11 @@ const ProgressRoute = ProgressRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoursesIndexRoute = CoursesIndexRouteImport.update({
@@ -152,11 +164,13 @@ const CoursesCourseSlugModuleSlugRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/certifications': typeof CertificationsRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRouteWithChildren
   '/progress': typeof ProgressRouteWithChildren
   '/signup': typeof SignupRoute
+  '/studio': typeof StudioRoute
   '/courses/$courseSlug': typeof CoursesCourseSlugRouteWithChildren
   '/dashboard/bookmarks': typeof DashboardBookmarksRoute
   '/dashboard/certifications': typeof DashboardCertificationsRoute
@@ -177,10 +191,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/certifications': typeof CertificationsRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRouteWithChildren
   '/signup': typeof SignupRoute
+  '/studio': typeof StudioRoute
   '/courses/$courseSlug': typeof CoursesCourseSlugRouteWithChildren
   '/dashboard/bookmarks': typeof DashboardBookmarksRoute
   '/dashboard/certifications': typeof DashboardCertificationsRoute
@@ -202,11 +218,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/certifications': typeof CertificationsRoute
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRouteWithChildren
   '/progress': typeof ProgressRouteWithChildren
   '/signup': typeof SignupRoute
+  '/studio': typeof StudioRoute
   '/courses/$courseSlug': typeof CoursesCourseSlugRouteWithChildren
   '/dashboard/bookmarks': typeof DashboardBookmarksRoute
   '/dashboard/certifications': typeof DashboardCertificationsRoute
@@ -229,11 +247,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/certifications'
     | '/login'
     | '/profile'
     | '/progress'
     | '/signup'
+    | '/studio'
     | '/courses/$courseSlug'
     | '/dashboard/bookmarks'
     | '/dashboard/certifications'
@@ -254,10 +274,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/certifications'
     | '/login'
     | '/profile'
     | '/signup'
+    | '/studio'
     | '/courses/$courseSlug'
     | '/dashboard/bookmarks'
     | '/dashboard/certifications'
@@ -278,11 +300,13 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/certifications'
     | '/login'
     | '/profile'
     | '/progress'
     | '/signup'
+    | '/studio'
     | '/courses/$courseSlug'
     | '/dashboard/bookmarks'
     | '/dashboard/certifications'
@@ -304,11 +328,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   CertificationsRoute: typeof CertificationsRoute
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRouteWithChildren
   ProgressRoute: typeof ProgressRouteWithChildren
   SignupRoute: typeof SignupRoute
+  StudioRoute: typeof StudioRoute
   CoursesCourseSlugRoute: typeof CoursesCourseSlugRouteWithChildren
   DashboardBookmarksRoute: typeof DashboardBookmarksRoute
   DashboardCertificationsRoute: typeof DashboardCertificationsRoute
@@ -329,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/certifications': {
@@ -364,6 +397,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/courses/': {
@@ -530,11 +570,13 @@ const CoursesCourseSlugRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   CertificationsRoute: CertificationsRoute,
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRouteWithChildren,
   ProgressRoute: ProgressRouteWithChildren,
   SignupRoute: SignupRoute,
+  StudioRoute: StudioRoute,
   CoursesCourseSlugRoute: CoursesCourseSlugRouteWithChildren,
   DashboardBookmarksRoute: DashboardBookmarksRoute,
   DashboardCertificationsRoute: DashboardCertificationsRoute,
