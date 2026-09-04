@@ -1,0 +1,8 @@
+{
+  "name": "Zero2One",
+  "description": "Zero2One is a test-driven developer academy featuring interactive in-browser coding, dual-phase lessons and drills, and role-based career tracks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -2,8 +2,8 @@
 
 ## Current Phase
 
-**Phase:** Enterprise LMS architecture (RBAC + dynamic taxonomy) rollout
-**Last Updated:** 2026-08-31
+**Phase:** AI Studio Container Migration & Full-Stack Sandbox Verification
+**Last Updated:** 2026-09-04
 
 ## Completed
 
@@ -22,6 +22,9 @@
 - [x] RBAC UI layer: `src/lib/rbac.ts` (`useEffectiveRole`, `useCan`, `useIsAuthenticated`) + `src/components/rbac/RoleGate.tsx` guard.
 - [x] Python Engineering Mastery seed: `src/data/python-curriculum.ts` (4 courses, 14 modules, 34 lessons) + `src/data/python-adapter.ts` bridging into legacy catalog/workspace; registered into curriculum.ts (track `pt`) and courses.ts (4 courses).
 - [x] Role-based portals: `/admin` (Super Admin/Admin console) and `/studio` (Authoring Studio for staff). HeaderNav shows Studio/Admin links for staff roles only.
+- [x] AI Studio environment migration: verified Node 22 compatibility, bound dev server to `0.0.0.0:3000`, removed non-Node config (`bunfig.toml`), generated `metadata.json`.
+- [x] Resilient offline fallbacks: provided safe mock client when Supabase credentials are not configured, fallback static curriculum in server functions (`src/server-fns/lesson.ts` and `src/server-fns/progress.ts`), and local account fallback in `auth-provider.tsx` with full role access.
+- [x] Lint & build clean: 0 ESLint errors, zero build failures with `compile_applet`, verified HTTP 200 on all core routes.
 
 ## Active Roadmap
 

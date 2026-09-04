@@ -41,7 +41,7 @@ function TracksCatalogPage() {
         return false;
       return true;
     });
-  }, [tracks, query, typeFilter]);
+  }, [query, typeFilter]);
 
   const trackStats = (trackId: string) => {
     const modules = getTrack(trackId);

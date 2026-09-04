@@ -1,4 +1,4 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { ArrowRight, BookOpen, Clock, Terminal, Search, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,12 +34,11 @@ function CoursesIndexPage() {
     const q = query.trim().toLowerCase();
     return courses.filter((c) => {
       if (category !== "ALL" && c.category !== category) return false;
-      // Could add difficulty to course schema later
       if (q && !c.title.toLowerCase().includes(q) && !c.description.toLowerCase().includes(q))
         return false;
       return true;
     });
-  }, [courses, query, category, difficulty]);
+  }, [query, category]);
 
   const CATEGORIES: Category[] = [
     "ALL",
