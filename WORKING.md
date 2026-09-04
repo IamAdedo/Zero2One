@@ -25,6 +25,8 @@
 - [x] AI Studio environment migration: verified Node 22 compatibility, bound dev server to `0.0.0.0:3000`, removed non-Node config (`bunfig.toml`), generated `metadata.json`.
 - [x] Resilient offline fallbacks: provided safe mock client when Supabase credentials are not configured, fallback static curriculum in server functions (`src/server-fns/lesson.ts` and `src/server-fns/progress.ts`), and local account fallback in `auth-provider.tsx` with full role access.
 - [x] Lint & build clean: 0 ESLint errors, zero build failures with `compile_applet`, verified HTTP 200 on all core routes.
+- [x] Fixed browser runtime error `Cannot set property fetch of #<Window> which has only a getter`: Added synchronous fetch property descriptor shim in `<head>` and client runtime to ensure getter-only fetch in sandboxed iframe environments is shadowed with a writable accessor, preventing uncaught type errors when libraries reassign fetch.
+- [x] Career Track Progress Percentage Indicators on User Profiles (`/profile`): Added `calculateTrackProgress` and `calculateCareerTracksSummary` in `src/lib/progress.ts`, built `src/components/profile/CareerTracksProgress.tsx` with radial mastery percentage gauge, linear progress bars with fraction counters, diagnostic placement badges, and category filter pills (All, In Progress, Mastered, Not Started), integrated into `/profile` with header mastery badge and updated stat cards.
 
 ## Active Roadmap
 

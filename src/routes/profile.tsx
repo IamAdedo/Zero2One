@@ -1,4 +1,5 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Award,
   BookOpen,
@@ -9,12 +10,15 @@ import {
   Target,
   ArrowRight,
   Settings,
+  FlaskConical,
+  Compass,
 } from "lucide-react";
-import { useProfile } from "@/lib/progress";
+import { useProfile, calculateCareerTracksSummary } from "@/lib/progress";
 import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
+import { CareerTracksProgress } from "@/components/profile/CareerTracksProgress";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -36,6 +40,8 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   const { profile } = useProfile();
 
+  const careerSummary = useMemo(() => calculateCareerTracksSummary(profile), [profile]);
+
   const completedCount = tracks
     .flatMap((t) => getModules(t.id).flatMap((m) => getLessons(m.id)))
     .filter((l) => profile.completed[l.id]).length;
@@ -45,8 +51,11 @@ function ProfilePage() {
   const xpForNext = 200;
 
   const achievements = profile.unlockedAchievements.length;
-
   const recentActivity = Object.entries(profile.completed).slice(0, 5);
+
+  const displayName = profile.user?.username || "Zero2One Learner";
+  const displayHandle = profile.user?.username ? `@${profile.user.username}` : "@zero2one-learner";
+  const avatarInitials = displayName.slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,11 +64,11 @@ function ProfilePage() {
         <section className="surface-panel rounded-2xl border border-border bg-card p-8 shadow-sm">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <div className="grid size-20 shrink-0 place-items-center rounded-full bg-primary/10 font-mono text-2xl font-bold text-primary">
-              {profile.xpTotal > 0 ? "Z1" : "??"}
+              {profile.xpTotal > 0 ? avatarInitials : "??"}
             </div>
             <div className="flex-1">
-              <h1 className="font-display text-3xl font-bold">Zero2One Learner</h1>
-              <p className="mt-1 text-muted-foreground">@zero2one-learner</p>
+              <h1 className="font-display text-3xl font-bold">{displayName}</h1>
+              <p className="mt-1 text-muted-foreground">{displayHandle}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Badge variant="secondary" className="font-mono">
                   <Flame className="mr-1 size-3.5 text-accent" />
@@ -67,6 +76,10 @@ function ProfilePage() {
                 </Badge>
                 <Badge variant="secondary" className="font-mono">
                   Level {level}
+                </Badge>
+                <Badge variant="secondary" className="font-mono">
+                  <Target className="mr-1 size-3.5 text-primary" />
+                  {careerSummary.overallPercentage}% Track Mastery
                 </Badge>
                 <Badge variant="outline" className="font-mono">
                   {profile.xpTotal} XP
@@ -103,20 +116,34 @@ function ProfilePage() {
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Total XP" value={profile.xpTotal} icon={Zap} />
           <StatCard label="Current streak" value={`${profile.currentStreak}d`} icon={Flame} />
-          <StatCard label="Best streak" value={`${profile.maxStreak}d`} icon={Flame} />
-          <StatCard label="Lessons done" value={completedCount} icon={BookOpen} />
+          <StatCard
+            label="Track completion"
+            value={`${careerSummary.overallPercentage}%`}
+            icon={Target}
+            subtitle={`${careerSummary.completedTracksCount} of ${careerSummary.tracksProgress.length} mastered`}
+          />
+          <StatCard
+            label="Lessons done"
+            value={completedCount}
+            icon={BookOpen}
+            subtitle={`of ${careerSummary.totalLessons} total`}
+          />
           <StatCard label="Achievements" value={achievements} icon={Trophy} />
           <StatCard label="Freeze tokens" value={profile.freezeTokens} icon={Award} />
           <StatCard
-            label="Tracks started"
-            value={Object.keys(profile.placement).length}
-            icon={Target}
+            label="Active tracks"
+            value={careerSummary.inProgressTracksCount + careerSummary.completedTracksCount}
+            icon={Compass}
+            subtitle={`${careerSummary.notStartedTracksCount} not started`}
           />
           <StatCard label="Level" value={level} icon={Zap} />
         </section>
 
+        {/* CAREER TRACKS MASTERY PROGRESS COMPONENT */}
+        <CareerTracksProgress profile={profile} />
+
         {/* ACHIEVEMENTS */}
-        <section className="surface-panel mt-6 rounded-2xl border border-border bg-card p-6">
+        <section className="surface-panel mt-8 rounded-2xl border border-border bg-card p-6">
           <h2 className="font-display text-xl font-semibold">Achievements</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Badges earned through consistent practice and milestones.
@@ -205,7 +232,7 @@ function ProfilePage() {
         )}
 
         {/* CTA */}
-        <section className="mt-6 text-center">
+        <section className="mt-8 text-center">
           <Button asChild size="lg">
             <Link to="/tracks">
               Continue learning <ArrowRight className="size-4" />
@@ -221,10 +248,12 @@ function StatCard({
   label,
   value,
   icon: Icon,
+  subtitle,
 }: {
   label: string;
   value: string | number;
   icon: typeof Flame;
+  subtitle?: string;
 }) {
   return (
     <div className="surface-panel rounded-xl border border-border bg-card p-4">
@@ -233,8 +262,7 @@ function StatCard({
         <Icon className="size-4 text-accent" />
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+      {subtitle && <p className="mt-0.5 text-xs text-muted-foreground font-mono">{subtitle}</p>}
     </div>
   );
 }
-
-import { FlaskConical } from "lucide-react";

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Track, Module, Lesson } from "@/data/curriculum";
+import {
+  tracks,
+  getModules,
+  getLessons,
+  type Track,
+  type Module,
+  type Lesson,
+} from "@/data/curriculum";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { syncLocalToSupabase } from "@/lib/supabase/sync";
 
@@ -196,4 +203,82 @@ export function useProfile() {
 
 export function useSupabaseProfile() {
   return useProfile();
+}
+
+export type TrackProgress = {
+  track: Track;
+  completedLessons: number;
+  totalLessons: number;
+  percentage: number;
+  isCompleted: boolean;
+  isStarted: boolean;
+  isTestedOut: boolean;
+  testedOutCount: number;
+};
+
+export type CareerTracksSummary = {
+  tracksProgress: TrackProgress[];
+  overallPercentage: number;
+  totalCompletedLessons: number;
+  totalLessons: number;
+  completedTracksCount: number;
+  inProgressTracksCount: number;
+  notStartedTracksCount: number;
+  averageTrackPercentage: number;
+};
+
+export function calculateTrackProgress(track: Track, profile: ProfileState): TrackProgress {
+  const modules = getModules(track.id);
+  const lessons = modules.flatMap((m) => getLessons(m.id));
+  const totalLessons = lessons.length;
+  const completedLessons = lessons.filter((l) => Boolean(profile.completed[l.id])).length;
+  const testedOutCount = lessons.filter((l) =>
+    Boolean(profile.completed[l.id]?.byPlacement),
+  ).length;
+  const percentage =
+    totalLessons > 0 ? Math.min(100, Math.round((completedLessons / totalLessons) * 100)) : 0;
+  const isTestedOut = profile.placement[track.id] === "test_out";
+  const isStarted = percentage > 0 || Boolean(profile.placement[track.id]);
+  const isCompleted = percentage === 100;
+
+  return {
+    track,
+    completedLessons,
+    totalLessons,
+    percentage,
+    isCompleted,
+    isStarted,
+    isTestedOut,
+    testedOutCount,
+  };
+}
+
+export function calculateCareerTracksSummary(profile: ProfileState): CareerTracksSummary {
+  const tracksProgress = tracks.map((track) => calculateTrackProgress(track, profile));
+  const totalCompletedLessons = tracksProgress.reduce((sum, tp) => sum + tp.completedLessons, 0);
+  const totalLessons = tracksProgress.reduce((sum, tp) => sum + tp.totalLessons, 0);
+  const overallPercentage =
+    totalLessons > 0 ? Math.min(100, Math.round((totalCompletedLessons / totalLessons) * 100)) : 0;
+  const completedTracksCount = tracksProgress.filter((tp) => tp.isCompleted).length;
+  const inProgressTracksCount = tracksProgress.filter(
+    (tp) => tp.isStarted && !tp.isCompleted,
+  ).length;
+  const notStartedTracksCount = tracksProgress.filter((tp) => !tp.isStarted).length;
+  const averageTrackPercentage =
+    tracksProgress.length > 0
+      ? Math.round(
+          tracksProgress.reduce((sum, tp) => sum + tp.percentage, 0) / tracksProgress.length,
+        )
+      : 0;
+
+  return {
+    tracksProgress,
+    overallPercentage,
+    totalCompletedLessons,
+    totalLessons,
+    completedTracksCount,
+    inProgressTracksCount,
+    notStartedTracksCount,
+    averageTrackPercentage,
+  };
 }

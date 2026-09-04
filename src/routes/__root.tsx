@@ -17,6 +17,91 @@ import { AuthProvider } from "@/lib/supabase/auth-provider";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
 
+// Shim window.fetch in environments where it is defined as a getter without a setter (e.g. sandboxed iframes)
+const FETCH_SHIM_SCRIPT = `
+(function() {
+  if (typeof window === "undefined") return;
+  try {
+    var proto = window;
+    var foundDesc = null;
+    var foundTarget = null;
+    while (proto) {
+      var d = Object.getOwnPropertyDescriptor(proto, "fetch");
+      if (d) {
+        foundDesc = d;
+        foundTarget = proto;
+        break;
+      }
+      proto = Object.getPrototypeOf(proto);
+    }
+    if (foundDesc && ((!foundDesc.writable && !foundDesc.set) || (foundDesc.get && !foundDesc.set))) {
+      var currentFetch = window.fetch;
+      var newDesc = {
+        get: function() { return currentFetch; },
+        set: function(fn) { currentFetch = fn; },
+        configurable: true,
+        enumerable: foundDesc.enumerable !== false,
+      };
+      try {
+        Object.defineProperty(window, "fetch", newDesc);
+      } catch (e1) {
+        try {
+          if (foundTarget && foundDesc.configurable) {
+            Object.defineProperty(foundTarget, "fetch", newDesc);
+          }
+        } catch (e2) {}
+      }
+    }
+  } catch (err) {}
+})();
+`.trim();
+
+if (typeof window !== "undefined") {
+  try {
+    let proto: object | null = window;
+    let foundDesc: PropertyDescriptor | null = null;
+    let foundTarget: object | null = null;
+    while (proto) {
+      const d = Object.getOwnPropertyDescriptor(proto, "fetch");
+      if (d) {
+        foundDesc = d;
+        foundTarget = proto;
+        break;
+      }
+      proto = Object.getPrototypeOf(proto);
+    }
+    if (
+      foundDesc &&
+      ((!foundDesc.writable && !foundDesc.set) || (foundDesc.get && !foundDesc.set))
+    ) {
+      let currentFetch = window.fetch;
+      const newDesc: PropertyDescriptor = {
+        get() {
+          return currentFetch;
+        },
+        set(fn: typeof fetch) {
+          currentFetch = fn;
+        },
+        configurable: true,
+        enumerable: foundDesc.enumerable !== false,
+      };
+      try {
+        Object.defineProperty(window, "fetch", newDesc);
+      } catch {
+        try {
+          if (foundTarget && foundDesc.configurable) {
+            Object.defineProperty(foundTarget, "fetch", newDesc);
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
 const FULL_SCREEN_PATHS = ["/workspace", "/vibe"];
 const HIDDEN_LAYOUT_PATHS = ["/login", "/signup"];
 
@@ -119,6 +204,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "manifest", href: "/manifest.json" },
     ],
+    scripts: [
+      {
+        children: FETCH_SHIM_SCRIPT,
+      },
+    ],
   }),
 
   shellComponent: RootShell,
@@ -131,6 +221,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="h-full">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: FETCH_SHIM_SCRIPT }} />
         <HeadContent />
       </head>
       <body className="flex min-h-screen flex-col">

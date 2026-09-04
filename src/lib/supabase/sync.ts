@@ -24,6 +24,7 @@ export type SupabaseProfile = {
   lastActiveDay: string | null;
   completed: Record<string, { firstTry: boolean; byPlacement: boolean }>;
   placement: Record<string, "beginner" | "test_out">;
+  activeTrackId?: string;
   unlockedAchievements: Array<{ achievementId: string; unlockedAt: string }>;
   bookmarks: Array<{
     id: string;

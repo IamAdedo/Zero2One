@@ -291,6 +291,15 @@ Every track consists of **50 bite-sized micro-modules** structured into:
 
 ## Gamification & Adaptive Placement Engine
 
+### Career Track Progress Indicators & Profile Analytics
+
+* **Track Mastery Percentage Calculation:** Derived in real-time from `profile.completed` lesson records against curriculum definitions via `calculateTrackProgress` and `calculateCareerTracksSummary` (`src/lib/progress.ts`).
+* **Visual Profile Indicator (`src/components/profile/CareerTracksProgress.tsx`):**
+  * **Overall Mastery Radial Gauge:** Scalable SVG circle displaying macro percentage of career tracks completed, total lessons mastered, in-flight tracks, and mastered tracks count.
+  * **Status Filter Tabs:** Filter across "All Tracks", "In Progress", "Mastered", and "Not Started".
+  * **Detailed Track Cards:** High-contrast linear progress bars, exact percentage indicators, lesson completion fractions, placement diagnostic badges (`{n} lessons passed via diagnostic placement`), primary language/tech stack chips, and direct track resume/start CTA links.
+* **Profile Header & Stats Integration:** Added `Track completion` card (`{n}%`) and `{n}% Track Mastery` badge to user profile header.
+
 ### Streak & XP Rules
 
 * **Streak:** +1 increment for passing at least 1 lesson/drill test suite per calendar day (UTC offset protected).
