@@ -300,6 +300,40 @@ Every track consists of **50 bite-sized micro-modules** structured into:
   * **Detailed Track Cards:** High-contrast linear progress bars, exact percentage indicators, lesson completion fractions, placement diagnostic badges (`{n} lessons passed via diagnostic placement`), primary language/tech stack chips, and direct track resume/start CTA links.
 * **Profile Header & Stats Integration:** Added `Track completion` card (`{n}%`) and `{n}% Track Mastery` badge to user profile header.
 
+### Career Track Selection Dashboard & Active Path System
+
+* **Active Track Persistence:** `profile.activeTrackId` tracked in `ProfileState` and synced with Supabase (`activeTrackId` column in profile), manageable via `setActiveTrack(trackId)` in `useProfile`.
+* **Selection Dashboard (`/tracks`):**
+  * **Active Track Cockpit (`src/components/tracks/ActiveTrackCockpit.tsx`):** Hero widget featuring active career track identity, progress bar, lesson metrics, next uncompleted lesson resolution via `getNextLessonForTrack`, and 1-click drill continuation.
+  * **Role Archetype Filtering:** Filter pathways by `All Paths`, `Frontend`, `Backend`, `Fullstack`, `AI & Vibe`, and `Systems`.
+  * **Search & Live Mastery:** Search filter across tracks, languages, and technologies with real-time percentage indicators and "Set as Active" action buttons.
+  * **Help Me Choose Comparison Matrix:** Side-by-side comparison of core archetypes (Frontend Engineer vs Backend Architect vs Full-Stack Specialist) detailing core stack, typical deliverables, and learning curves.
+* **Dashboard & Individual Track Integration:**
+  * Active Track Cockpit integrated into main learner dashboard (`/dashboard`) above course overview.
+  * Active Path badge and toggle controls embedded in individual track curriculum pages (`/tracks/$slug`).
+
+* **Career Track Selection Cards (`src/components/tracks/CareerTrackCards.tsx`):**
+  * **Visual Grid Cards:** Responsive 3-column grid cards targeting the core career archetypes (**Frontend Engineering**, **Backend Engineering**, **Full-Stack Architecture**).
+  * **Descriptive Iconography:** Semantic Lucide icons (`Layout` for Frontend, `Server` for Backend, `Layers` for Fullstack) in themed accent containers with matching badge hues.
+  * **Brief Summaries & Deliverables:** Outlines role scope, core technology stack chips (React 19, TypeScript, FastAPI, Python 3.12, Go, Docker), key deliverables checklist, and estimated hours.
+  * **Selection State:** Interactive `role="radiogroup"` selection state displaying active accent borders, ring illumination, "SELECTED" status pill, and dedicated "Active Career Focus" / "Select Path" action triggers.
+
+* **Dashboard Track Search & Filter Bar (`src/components/tracks/DashboardTrackSearch.tsx`):**
+  * **Top Dashboard Quick Finder:** Search input and interactive category filter chips (`All Tracks`, `Frontend`, `Backend`, `Fullstack`, `AI & Vibe`, `Systems`) embedded directly at the top of `/dashboard`.
+  * **Multi-Field Real-Time Filtering:** Instantly filters curriculum tracks by title, slug, primary language, description, and technology stack keywords.
+  * **Live Track Status & Actions:** Displays real-time progress percentages, fraction counts, active path badges, "Set as Active Focus" action trigger, and direct "Resume Lesson" or "View Curriculum" deep-links.
+  * **Collapsible Results Panel:** Includes result count indicators, clear search triggers, empty state query suggestions, and collapsible grid views.
+
+* **Career Track Detail Dialog Popup (`src/components/tracks/CareerTrackDetailDialog.tsx`):**
+  * **Deep Track Exploration Modal:** Triggered when clicking a career track card, title, or dedicated "Details" button in the Career Track Cards, Dashboard Search, or Active Track Cockpit.
+  * **Estimated Time & Commitment:** Displays total estimated hours (e.g., 40h - 70h), suggested weekly pace (6-10 hrs/week), recommended duration in weeks, and target skill level badge.
+  * **Skills Breakdown (Prerequisites & Acquired):** Categorized badges showing what the user should know prior and all specialized competencies acquired upon completion (frameworks, databases, architectural paradigms).
+  * **Tabbed Deep Dive (Modules, Skills, Timeline):**
+    * *Core Modules Tab:* Lists all sequential modules with module descriptions, sequence numbering, lesson counts, and diagnostic test-out availability flags.
+    * *Skills & Capstone Tab:* Details prerequisites, core competencies learned, and capstone project specifications with realistic production deliverables.
+    * *Timeline & Pace Tab:* Breaks down recommended milestone pacing across phases (Foundations, Advanced Architecture, Capstone Project).
+  * **Live Action Triggers:** 1-click "Set as Active Career Focus", "Resume / Start Track", and direct link to the complete syllabus.
+
 ### Streak & XP Rules
 
 * **Streak:** +1 increment for passing at least 1 lesson/drill test suite per calendar day (UTC offset protected).
@@ -309,6 +343,27 @@ Every track consists of **50 bite-sized micro-modules** structured into:
 * First-Try Clean Code Bonus: **+20 XP**
 * Capstone Completion: **+250 XP**
 * Streak Multipliers: 7+ Days ($1.2\times$), 30+ Days ($1.5\times$).
+
+### Activity Calendar Heatmap (`src/components/analytics/ActivityCalendarHeatmap.tsx`)
+
+* **Daily Learning Consistency Tracker:** Computes daily activity volume based on lesson completion timestamps (`completedAt`) and profile activity logs (`src/lib/analytics/activity.ts`).
+* **Interactive Tooltips:** Displays exact ISO date formatted cleanly, lesson count, and qualitative activity descriptor on cell hover.
+* **Range Selection:** Flexible timeline views across 3 Months, 6 Months, and 1 Year with active streak stats, total completions, and daily averages.
+* **Placement:** Embedded seamlessly in `/profile` and the main learner dashboard (`/dashboard`).
+
+### Global Leaderboard (`src/components/leaderboard/GlobalLeaderboard.tsx`)
+
+* **Community Ranking Engine:** Ranks learners dynamically by Total XP or Completed Modules (`src/lib/leaderboard/data.ts`).
+* **Multi-Dimensional Filters:** Filter by Metric (XP vs Modules), Timeframe (All-Time, This Month, This Week), and Career Track.
+* **Podium Visualization:** Top 3 learners showcased on an illuminated gold/silver/bronze podium with crown badge and avatar rings.
+* **Routing & Nav:** Dedicated route `/leaderboard` accessible from the top navigation bar and embedded into the dashboard.
+
+### Floating AI Coach (`src/components/coach/AiCoachFloatingChat.tsx`)
+
+* **Floating Trigger & Window:** Persistent floating trigger widget at bottom-right of viewport with pulsing online status beacon and track context pill.
+* **Server-Side AI Engine (`src/server-fns/ai-coach.ts`):** Powered by `@google/genai` using `gemini-3.8-flash` with graceful Senior Engineer heuristic fallbacks.
+* **Context-Aware Assistance:** Ingests active career track, current workspace lesson/starter code, streak, and XP to deliver tailored study routines, architectural breakdowns, and strategic test-suite hints without spoiling complete solutions.
+* **Interactive Chat Experience:** Features markdown rendering, copyable code snippets, suggested quick prompts, follow-up inquiry chips, and conversation reset.
 
 
 ### Placement Diagnostics

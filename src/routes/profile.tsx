@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
 import { CareerTracksProgress } from "@/components/profile/CareerTracksProgress";
+import { MilestonesShowcase } from "@/components/milestones";
+import { ActivityCalendarHeatmap } from "@/components/analytics";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -139,73 +141,14 @@ function ProfilePage() {
           <StatCard label="Level" value={level} icon={Zap} />
         </section>
 
+        {/* DAILY LEARNING ACTIVITY CALENDAR HEATMAP */}
+        <ActivityCalendarHeatmap profile={profile} className="mt-8" />
+
         {/* CAREER TRACKS MASTERY PROGRESS COMPONENT */}
         <CareerTracksProgress profile={profile} />
 
-        {/* ACHIEVEMENTS */}
-        <section className="surface-panel mt-8 rounded-2xl border border-border bg-card p-6">
-          <h2 className="font-display text-xl font-semibold">Achievements</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Badges earned through consistent practice and milestones.
-          </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {profile.unlockedAchievements.length === 0 && (
-              <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground sm:col-span-2 lg:col-span-3">
-                Complete lessons and drills to earn achievements.
-              </div>
-            )}
-            {profile.unlockedAchievements.map((ua) => {
-              const achievement = [
-                {
-                  id: "first_test",
-                  title: "First Test",
-                  description: "Pass your first lesson test suite.",
-                  icon: FlaskConical,
-                },
-                {
-                  id: "streak_7",
-                  title: "7-Day Streak",
-                  description: "Maintain a 7-day learning streak.",
-                  icon: Flame,
-                },
-                {
-                  id: "streak_30",
-                  title: "30-Day Streak",
-                  description: "Maintain a 30-day learning streak.",
-                  icon: Flame,
-                },
-                {
-                  id: "capstone_1",
-                  title: "Capstone Completer",
-                  description: "Complete your first capstone project.",
-                  icon: Trophy,
-                },
-                {
-                  id: "test_out",
-                  title: "Test Out Elite",
-                  description: "Test out of a track using placement diagnostics.",
-                  icon: Zap,
-                },
-              ].find((a) => a.id === ua.achievementId);
-              if (!achievement) return null;
-              const Icon = achievement.icon;
-              return (
-                <div
-                  key={ua.achievementId}
-                  className="flex items-center gap-3 rounded-xl border border-border p-4"
-                >
-                  <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                    <Icon className="size-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-medium">{achievement.title}</p>
-                    <p className="text-xs text-muted-foreground">{achievement.description}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        {/* MILESTONES & BADGES SYSTEM */}
+        <MilestonesShowcase profile={profile} className="mt-8" />
 
         {/* RECENT ACTIVITY */}
         {recentActivity.length > 0 && (

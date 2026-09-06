@@ -1,19 +1,30 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import {
+  ArrowRight,
   Award,
   BookOpen,
   ChartNoAxesCombined,
+  CheckCircle2,
+  Compass,
   Flame,
   Home,
+  Info,
+  Play,
   Target,
   Trophy,
   Zap,
 } from "lucide-react";
-import { useProfile } from "@/lib/progress";
+import { calculateTrackProgress, getNextLessonForTrack, useProfile } from "@/lib/progress";
 import { getModules, getLessons, tracks } from "@/data/curriculum";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
+import { CareerTrackDetailDialog, DashboardTrackSearch } from "@/components/tracks";
+import { VisualBadge } from "@/components/milestones/VisualBadge";
+import { getMilestoneById } from "@/lib/milestones";
+import { ActivityCalendarHeatmap } from "@/components/analytics";
+import { GlobalLeaderboard } from "@/components/leaderboard";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
@@ -33,7 +44,7 @@ export const Route = createFileRoute("/dashboard/")({
 });
 
 function ProgressDashboardPage() {
-  const { profile } = useProfile();
+  const { profile, setActiveTrack } = useProfile();
 
   const allLessons = tracks.flatMap((track) =>
     getModules(track.id).flatMap((m) => getLessons(m.id)),
@@ -55,13 +66,45 @@ function ProgressDashboardPage() {
     })
     .sort((a, b) => b.percent - a.percent);
 
+  const activeTrack = useMemo(() => {
+    if (profile.activeTrackId) {
+      const found = tracks.find((t) => t.id === profile.activeTrackId);
+      if (found) return found;
+    }
+    // Fallback to track with highest progress or track 1
+    const started = tracks
+      .map((t) => ({ track: t, progress: calculateTrackProgress(t, profile) }))
+      .filter((item) => item.progress.isStarted)
+      .sort((a, b) => b.progress.percentage - a.progress.percentage);
+
+    return started.length > 0 ? started[0].track : tracks[0];
+  }, [profile]);
+
+  const activeProgress = useMemo(
+    () => (activeTrack ? calculateTrackProgress(activeTrack, profile) : null),
+    [activeTrack, profile],
+  );
+
+  const nextActiveLesson = useMemo(
+    () => (activeTrack ? getNextLessonForTrack(activeTrack.id, profile) : null),
+    [activeTrack, profile],
+  );
+
   const level = Math.floor(profile.xpTotal / 200) + 1;
   const xpIntoLevel = profile.xpTotal % 200;
   const xpForNext = 200;
+  const [isActiveTrackDetailOpen, setIsActiveTrackDetailOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
       <main className="mx-auto max-w-7xl px-6 py-12">
+        {/* TOP: CAREER TRACK SEARCH & FILTER CHIPS */}
+        <DashboardTrackSearch
+          profile={profile}
+          onSelectActiveTrack={(trackId) => setActiveTrack(trackId)}
+          className="mb-8"
+        />
+
         {/* HEADER STATS */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
           <StatCard
@@ -111,6 +154,81 @@ function ProgressDashboardPage() {
             />
           </div>
         </section>
+
+        {/* ACTIVE CAREER TRACK COCKPIT */}
+        {activeTrack && activeProgress && (
+          <section className="mb-8 rounded-2xl border-2 border-primary/40 bg-card p-6 shadow-lg relative overflow-hidden">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="space-y-1.5 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">
+                    <CheckCircle2 className="size-3" />
+                    ACTIVE CAREER TRACK
+                  </span>
+                  <Badge variant="outline" className="font-mono text-xs">
+                    {activeTrack.primaryLanguage}
+                  </Badge>
+                </div>
+                <h3 className="font-display text-2xl font-bold text-foreground">
+                  {activeTrack.title}
+                </h3>
+                <p className="text-xs text-muted-foreground line-clamp-1 max-w-xl">
+                  {activeTrack.description}
+                </p>
+                <div className="pt-2 flex items-center gap-3 text-xs font-mono text-muted-foreground">
+                  <span>
+                    {activeProgress.completedLessons} of {activeProgress.totalLessons} lessons
+                    completed
+                  </span>
+                  <span>•</span>
+                  <span className="text-primary font-bold">
+                    {activeProgress.percentage}% Mastered
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsActiveTrackDetailOpen(true)}
+                  className="font-mono text-xs hover:border-primary hover:text-primary gap-1 cursor-pointer"
+                  title="View deeper track details, required skills & modules"
+                >
+                  <Info className="size-3.5" />
+                  Track Details
+                </Button>
+
+                {nextActiveLesson?.lesson && (
+                  <Button asChild size="sm" className="font-mono text-xs font-semibold">
+                    <Link
+                      to="/workspace/$lessonId"
+                      params={{ lessonId: nextActiveLesson.lesson.id }}
+                    >
+                      <Play className="size-3.5 mr-1 fill-current" />
+                      Continue Track
+                    </Link>
+                  </Button>
+                )}
+                <Button asChild variant="outline" size="sm" className="font-mono text-xs">
+                  <Link to="/tracks">
+                    Switch Track <ArrowRight className="size-3 ml-1" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+
+            <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-300"
+                style={{ width: `${activeProgress.percentage}%` }}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* DAILY ACTIVITY CALENDAR HEATMAP */}
+        <ActivityCalendarHeatmap profile={profile} className="mb-8" />
 
         <div className="grid gap-8 lg:grid-cols-3">
           {/* LEFT: COURSES IN PROGRESS */}
@@ -182,41 +300,53 @@ function ProgressDashboardPage() {
             </div>
 
             <div className="surface-panel rounded-2xl border border-border bg-card p-6">
-              <h2 className="font-display text-xl font-semibold">Recent achievements</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {profile.unlockedAchievements.length} of 5 unlocked
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-xl font-semibold">Milestones & Badges</h2>
+                <Badge variant="outline" className="font-mono text-xs">
+                  {profile.unlockedAchievements.length} Unlocked
+                </Badge>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Prestigious insignias earned from module & track completions.
               </p>
               <div className="mt-4 space-y-3">
                 {profile.unlockedAchievements.slice(0, 3).map((ua) => {
-                  const achievement = [
-                    { id: "first_test", title: "First Test", icon: Award },
-                    { id: "streak_7", title: "7-Day Streak", icon: Flame },
-                    { id: "streak_30", title: "30-Day Streak", icon: Flame },
-                    { id: "capstone_1", title: "Capstone Completer", icon: Trophy },
-                    { id: "test_out", title: "Test Out Elite", icon: Zap },
-                  ].find((a) => a.id === ua.achievementId);
-                  if (!achievement) return null;
-                  const Icon = achievement.icon;
+                  const badge = getMilestoneById(ua.achievementId);
+                  if (!badge) return null;
                   return (
                     <div
                       key={ua.achievementId}
-                      className="flex items-center gap-3 rounded-lg border border-border p-3"
+                      className="flex items-center gap-3 rounded-xl border border-border/80 bg-background/50 p-2.5"
                     >
-                      <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                        <Icon className="size-4" />
+                      <VisualBadge badge={badge} isUnlocked={true} size="sm" showTier={false} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between">
+                          <p className="font-semibold text-xs text-foreground truncate">
+                            {badge.title}
+                          </p>
+                          <span className="font-mono text-[10px] text-primary shrink-0">
+                            +{badge.xpReward} XP
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground line-clamp-1">
+                          {badge.criteria}
+                        </p>
                       </div>
-                      <p className="font-medium text-sm">{achievement.title}</p>
                     </div>
                   );
                 })}
                 {profile.unlockedAchievements.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    Complete lessons to unlock achievements.
-                  </p>
+                  <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                    Complete drills or finish 100% of a career track to unlock your first milestone
+                    badge.
+                  </div>
                 )}
               </div>
-              <Button asChild variant="ghost" className="mt-4 w-full">
-                <Link to="/dashboard">View all achievements</Link>
+              <Button asChild variant="outline" size="sm" className="mt-4 w-full text-xs">
+                <Link to="/profile">
+                  View All Badges in Vault
+                  <ArrowRight className="ml-1.5 size-3.5" />
+                </Link>
               </Button>
             </div>
 
@@ -239,7 +369,21 @@ function ProgressDashboardPage() {
             </div>
           </section>
         </div>
+
+        {/* GLOBAL LEADERBOARD SECTION */}
+        <div className="mt-10">
+          <GlobalLeaderboard profile={profile} />
+        </div>
       </main>
+
+      {/* ACTIVE TRACK DETAIL POPUP DIALOG */}
+      <CareerTrackDetailDialog
+        track={activeTrack}
+        isOpen={isActiveTrackDetailOpen}
+        onOpenChange={setIsActiveTrackDetailOpen}
+        profile={profile}
+        onSelectActiveTrack={(id) => setActiveTrack(id)}
+      />
     </div>
   );
 }

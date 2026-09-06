@@ -9,6 +9,7 @@ import {
 } from "@/data/curriculum";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { syncLocalToSupabase } from "@/lib/supabase/sync";
+import { evaluateMilestones, type MilestoneBadge } from "@/lib/milestones";
 
 export type PlacementMode = "beginner" | "test_out";
 
@@ -31,9 +32,11 @@ export type ProfileState = {
   maxStreak: number;
   freezeTokens: number;
   lastActiveDay: string | null;
-  completed: Record<string, { firstTry: boolean; byPlacement: boolean }>;
+  completed: Record<string, { firstTry: boolean; byPlacement: boolean; completedAt?: string }>;
   placement: Record<string, PlacementMode>;
+  activeTrackId?: string;
   unlockedAchievements: UnlockedAchievement[];
+  activityLog?: Record<string, number>;
   user?: {
     id?: string;
     email?: string;
@@ -54,7 +57,9 @@ export const emptyProfile: ProfileState = {
   lastActiveDay: null,
   completed: {},
   placement: {},
+  activeTrackId: undefined,
   unlockedAchievements: [],
+  activityLog: {},
 };
 
 const XP = { lesson: 50, firstTry: 20, capstone: 250 };
@@ -131,12 +136,24 @@ export function awardPass(
       [opts.lessonId]: {
         firstTry: opts.firstTry,
         byPlacement: false,
+        completedAt: new Date().toISOString(),
       },
+    },
+    activityLog: {
+      ...(profile.activityLog || {}),
+      [todayStr]: ((profile.activityLog || {})[todayStr] || 0) + 1,
     },
   };
 
-  saveProfile(updated);
-  return { next: updated, xpGained: xp };
+  // Evaluate any newly earned module or track mastery milestones
+  const { nextProfile, newlyUnlocked, xpGainedFromMilestones } = evaluateMilestones(updated);
+
+  saveProfile(nextProfile);
+  return {
+    next: nextProfile,
+    xpGained: xp + xpGainedFromMilestones,
+    newlyUnlockedMilestones: newlyUnlocked,
+  };
 }
 
 export function applyPlacement(
@@ -157,8 +174,9 @@ export function applyPlacement(
     },
   };
 
-  saveProfile(updated);
-  return updated;
+  const { nextProfile } = evaluateMilestones(updated);
+  saveProfile(nextProfile);
+  return nextProfile;
 }
 
 export function useProfile() {
@@ -167,7 +185,14 @@ export function useProfile() {
 
   useEffect(() => {
     const local = loadProfile();
-    setProfile(local);
+    // Re-evaluate milestones to ensure full retroactive sync
+    const { nextProfile } = evaluateMilestones(local);
+    if (nextProfile.unlockedAchievements.length !== local.unlockedAchievements.length) {
+      saveProfile(nextProfile);
+      setProfile(nextProfile);
+    } else {
+      setProfile(local);
+    }
   }, []);
 
   useEffect(() => {
@@ -181,7 +206,9 @@ export function useProfile() {
         lastActiveDay: state.profile!.lastActiveDay,
         completed: state.profile!.completed,
         placement: state.profile!.placement,
+        activeTrackId: state.profile!.activeTrackId ?? prev.activeTrackId,
         unlockedAchievements: state.profile!.unlockedAchievements,
+        activityLog: state.profile!.activityLog ?? prev.activityLog,
         user: state.profile!.user ?? prev.user,
       }));
     }
@@ -198,7 +225,14 @@ export function useProfile() {
     [profile, state.user?.id],
   );
 
-  return { profile, update, signOut };
+  const setActiveTrack = useCallback(
+    async (trackId: string) => {
+      await update({ activeTrackId: trackId });
+    },
+    [update],
+  );
+
+  return { profile, update, setActiveTrack, signOut };
 }
 
 export function useSupabaseProfile() {
@@ -281,4 +315,40 @@ export function calculateCareerTracksSummary(profile: ProfileState): CareerTrack
     notStartedTracksCount,
     averageTrackPercentage,
   };
+}
+
+export function getNextLessonForTrack(
+  trackId: string,
+  profile: ProfileState,
+): {
+  lesson: Lesson | null;
+  module: Module | null;
+  lessonIndex: number;
+  totalLessons: number;
+} {
+  const modules = getModules(trackId);
+  const allLessons = modules.flatMap((m) => getLessons(m.id));
+  const totalLessons = allLessons.length;
+
+  for (const mod of modules) {
+    const lessons = getLessons(mod.id);
+    for (const lesson of lessons) {
+      if (!profile.completed[lesson.id]) {
+        const lessonIndex = allLessons.findIndex((l) => l.id === lesson.id);
+        return { lesson, module: mod, lessonIndex: lessonIndex + 1, totalLessons };
+      }
+    }
+  }
+
+  // If all completed or none
+  if (allLessons.length > 0) {
+    return {
+      lesson: allLessons[0],
+      module: modules[0] ?? null,
+      lessonIndex: 1,
+      totalLessons,
+    };
+  }
+
+  return { lesson: null, module: null, lessonIndex: 0, totalLessons: 0 };
 }

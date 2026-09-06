@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChartNoAxesCombined, Flame, LogIn, LogOut, UserRound } from "lucide-react";
+import { ChartNoAxesCombined, Flame, LogIn, LogOut, Trophy, UserRound } from "lucide-react";
 
 export function HeaderNav() {
   const { state, signOut } = useAuth();
@@ -77,6 +77,12 @@ export function HeaderNav() {
           <Link to="/dashboard" className="hover:text-primary transition-colors">
             Dashboard
           </Link>
+          <Link
+            to="/leaderboard"
+            className="hover:text-primary transition-colors flex items-center gap-1"
+          >
+            Leaderboard
+          </Link>
           {isStaff && (
             <Link to="/studio" className="hover:text-primary transition-colors">
               Studio
@@ -128,6 +134,12 @@ export function HeaderNav() {
                     <Link to="/dashboard" className="cursor-pointer">
                       <ChartNoAxesCombined className="mr-2 size-4" />
                       Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/leaderboard" className="cursor-pointer">
+                      <Trophy className="mr-2 size-4 text-amber-400" />
+                      Leaderboard
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

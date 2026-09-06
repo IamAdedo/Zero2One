@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/supabase/auth-provider";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
+import { AiCoachFloatingChat } from "@/components/coach";
 
 // Shim window.fetch in environments where it is defined as a getter without a setter (e.g. sandboxed iframes)
 const FETCH_SHIM_SCRIPT = `
@@ -243,6 +244,7 @@ function RootComponent() {
         {!hideLayout && <HeaderNav />}
         <Outlet />
         {!hideLayout && <GlobalFooter />}
+        {!HIDDEN_LAYOUT_PATHS.includes(location.pathname) && <AiCoachFloatingChat />}
       </AuthProvider>
       <Toaster position="bottom-right" />
     </QueryClientProvider>

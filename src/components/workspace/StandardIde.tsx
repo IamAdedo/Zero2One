@@ -24,6 +24,8 @@ import { getCourseByModuleId } from "@/data/courses";
 import { getLessons, modules, type Lesson, type Module } from "@/data/curriculum";
 import { getLessonGuide } from "@/data/lesson-guides";
 import { toast } from "sonner";
+import { MilestoneCelebrationModal } from "@/components/milestones";
+import type { MilestoneBadge } from "@/lib/milestones";
 
 export type ModulePhase = "LESSON" | "DRILL";
 
@@ -45,6 +47,8 @@ export function StandardIde({
   const [attempts, setAttempts] = useState(0);
   const [checkpointAnswer, setCheckpointAnswer] = useState<number | null>(null);
   const [lessonUnlocked, setLessonUnlocked] = useState(false);
+  const [unlockedMilestones, setUnlockedMilestones] = useState<MilestoneBadge[]>([]);
+  const [isCelebrationOpen, setIsCelebrationOpen] = useState(false);
   const { profile, update } = useProfile();
   const guide = getLessonGuide(lesson);
 
@@ -67,15 +71,24 @@ export function StandardIde({
     setRunning(false);
 
     if (result.success) {
-      const { next, xpGained } = awardPass(profile, {
+      const { next, xpGained, newlyUnlockedMilestones } = awardPass(profile, {
         lessonId: lesson.id,
         firstTry: attempt === 1,
         isCapstone: !!module.isCapstone,
       });
       update(next);
-      toast.success(`Suite green — +${xpGained} XP`, {
-        description: `Streak ${next.currentStreak} day${next.currentStreak === 1 ? "" : "s"}`,
-      });
+
+      if (newlyUnlockedMilestones && newlyUnlockedMilestones.length > 0) {
+        setUnlockedMilestones(newlyUnlockedMilestones);
+        setIsCelebrationOpen(true);
+        toast.success(`🎉 Milestone Unlocked: ${newlyUnlockedMilestones[0].title}!`, {
+          description: `+${newlyUnlockedMilestones.reduce((s, m) => s + m.xpReward, 0)} Bonus XP earned!`,
+        });
+      } else {
+        toast.success(`Suite green — +${xpGained} XP`, {
+          description: `Streak ${next.currentStreak} day${next.currentStreak === 1 ? "" : "s"}`,
+        });
+      }
     }
   }
 
@@ -344,6 +357,12 @@ function ConsolePane({
           </div>
         ))}
       </div>
+
+      <MilestoneCelebrationModal
+        badges={unlockedMilestones}
+        isOpen={isCelebrationOpen}
+        onOpenChange={setIsCelebrationOpen}
+      />
     </div>
   );
 }

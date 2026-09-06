@@ -2,7 +2,9 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import {
   ArrowLeft,
+  Award,
   Check,
+  CheckCircle2,
   Flag,
   Flame,
   Lock,
@@ -19,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { VisualBadge, MilestoneDetailModal } from "@/components/milestones";
+import { getTrackMasteryBadges, getMilestoneProgress } from "@/lib/milestones";
 
 export const Route = createFileRoute("/tracks/$slug")({
   loader: ({ params }) => {
@@ -60,13 +64,24 @@ type Filter = "all" | "lesson" | "drill" | "capstone";
 
 function TrackPage() {
   const { track } = Route.useLoaderData();
-  const { profile, update } = useProfile();
+  const { profile, update, setActiveTrack } = useProfile();
   const trackModules = getModules(track.id);
   const [showPlacement, setShowPlacement] = useState(true);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  const [isMilestoneDetailOpen, setIsMilestoneDetailOpen] = useState(false);
   const placement = profile.placement[track.id];
   const index = tracks.findIndex((t) => t.id === track.id) + 1;
+  const isActiveTrack = profile.activeTrackId === track.id;
+
+  const trackMasteryBadge = useMemo(() => {
+    return getTrackMasteryBadges().find((b) => b.trackId === track.id) || null;
+  }, [track.id]);
+
+  const milestoneProgress = useMemo(() => {
+    if (!trackMasteryBadge) return null;
+    return getMilestoneProgress(trackMasteryBadge, profile);
+  }, [trackMasteryBadge, profile]);
 
   const stats = useMemo(() => {
     const totalLessons = trackModules.flatMap((m) => getLessons(m.id)).length;
@@ -108,11 +123,35 @@ function TrackPage() {
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-5xl px-6 py-12">
-        <Button asChild variant="ghost" size="sm" className="mb-6">
-          <Link to="/">
-            <ArrowLeft className="size-4" /> All tracks
-          </Link>
-        </Button>
+        <div className="mb-6 flex items-center justify-between">
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/tracks">
+              <ArrowLeft className="size-4 mr-1.5" /> Career Tracks Dashboard
+            </Link>
+          </Button>
+
+          {isActiveTrack ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/15 px-3 py-1 font-mono text-xs font-semibold text-primary">
+              <CheckCircle2 className="size-3.5" />
+              CURRENT ACTIVE PATH
+            </span>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                await setActiveTrack(track.id);
+                toast.success(`Active path set to ${track.title}`, {
+                  description: "Your dashboard now tracks this engineering career path.",
+                });
+              }}
+              className="font-mono text-xs cursor-pointer"
+            >
+              <Target className="mr-1.5 size-3.5 text-primary" />
+              Set as Active Path
+            </Button>
+          )}
+        </div>
 
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -160,6 +199,50 @@ function TrackPage() {
             style={{ width: `${stats.percent}%` }}
           />
         </div>
+
+        {/* TRACK MASTERY MILESTONE BANNER */}
+        {milestoneProgress && (
+          <div
+            onClick={() => setIsMilestoneDetailOpen(true)}
+            className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-border/80 bg-card/60 p-4 transition-all hover:border-primary/50 hover:bg-card cursor-pointer"
+          >
+            <div className="flex items-center gap-4">
+              <VisualBadge
+                badge={milestoneProgress.badge}
+                isUnlocked={milestoneProgress.isUnlocked}
+                unlockedAt={milestoneProgress.unlockedAt}
+                size="md"
+                showTier={false}
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="font-mono text-[10px] uppercase">
+                    {milestoneProgress.badge.tier} Milestone
+                  </Badge>
+                  <span className="font-mono text-xs text-primary font-semibold">
+                    +{milestoneProgress.badge.xpReward} XP
+                  </span>
+                  {milestoneProgress.isUnlocked && (
+                    <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
+                      <Check className="size-3" /> 100% Mastered
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 font-semibold text-sm text-foreground">
+                  {milestoneProgress.badge.title}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {milestoneProgress.isUnlocked
+                    ? "Congratulations! You have completed 100% of this career track."
+                    : `Achieve 100% completion on this track to earn this insignia (${milestoneProgress.current}/${milestoneProgress.total} lessons).`}
+                </p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" className="shrink-0 text-xs">
+              Inspect Milestone
+            </Button>
+          </div>
+        )}
 
         {(!placement || showPlacement) && (
           <section className="surface-panel mt-10 p-6">
@@ -261,6 +344,12 @@ function TrackPage() {
                       {m.title}
                       {m.isCapstone && <Trophy className="size-4 text-accent" />}
                       {m.isDrill && <Target className="size-4 text-destructive" />}
+                      {moduleProgress === 100 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20 font-mono">
+                          <Award className="size-3" />
+                          Mastered
+                        </span>
+                      )}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{m.description}</p>
                     {moduleLessons.length > 0 && (
@@ -319,6 +408,12 @@ function TrackPage() {
           </ol>
         </section>
       </div>
+
+      <MilestoneDetailModal
+        progress={milestoneProgress}
+        isOpen={isMilestoneDetailOpen}
+        onOpenChange={setIsMilestoneDetailOpen}
+      />
     </main>
   );
 }
