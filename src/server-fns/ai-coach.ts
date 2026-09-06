@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { GoogleGenAI } from "@google/genai";
 
 export interface AiCoachMessage {
   role: "user" | "model";
@@ -94,7 +93,7 @@ function generateLocalExpertAdvice(
 
 export const askAiCoach = createServerFn({ method: "POST" })
   .validator((data: AiCoachRequest) => data)
-  .handler(async ({ data }): Promise<AiCoachResponse> => {
+  .handler(async ({ data }) => {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
@@ -102,11 +101,12 @@ export const askAiCoach = createServerFn({ method: "POST" })
       return {
         reply: fallback.reply,
         suggestedFollowUps: fallback.suggestedFollowUps,
-        provider: "local_expert",
+        provider: "local_expert" as const,
       };
     }
 
     try {
+      const { GoogleGenAI } = await import("@google/genai");
       const ai = new GoogleGenAI({ apiKey });
 
       const systemPrompt = `You are the Zero2One AI Senior Engineering Coach.
