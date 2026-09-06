@@ -1,17 +1,12 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  LockKeyhole,
-  Rocket,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, LockKeyhole, Rocket, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LessonTutorial } from "@/components/workspace/LessonTutorial";
 import { DrillInterface } from "@/components/workspace/DrillInterface";
+import { KeyboardShortcutsModal } from "@/components/workspace/KeyboardShortcutsModal";
 import { runnerLabel } from "@/lib/runners";
 import { useProfile } from "@/lib/progress";
 import { getCourseByModuleId } from "@/data/courses";
@@ -242,6 +237,7 @@ export function WorkspaceBar({
         <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
       </div>
       <div className="ml-auto flex items-center gap-2">
+        <KeyboardShortcutsModal triggerButton={true} />
         <Badge variant="outline" className="font-mono text-xs">
           {runner}
         </Badge>

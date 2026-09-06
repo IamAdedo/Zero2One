@@ -43,6 +43,11 @@
 - [x] Confetti & Success State Toast Notifications (`src/lib/confetti.ts`): Implemented celebratory confetti burst via `canvas-confetti` alongside audio-visual feedback and sonner toasts upon passing drills and milestones.
 - [x] Step-by-Step Progress Indicator: Enhanced `LessonTutorial.tsx` with numbered conceptual step indicators, active progress bars, interactive key takeaways, and animated phase unlocks.
 - [x] Dedicated DrillInterface Component (`src/components/workspace/DrillInterface.tsx`): Designed and implemented a responsive side-by-side coding environment with Monaco code editor, problem description markdown viewer, test assertions, runner console, and instant feedback, wired seamlessly into `StandardIde.tsx`.
+- [x] Keyboard Shortcuts Modal (`src/components/workspace/KeyboardShortcutsModal.tsx`): Built lightweight help modal listening for global `?` keyboard shortcut (safely ignoring code editor inputs/textareas) and dedicated help buttons in the workspace header and editor toolbar. Categorizes hotkeys across General Navigation, Code Editor, Test Execution, and Workspace Controls.
+- [x] Module List Status Filtering (`src/routes/tracks.$slug.tsx`): Implemented status filter tabs toggling across 'All', 'In Progress', and 'Completed' with live counts, fully composable with query search and category tabs.
+- [x] Module Completion Particle Animation & Confetti (`src/lib/confetti.ts`): Built dedicated multi-stage particle explosion (`triggerModuleCompletionConfetti`) and celebratory toast notification that fires automatically when completing the final drill/lesson in a module.
+- [x] Career Track Radial Skill Proficiency Component (`src/components/tracks/TrackRadialProficiency.tsx`): Created an SVG circular gauge visualizing overall career track mastery percentage based on completed modules/lessons, with proficiency tier badges (Novice, Apprentice, Competent, Proficient, Master), color tokens, and size variants (`sm`, `md`, `lg`). Integrated into `/tracks/$slug` and `/tracks`.
+- [x] Daily Streak Counter Component (`src/components/gamification/DailyStreakCounter.tsx`): Created a multi-variant streak motivator (`card`, `compact`, `banner`) showing consecutive learning days, freeze tokens, and next XP multiplier pacing. Integrated into tracks dashboard and track curriculum pages.
 
 ## Active Roadmap
 

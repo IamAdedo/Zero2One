@@ -24,6 +24,8 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { VisualBadge, MilestoneDetailModal } from "@/components/milestones";
 import { getTrackMasteryBadges, getMilestoneProgress } from "@/lib/milestones";
+import { TrackRadialProficiency } from "@/components/tracks/TrackRadialProficiency";
+import { DailyStreakCounter } from "@/components/gamification/DailyStreakCounter";
 
 export const Route = createFileRoute("/tracks/$slug")({
   loader: ({ params }) => {
@@ -62,6 +64,7 @@ function Fallback({ message }: { message: string }) {
 }
 
 type Filter = "all" | "lesson" | "drill" | "capstone";
+type StatusFilter = "all" | "in_progress" | "completed";
 
 function TrackPage() {
   const { track } = Route.useLoaderData();
@@ -69,6 +72,7 @@ function TrackPage() {
   const trackModules = getModules(track.id);
   const [showPlacement, setShowPlacement] = useState(true);
   const [filter, setFilter] = useState<Filter>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
   const [isMilestoneDetailOpen, setIsMilestoneDetailOpen] = useState(false);
   const placement = profile.placement[track.id];
@@ -95,17 +99,49 @@ function TrackPage() {
     return { totalLessons, completedLessons, capstones, drills, percent };
   }, [trackModules, profile.completed]);
 
+  const statusCounts = useMemo(() => {
+    let inProgress = 0;
+    let completed = 0;
+    for (const m of trackModules) {
+      const mLessons = getLessons(m.id);
+      if (mLessons.length === 0) continue;
+      const done = mLessons.filter((l) => profile.completed[l.id]).length;
+      if (done === mLessons.length) {
+        completed++;
+      } else if (done > 0) {
+        inProgress++;
+      }
+    }
+    return {
+      all: trackModules.length,
+      inProgress,
+      completed,
+    };
+  }, [trackModules, profile.completed]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return trackModules.filter((m) => {
+      // Type filter
       if (filter === "lesson" && (m.isCapstone || m.isDrill)) return false;
       if (filter === "drill" && !m.isDrill) return false;
       if (filter === "capstone" && !m.isCapstone) return false;
+
+      // Status filter
+      const mLessons = getLessons(m.id);
+      const done = mLessons.filter((l) => profile.completed[l.id]).length;
+      const isCompleted = mLessons.length > 0 && done === mLessons.length;
+      const isInProgress = done > 0 && done < mLessons.length;
+
+      if (statusFilter === "in_progress" && !isInProgress) return false;
+      if (statusFilter === "completed" && !isCompleted) return false;
+
+      // Search query
       if (q && !m.title.toLowerCase().includes(q) && !m.description.toLowerCase().includes(q))
         return false;
       return true;
     });
-  }, [trackModules, filter, query]);
+  }, [trackModules, filter, statusFilter, query, profile.completed]);
 
   function choose(mode: PlacementMode) {
     const cleared =
@@ -154,8 +190,8 @@ function TrackPage() {
           )}
         </div>
 
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <div className="flex-1">
             <p className="font-mono text-xs tracking-[0.3em] text-accent uppercase">
               Track {String(index).padStart(2, "0")} · {track.primaryLanguage}
             </p>
@@ -172,18 +208,13 @@ function TrackPage() {
               ))}
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="secondary" className="font-mono">
-              <Flame className="mr-1 size-3.5 text-orange-500" />
-              {profile.currentStreak}d streak
-            </Badge>
-            <Badge variant="secondary" className="font-mono">
-              <Zap className="mr-1 size-3.5 text-amber-500" />
-              {profile.xpTotal} XP
-            </Badge>
-            <Badge variant="outline" className="font-mono">
-              {profile.freezeTokens} freeze token{profile.freezeTokens === 1 ? "" : "s"}
-            </Badge>
+          <div className="flex flex-col sm:flex-row md:flex-col items-center gap-4">
+            <TrackRadialProficiency
+              track={track}
+              size="lg"
+              showBadge={true}
+              showModuleCount={true}
+            />
           </div>
         </div>
 
@@ -200,6 +231,9 @@ function TrackPage() {
             style={{ width: `${stats.percent}%` }}
           />
         </div>
+
+        {/* Daily Streak Motivation */}
+        <DailyStreakCounter variant="banner" className="mt-6" />
 
         {/* TRACK MASTERY MILESTONE BANNER */}
         {milestoneProgress && (
@@ -280,13 +314,51 @@ function TrackPage() {
         )}
 
         <section className="mt-12">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-display text-lg font-semibold">Module map</h2>
-              <p className="text-xs text-muted-foreground">{trackModules.length} of 50 published</p>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Module map</h2>
+                <p className="text-xs text-muted-foreground">
+                  {trackModules.length} published modules · {statusCounts.completed} completed
+                </p>
+              </div>
+
+              {/* Status Tabs: All | In Progress | Completed */}
+              <div className="flex rounded-lg border border-border bg-card/60 p-1">
+                {(
+                  [
+                    { key: "all", label: "All", count: statusCounts.all },
+                    { key: "in_progress", label: "In Progress", count: statusCounts.inProgress },
+                    { key: "completed", label: "Completed", count: statusCounts.completed },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setStatusFilter(tab.key)}
+                    className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      statusFilter === tab.key
+                        ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
+                        statusFilter === tab.key
+                          ? "bg-primary-foreground/20 text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative">
+
+            {/* Secondary Search & Type Filter Bar */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1 max-w-sm">
                 <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="Search modules..."
@@ -295,10 +367,11 @@ function TrackPage() {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
-              <div className="flex rounded-lg border border-border p-1">
+
+              <div className="flex rounded-lg border border-border p-1 bg-card/40">
                 {(
                   [
-                    { key: "all", label: "All" },
+                    { key: "all", label: "All Types" },
                     { key: "lesson", label: "Lessons" },
                     { key: "drill", label: "Drills" },
                     { key: "capstone", label: "Capstones" },
@@ -307,9 +380,9 @@ function TrackPage() {
                   <button
                     key={tab.key}
                     onClick={() => setFilter(tab.key)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       filter === tab.key
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-muted text-foreground font-semibold"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >

@@ -28,8 +28,13 @@ import { runExecution, type ExecutionResponse } from "@/lib/runner";
 import { runnerLabel } from "@/lib/runners";
 import { awardPass, useProfile } from "@/lib/progress";
 import { useUserProgress } from "@/hooks/useUserProgress";
-import { triggerDrillSuccessConfetti, notifyDrillSuccess } from "@/lib/confetti";
-import type { Lesson, Module } from "@/data/curriculum";
+import {
+  triggerDrillSuccessConfetti,
+  notifyDrillSuccess,
+  notifyModuleCompletion,
+} from "@/lib/confetti";
+import { getLessons, type Lesson, type Module } from "@/data/curriculum";
+import { KeyboardShortcutsModal } from "@/components/workspace/KeyboardShortcutsModal";
 import { toast } from "sonner";
 
 export interface DrillInterfaceProps {
@@ -118,6 +123,24 @@ export function DrillInterface({
           firstTry,
           streakDays: passResult.next.currentStreak,
         });
+
+        // Check if the entire module is now completed!
+        const moduleLessons = getLessons(module.id);
+        const wasModuleCompletedBefore =
+          moduleLessons.length > 0 && moduleLessons.every((l) => profile.completed[l.id]);
+        const isModuleCompletedNow =
+          moduleLessons.length > 0 &&
+          moduleLessons.every((l) => l.id === lesson.id || passResult.next.completed[l.id]);
+
+        if (!wasModuleCompletedBefore && isModuleCompletedNow) {
+          setTimeout(() => {
+            notifyModuleCompletion({
+              moduleTitle: module.title,
+              xpReward: module.isCapstone ? 250 : 100,
+              isCapstone: Boolean(module.isCapstone),
+            });
+          }, 600);
+        }
 
         if (onSuccess) {
           onSuccess(result);
@@ -347,6 +370,7 @@ export function DrillInterface({
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    <KeyboardShortcutsModal triggerButton={true} />
                     <Button
                       variant="ghost"
                       size="sm"

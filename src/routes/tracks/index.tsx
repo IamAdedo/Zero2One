@@ -26,7 +26,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { ActiveTrackCockpit, CareerTrackCards, CareerTrackDetailDialog } from "@/components/tracks";
+import {
+  ActiveTrackCockpit,
+  CareerTrackCards,
+  CareerTrackDetailDialog,
+  TrackRadialProficiency,
+} from "@/components/tracks";
+import { DailyStreakCounter } from "@/components/gamification/DailyStreakCounter";
 
 export const Route = createFileRoute("/tracks/")({
   head: () => ({
@@ -147,6 +153,8 @@ function CareerTrackDashboardPage() {
 
             {/* Quick Metrics Badge Strip */}
             <div className="flex flex-wrap items-center gap-3">
+              <DailyStreakCounter variant="compact" />
+
               <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5">
                 <Target className="size-4 text-primary" />
                 <div className="text-left">
@@ -309,26 +317,30 @@ function CareerTrackDashboardPage() {
                 >
                   {/* Top Bar: Index & Active/Category Badges */}
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-muted-foreground">
-                          Track {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-foreground">
-                          {roleCategory}
-                        </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-muted-foreground">
+                            Track {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-foreground">
+                            {roleCategory}
+                          </span>
+                        </div>
+                        {isActive && (
+                          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/20 px-2 py-0.5 font-mono text-[10px] font-bold text-primary">
+                            <CheckCircle2 className="size-3" />
+                            ACTIVE PATH
+                          </span>
+                        )}
                       </div>
 
-                      {isActive ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-primary">
-                          <CheckCircle2 className="size-3" />
-                          ACTIVE PATH
-                        </span>
-                      ) : (
-                        <Badge variant="outline" className="font-mono text-xs">
-                          {track.primaryLanguage}
-                        </Badge>
-                      )}
+                      <TrackRadialProficiency
+                        track={track}
+                        size="sm"
+                        showBadge={false}
+                        showModuleCount={false}
+                      />
                     </div>
 
                     {/* Track Title */}
