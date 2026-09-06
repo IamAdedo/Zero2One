@@ -12,7 +12,7 @@ import { GamificationBanners } from "@/components/landing/GamificationBanners";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zero2One � From Zero Knowledge to Systems Engineering Mastery" },
+      { title: "Zero2One — From Zero Knowledge to Systems Engineering Mastery" },
       {
         name: "description",
         content:
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "Zero2One � Engineering mastery, one passing test at a time",
+        content: "Zero2One — Engineering mastery, one passing test at a time",
       },
       {
         property: "og:description",
@@ -75,7 +75,7 @@ function Home() {
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
             Zero2One is a browser-native platform that teaches technology through structured
-            lessons, hands-on drills, and automated testing � turning practice into real, visible
+            lessons, hands-on drills, and automated testing — turning practice into real, visible
             progress.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
@@ -159,7 +159,7 @@ function Home() {
               <h2 className="font-display text-3xl font-bold">Why interactive beats passive</h2>
               <p className="mt-4 text-muted-foreground">
                 Reading about code is not the same as writing it. Zero2One puts a real runtime in
-                your browser so you can experiment, break things, and fix them � the way engineers
+                your browser so you can experiment, break things, and fix them — the way engineers
                 actually learn.
               </p>
               <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
@@ -181,12 +181,12 @@ function Home() {
             <div className="surface-panel rounded-xl border border-border bg-card p-8">
               <p className="font-mono text-xs text-accent">THE LOOP</p>
               <ol className="mt-4 space-y-3 font-mono text-sm text-muted-foreground">
-                <li>1 � LEARN the concept deeply</li>
-                <li>2 � EXPERIMENT in the browser</li>
-                <li>3 � PRACTICE with a graded drill</li>
-                <li>4 � RUN code + hidden tests</li>
-                <li>5 � FIX mistakes until green</li>
-                <li>6 � EARN XP + advance track</li>
+                <li>1 — LEARN the concept deeply</li>
+                <li>2 — EXPERIMENT in the browser</li>
+                <li>3 — PRACTICE with a graded drill</li>
+                <li>4 — RUN code + hidden tests</li>
+                <li>5 — FIX mistakes until green</li>
+                <li>6 — EARN XP + advance track</li>
               </ol>
             </div>
           </div>

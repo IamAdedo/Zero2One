@@ -4,7 +4,7 @@
   "title": "Writing .cursorrules / .clauderules",
   "description": "Rule files that guide AI behavior in your editor.",
   "isCapstone": false,
-  "prdTemplate": "# PRD � Rules File Generator\n\n**Goal:** a tool that generates .cursorrules or .clauderules from a template.\n\n## Requirements\n1. Accept a project type (frontend, backend, fullstack).\n2. Output a rules file with language-specific conventions.\n3. Include test command, lint command, and import conventions.\n4. Allow custom rules to be appended.",
+  "prdTemplate": "# PRD — Rules File Generator\n\n**Goal:** a tool that generates .cursorrules or .clauderules from a template.\n\n## Requirements\n1. Accept a project type (frontend, backend, fullstack).\n2. Output a rules file with language-specific conventions.\n3. Include test command, lint command, and import conventions.\n4. Allow custom rules to be appended.",
   "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Pure functions only.\n- Output valid UTF-8 file content.",
   "targetPrompt": "Generate a .cursorrules file for a React TypeScript project with Tailwind CSS.",
   "evalCriteria": {
@@ -16,7 +16,7 @@
       "Supports custom rules append"
     ],
     "forbiddenPatterns": [],
-    "rubricPrompt": "# PRD � Rules File Generator\n\n**Goal:** a tool that generates .cursorrules or .clauderules from a template.\n\n## Requirements\n1. Accept a project type (frontend, backend, fullstack).\n2. Output a rules file with language-specific conventions.\n3. Include test command, lint command, and import conventions.\n4. Allow custom rules to be appended.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Pure functions only.\n- Output valid UTF-8 file content.\n\nGenerate a .cursorrules file for a React TypeScript project with Tailwind CSS.",
+    "rubricPrompt": "# PRD — Rules File Generator\n\n**Goal:** a tool that generates .cursorrules or .clauderules from a template.\n\n## Requirements\n1. Accept a project type (frontend, backend, fullstack).\n2. Output a rules file with language-specific conventions.\n3. Include test command, lint command, and import conventions.\n4. Allow custom rules to be appended.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Pure functions only.\n- Output valid UTF-8 file content.\n\nGenerate a .cursorrules file for a React TypeScript project with Tailwind CSS.",
     "expectedOutputFiles": ["src/lib/rules-generator.ts"]
   },
   "expectedOutputFiles": ["src/lib/rules-generator.ts"]

@@ -4,7 +4,7 @@
   "title": "Prompt Diff Verification",
   "description": "Comparing agent output against expected diffs.",
   "isCapstone": false,
-  "prdTemplate": "# PRD � Diff Verifier\n\n**Goal:** verify that agent-generated code matches expected changes.\n\n## Requirements\n1. Accept expected and actual file contents.\n2. Compute semantic diff (not just line diff).\n3. Report missing/extra/modified symbols.\n4. Pass/fail with detailed report.",
+  "prdTemplate": "# PRD — Diff Verifier\n\n**Goal:** verify that agent-generated code matches expected changes.\n\n## Requirements\n1. Accept expected and actual file contents.\n2. Compute semantic diff (not just line diff).\n3. Report missing/extra/modified symbols.\n4. Pass/fail with detailed report.",
   "systemRules": "# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST comparison for semantic diffs.\n- Output structured result.",
   "targetPrompt": "Build a semantic diff tool that compares expected vs actual TypeScript code.",
   "evalCriteria": {
@@ -16,7 +16,7 @@
       "Structured pass/fail output"
     ],
     "forbiddenPatterns": [],
-    "rubricPrompt": "# PRD � Diff Verifier\n\n**Goal:** verify that agent-generated code matches expected changes.\n\n## Requirements\n1. Accept expected and actual file contents.\n2. Compute semantic diff (not just line diff).\n3. Report missing/extra/modified symbols.\n4. Pass/fail with detailed report.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST comparison for semantic diffs.\n- Output structured result.\n\nBuild a semantic diff tool that compares expected vs actual TypeScript code.",
+    "rubricPrompt": "# PRD — Diff Verifier\n\n**Goal:** verify that agent-generated code matches expected changes.\n\n## Requirements\n1. Accept expected and actual file contents.\n2. Compute semantic diff (not just line diff).\n3. Report missing/extra/modified symbols.\n4. Pass/fail with detailed report.\n\n# .cursorrules\n- TypeScript strict, no `any`.\n- Use AST comparison for semantic diffs.\n- Output structured result.\n\nBuild a semantic diff tool that compares expected vs actual TypeScript code.",
     "expectedOutputFiles": ["src/lib/diff-verifier.ts"]
   },
   "expectedOutputFiles": ["src/lib/diff-verifier.ts"]

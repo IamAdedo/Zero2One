@@ -25,6 +25,7 @@ import { VisualBadge } from "@/components/milestones/VisualBadge";
 import { getMilestoneById } from "@/lib/milestones";
 import { ActivityCalendarHeatmap } from "@/components/analytics";
 import { GlobalLeaderboard } from "@/components/leaderboard";
+import { UserDashboardCharts } from "@/components/dashboard";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
@@ -153,6 +154,11 @@ function ProgressDashboardPage() {
               style={{ width: `${(xpIntoLevel / xpForNext) * 100}%` }}
             />
           </div>
+        </section>
+
+        {/* VISUAL ANALYTICS & RECHARTS METRICS */}
+        <section className="mb-8">
+          <UserDashboardCharts />
         </section>
 
         {/* ACTIVE CAREER TRACK COCKPIT */}
@@ -354,7 +360,7 @@ function ProgressDashboardPage() {
               <h2 className="font-display text-xl font-semibold">Today</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 {profile.currentStreak > 0
-                  ? "Streak active � keep going!"
+                  ? "Streak active — keep going!"
                   : "Start a lesson to begin your streak."}
               </p>
               <div className="mt-4 flex items-center gap-3">

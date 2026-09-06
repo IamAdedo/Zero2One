@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 export const Route = createFileRoute("/progress/")({
   head: () => ({
     meta: [
-      { title: "Progress Dashboard � Zero2One" },
+      { title: "Progress Dashboard — Zero2One" },
       {
         name: "description",
         content: "Your Zero2One learning dashboard with XP, streaks, and progress overview.",
@@ -219,7 +219,7 @@ function ProgressDashboardPage() {
               <h2 className="font-display text-xl font-semibold">Today</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 {profile.currentStreak > 0
-                  ? "Streak active � keep going!"
+                  ? "Streak active — keep going!"
                   : "Start a lesson to begin your streak."}
               </p>
               <div className="mt-4 flex items-center gap-3">

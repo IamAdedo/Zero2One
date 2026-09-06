@@ -11,7 +11,7 @@ import { useProfile } from "@/lib/progress";
 export const Route = createFileRoute("/courses/")({
   head: () => ({
     meta: [
-      { title: "Courses � Zero2One" },
+      { title: "Courses — Zero2One" },
       {
         name: "description",
         content: "Browse Zero2One micro-courses for focused language and framework mastery.",

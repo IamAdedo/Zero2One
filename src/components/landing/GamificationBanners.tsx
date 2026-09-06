@@ -8,7 +8,7 @@ export function GamificationBanners() {
           <Flame className="mx-auto size-8 text-accent" />
           <h3 className="mt-4 font-display text-xl font-bold text-foreground">Daily Streaks</h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            1.2� at 7 days, 1.5� at 30 days. Freeze tokens protect your streak on busy weeks.
+            1.2× at 7 days, 1.5× at 30 days. Freeze tokens protect your streak on busy weeks.
           </p>
         </div>
         <div className="surface-panel rounded-xl border border-border bg-card p-6 text-center">

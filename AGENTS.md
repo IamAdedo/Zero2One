@@ -365,6 +365,26 @@ Every track consists of **50 bite-sized micro-modules** structured into:
 * **Context-Aware Assistance:** Ingests active career track, current workspace lesson/starter code, streak, and XP to deliver tailored study routines, architectural breakdowns, and strategic test-suite hints without spoiling complete solutions.
 * **Interactive Chat Experience:** Features markdown rendering, copyable code snippets, suggested quick prompts, follow-up inquiry chips, and conversation reset.
 
+### Global Search Engine (`src/components/search/GlobalSearch.tsx`)
+
+* **Command Palette Experience:** Instant `Cmd+K` / `Ctrl+K` keyboard-accessible search dialog powered by `cmdk`.
+* **Multi-Domain Indexing:** Indexes Career Tracks, Micro-Courses, and Technical Modules with keyword matching across titles, languages, categories, and technical descriptions.
+* **Visual Categorization:** Semantic category badges (`Track`, `Course`, `Module`) with primary technology chips and direct router navigation.
+
+### User Dashboard Analytics (`src/components/dashboard/UserDashboardCharts.tsx`)
+
+* **Recharts Visualizations:**
+  * **Career Track Completion Rates:** Horizontal `BarChart` comparing completion percentages across all 8 career engineering pathways with custom tooltip detailing mastered fraction and active focus indicator.
+  * **Active Track Mastery Donut:** Responsive `PieChart` visualizing mastered drills, completed lessons, and pending curriculum units.
+  * **XP Velocity & Drill Progression:** Gradient `AreaChart` tracking cumulative XP and test suites conquered over time.
+* **Local-First Progress Synchronization (`src/hooks/useUserProgress.ts`):** Provides offline-first state management for drills and lessons with seamless `localStorage` persistence and live statistics calculation (`completionRate`, `completedDrills`).
+
+### Side-by-Side Drill Interface (`src/components/workspace/DrillInterface.tsx`)
+
+* **Dual-Pane Layout:** Resizable side-by-side view with Monaco Code Editor on the right and Problem Description / Test Assertions on the left.
+* **Live Test Feedback:** Pass/fail test assertion chips, hidden test indicators, attempt counters, and execution runtime consoles.
+* **Confetti Celebration:** Triggers celebratory `canvas-confetti` bursts and sonner notification banners when test suites turn green.
+
 
 ### Placement Diagnostics
 

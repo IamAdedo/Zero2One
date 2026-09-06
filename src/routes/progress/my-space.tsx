@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 export const Route = createFileRoute("/progress/my-space")({
   head: () => ({
     meta: [
-      { title: "My Space � Zero2One" },
+      { title: "My Space — Zero2One" },
       {
         name: "description",
         content: "Your personal learning workspace with saved items, history, and notes.",
@@ -60,7 +60,7 @@ function MySpacePage() {
         <div className="mb-8">
           <h1 className="font-display text-3xl font-bold">My Space</h1>
           <p className="mt-2 text-muted-foreground">
-            Your personal learning workspace � history, saved items, and notes.
+            Your personal learning workspace — history, saved items, and notes.
           </p>
         </div>
 

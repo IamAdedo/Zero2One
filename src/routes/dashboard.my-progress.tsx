@@ -150,7 +150,7 @@ function MyProgressPage() {
                   />
                 </div>
                 <p className="text-xs font-mono text-muted-foreground">
-                  {complete} / {total} lessons � {modules.length} modules
+                  {complete} / {total} lessons — {modules.length} modules
                 </p>
               </Link>
             ))}
@@ -221,7 +221,7 @@ function MyProgressPage() {
                       <div>
                         <p className="font-medium">{module.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {track.title} � {module.order}
+                          {track.title} — {module.order}
                         </p>
                       </div>
                     </div>

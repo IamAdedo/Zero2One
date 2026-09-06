@@ -1,29 +1,22 @@
 import { useState } from "react";
-import Editor from "@monaco-editor/react";
 import { Link } from "@tanstack/react-router";
+import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowLeft,
   CheckCircle2,
-  Circle,
-  EyeOff,
-  FastForward,
-  Loader2,
   LockKeyhole,
-  Play,
-  XCircle,
+  Rocket,
+  Sparkles,
 } from "lucide-react";
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Markdown } from "@/components/Markdown";
 import { LessonTutorial } from "@/components/workspace/LessonTutorial";
-import { runExecution, type ExecutionResponse, type TestResult } from "@/lib/runner";
+import { DrillInterface } from "@/components/workspace/DrillInterface";
 import { runnerLabel } from "@/lib/runners";
-import { awardPass, useProfile } from "@/lib/progress";
+import { useProfile } from "@/lib/progress";
 import { getCourseByModuleId } from "@/data/courses";
 import { getLessons, modules, type Lesson, type Module } from "@/data/curriculum";
 import { getLessonGuide } from "@/data/lesson-guides";
-import { toast } from "sonner";
 import { MilestoneCelebrationModal } from "@/components/milestones";
 import type { MilestoneBadge } from "@/lib/milestones";
 
@@ -41,63 +34,16 @@ export function StandardIde({
   initialPhase?: ModulePhase;
 }) {
   const [phase, setPhase] = useState<ModulePhase>(initialPhase);
-  const [code, setCode] = useState(lesson.starterCode);
-  const [outcome, setOutcome] = useState<ExecutionResponse | null>(null);
-  const [running, setRunning] = useState(false);
-  const [attempts, setAttempts] = useState(0);
-  const [checkpointAnswer, setCheckpointAnswer] = useState<number | null>(null);
-  const [lessonUnlocked, setLessonUnlocked] = useState(false);
   const [unlockedMilestones, setUnlockedMilestones] = useState<MilestoneBadge[]>([]);
   const [isCelebrationOpen, setIsCelebrationOpen] = useState(false);
-  const { profile, update } = useProfile();
+  const { profile } = useProfile();
   const guide = getLessonGuide(lesson);
 
-  async function handleRun() {
-    setRunning(true);
-    const result = await runExecution({
-      language: lesson.language as "javascript" | "python" | "typescript" | "go",
-      code,
-      testSuiteJson: {
-        tests: lesson.tests.map((t) => ({
-          name: t.name,
-          code: t.assert,
-          hidden: t.hidden,
-        })),
-      },
-    });
-    setOutcome(result);
-    const attempt = attempts + 1;
-    setAttempts(attempt);
-    setRunning(false);
-
-    if (result.success) {
-      const { next, xpGained, newlyUnlockedMilestones } = awardPass(profile, {
-        lessonId: lesson.id,
-        firstTry: attempt === 1,
-        isCapstone: !!module.isCapstone,
-      });
-      update(next);
-
-      if (newlyUnlockedMilestones && newlyUnlockedMilestones.length > 0) {
-        setUnlockedMilestones(newlyUnlockedMilestones);
-        setIsCelebrationOpen(true);
-        toast.success(`🎉 Milestone Unlocked: ${newlyUnlockedMilestones[0].title}!`, {
-          description: `+${newlyUnlockedMilestones.reduce((s, m) => s + m.xpReward, 0)} Bonus XP earned!`,
-        });
-      } else {
-        toast.success(`Suite green — +${xpGained} XP`, {
-          description: `Streak ${next.currentStreak} day${next.currentStreak === 1 ? "" : "s"}`,
-        });
-      }
-    }
-  }
-
   const isLesson = phase === "LESSON";
-  const checkpointPassed = checkpointAnswer === guide.checkpoint.answer;
   const moduleLessons = getLessons(module.id);
   const lessonIndex = moduleLessons.findIndex((item) => item.id === lesson.id);
-  const nextLesson = moduleLessons[lessonIndex + 1];
-  const drillCompleted = !!profile.completed[lesson.id];
+  const nextLesson = moduleLessons[lessonIndex + 1] ?? null;
+  const drillCompleted = Boolean(profile.completed[lesson.id]);
 
   const course = getCourseByModuleId(module.id);
   const courseModules = course
@@ -112,46 +58,11 @@ export function StandardIde({
   const nextLessonId = nextModule ? getLessons(nextModule.id)[0]?.id : null;
 
   function moveToDrill() {
-    if (!checkpointPassed) return;
-    setLessonUnlocked(true);
     setPhase("DRILL");
   }
 
-  if (isLesson) {
-    return (
-      <div className="flex h-screen flex-col bg-background">
-        <WorkspaceBar
-          trackSlug={trackSlug}
-          title={lesson.title}
-          subtitle={module.title}
-          runner={runnerLabel(lesson.runner)}
-          xp={profile.xpTotal}
-          streak={profile.currentStreak}
-        />
-        <div className="flex items-center justify-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
-          <Button size="sm" variant="default">
-            Phase 1: Lesson
-          </Button>
-          <Button size="sm" variant="ghost" disabled>
-            Phase 2: Drill
-          </Button>
-          <span className="ml-2 text-xs text-muted-foreground">
-            Finish the lesson, then unlock its drill.
-          </span>
-        </div>
-        <LessonTutorial
-          lesson={lesson}
-          guide={guide}
-          lessons={moduleLessons}
-          onUnlockDrill={moveToDrill}
-          canNavigateNext={drillCompleted}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
       <WorkspaceBar
         trackSlug={trackSlug}
         title={lesson.title}
@@ -160,202 +71,138 @@ export function StandardIde({
         xp={profile.xpTotal}
         streak={profile.currentStreak}
       />
-      <div className="flex items-center justify-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
-        <Button
-          size="sm"
-          variant={isLesson ? "default" : "ghost"}
-          onClick={() => setPhase("LESSON")}
-        >
-          Phase 1: Lesson
-        </Button>
-        <Button
-          size="sm"
-          variant={!isLesson ? "default" : "ghost"}
-          onClick={() => setPhase("DRILL")}
-          disabled={!lessonUnlocked}
-        >
-          Phase 2: Drill
-        </Button>
-        {isLesson && (
-          <span className="ml-2 text-xs text-muted-foreground">
-            Complete the checkpoint to unlock the drill.
-          </span>
-        )}
-        {!isLesson && (
-          <div className="ml-auto flex items-center gap-2">
-            <Button size="sm" variant="outline" disabled={!prevLessonId} asChild={!!prevLessonId}>
-              {prevLessonId ? (
+
+      {/* Phase Selector & Top Controls */}
+      <div className="flex items-center justify-between border-b border-border bg-card/60 px-4 py-2">
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant={isLesson ? "default" : "ghost"}
+            onClick={() => setPhase("LESSON")}
+            className="text-xs font-mono"
+          >
+            Phase 1: Lesson
+          </Button>
+
+          <Button
+            size="sm"
+            variant={!isLesson ? "default" : "ghost"}
+            onClick={() => setPhase("DRILL")}
+            className="text-xs font-mono gap-1.5"
+          >
+            <Rocket className="size-3" />
+            Phase 2: Drill
+            {drillCompleted && <CheckCircle2 className="size-3 text-emerald-400" />}
+          </Button>
+
+          {isLesson && (
+            <span className="hidden md:inline text-xs text-muted-foreground ml-2">
+              Pass the quick check to unlock the interactive drill.
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {prevLessonId && (
+            <Button size="sm" variant="outline" className="h-7 text-xs" asChild>
+              <Link
+                to="/workspace/$lessonId"
+                params={{ lessonId: prevLessonId }}
+                search={{ phase: "lesson" }}
+              >
+                ← {prevModule?.title || "Previous"}
+              </Link>
+            </Button>
+          )}
+
+          {nextLesson && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!drillCompleted}
+              className="h-7 text-xs"
+              asChild={drillCompleted}
+            >
+              {drillCompleted ? (
                 <Link
                   to="/workspace/$lessonId"
-                  params={{ lessonId: prevLessonId }}
+                  params={{ lessonId: nextLesson.id }}
                   search={{ phase: "lesson" }}
                 >
-                  ← {prevModule?.title}
+                  Next Lesson →
                 </Link>
               ) : (
-                <span>First module</span>
+                <span className="flex items-center gap-1 opacity-70">
+                  <LockKeyhole className="size-3" /> Pass Drill First
+                </span>
               )}
             </Button>
-            <Button size="sm" variant="outline" disabled={!nextLessonId} asChild={!!nextLessonId}>
-              {nextLessonId ? (
+          )}
+
+          {!nextLesson && nextLessonId && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!drillCompleted}
+              className="h-7 text-xs"
+              asChild={drillCompleted}
+            >
+              {drillCompleted ? (
                 <Link
                   to="/workspace/$lessonId"
                   params={{ lessonId: nextLessonId }}
                   search={{ phase: "lesson" }}
                 >
-                  {nextModule?.title} →
+                  Next Module →
                 </Link>
               ) : (
-                <span>Last module</span>
+                <span className="flex items-center gap-1 opacity-70">
+                  <LockKeyhole className="size-3" /> Pass Drill First
+                </span>
               )}
             </Button>
-          </div>
-        )}
-        {!isLesson && nextLesson && !nextModule && (
-          <Button asChild={drillCompleted} size="sm" disabled={!drillCompleted}>
-            {drillCompleted ? (
-              <Link
-                to="/workspace/$lessonId"
-                params={{ lessonId: nextLesson.id }}
-                search={{ phase: "lesson" }}
-              >
-                Next lesson →
-              </Link>
-            ) : (
-              <span>Pass drill to continue</span>
-            )}
-          </Button>
-        )}
+          )}
+        </div>
       </div>
-      <ResizablePanelGroup orientation="horizontal" className="flex-1">
-        <ResizablePanel defaultSize="40%" minSize="25%">
-          <div className="h-full overflow-y-auto p-6">
-            <>
-              <Markdown source={lesson.contentMd} />
-              <h3 className="mt-8 mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-                Test suite
-              </h3>
-              <ul className="space-y-2">
-                {lesson.tests.map((t) => (
-                  <li
-                    key={t.name}
-                    className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-xs"
-                  >
-                    {t.hidden ? (
-                      <EyeOff className="size-3.5 text-accent" />
-                    ) : (
-                      <Circle className="size-3.5 text-muted-foreground" />
-                    )}
-                    <span className={t.hidden ? "text-muted-foreground italic" : ""}>
-                      {t.hidden ? "hidden specification test" : t.assert}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          </div>
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel defaultSize="60%" minSize="25%">
-          <ResizablePanelGroup orientation="vertical">
-            <ResizablePanel defaultSize="60%" minSize="25%">
-              <div className="flex h-full flex-col">
-                <div className="flex items-center justify-between border-b border-border px-4 py-2">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    solution.{lesson.language === "python" ? "py" : "js"}
-                  </span>
-                  <Button size="sm" onClick={handleRun} disabled={running}>
-                    {running ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Play className="size-4" />
-                    )}
-                    Run tests
-                  </Button>
-                </div>
-                <div className="min-h-0 flex-1">
-                  <Editor
-                    height="100%"
-                    theme="vs-dark"
-                    language={lesson.language}
-                    value={code}
-                    onChange={(v) => setCode(v ?? "")}
-                    options={{
-                      fontSize: 13,
-                      fontFamily: "JetBrains Mono, monospace",
-                      minimap: { enabled: false },
-                      smoothScrolling: true,
-                      padding: { top: 16 },
-                      scrollBeyondLastLine: false,
-                      readOnly: false,
-                    }}
-                  />
-                </div>
-              </div>
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize="40%" minSize="25%">
-              <ConsolePane
-                outcome={outcome}
-                running={running}
-                label="execution console"
-                emptyMessage="Run the suite to see structured results. Hidden specification tests are graded too."
-              />
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        </ResizablePanel>
-      </ResizablePanelGroup>
-    </div>
-  );
-}
 
-function ConsolePane({
-  outcome,
-  running,
-  label,
-  emptyMessage,
-}: {
-  outcome: ExecutionResponse | null;
-  running: boolean;
-  label?: string;
-  emptyMessage?: string;
-}) {
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2">
-        <span className="font-mono text-xs text-muted-foreground">
-          {label ?? "execution console"}
-        </span>
-        {outcome && !running && (
-          <Badge variant={outcome.success ? "default" : "destructive"}>
-            {outcome.success ? "PASS" : "FAIL"} · {outcome.executionTimeMs}ms
-          </Badge>
-        )}
-      </div>
-      <div className="flex-1 space-y-4 overflow-y-auto p-4 font-mono text-xs">
-        {running && <p className="text-muted-foreground">booting runtime…</p>}
-        {!running && !outcome && <p className="text-muted-foreground">{emptyMessage}</p>}
-        {outcome?.logs.length ? (
-          <pre className="rounded-md border border-border bg-muted/40 p-3 whitespace-pre-wrap text-muted-foreground">
-            {outcome.logs.join("\n")}
-          </pre>
-        ) : null}
-        {outcome?.testResults.map((r: TestResult) => (
-          <div key={r.name} className="flex items-start gap-2">
-            {r.passed ? (
-              <CheckCircle2 className="mt-0.5 size-4 text-primary" />
-            ) : (
-              <XCircle className="mt-0.5 size-4 text-destructive" />
-            )}
-            <div>
-              <p className={r.passed ? "text-foreground" : "text-destructive"}>
-                {r.name}
-                {r.hidden ? " (hidden)" : ""}
-              </p>
-              {r.error && <p className="text-muted-foreground">{r.error}</p>}
-            </div>
-          </div>
-        ))}
+      {/* Main Content Area with Animated Phase Transition */}
+      <div className="relative flex-1 overflow-hidden">
+        <AnimatePresence mode="wait">
+          {isLesson ? (
+            <motion.div
+              key="lesson-view"
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.25 }}
+              className="h-full w-full flex flex-col"
+            >
+              <LessonTutorial
+                lesson={lesson}
+                guide={guide}
+                lessons={moduleLessons}
+                onUnlockDrill={moveToDrill}
+                canNavigateNext={drillCompleted}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="drill-view"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.25 }}
+              className="h-full w-full flex flex-col"
+            >
+              <DrillInterface
+                lesson={lesson}
+                module={module}
+                trackSlug={trackSlug}
+                nextLesson={nextLesson}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <MilestoneCelebrationModal
@@ -395,13 +242,13 @@ export function WorkspaceBar({
         <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <Badge variant="outline" className="font-mono">
+        <Badge variant="outline" className="font-mono text-xs">
           {runner}
         </Badge>
-        <Badge variant="secondary" className="font-mono">
+        <Badge variant="secondary" className="font-mono text-xs text-amber-400">
           {xp} XP
         </Badge>
-        <Badge variant="secondary" className="font-mono">
+        <Badge variant="secondary" className="font-mono text-xs text-primary">
           {streak}d streak
         </Badge>
       </div>

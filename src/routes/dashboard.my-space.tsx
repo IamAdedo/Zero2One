@@ -65,7 +65,7 @@ function MySpacePage() {
         <div className="mb-8">
           <h1 className="font-display text-3xl font-bold">My Space</h1>
           <p className="mt-2 text-muted-foreground">
-            Your personal learning workspace � history, saved items, and notes.
+            Your personal learning workspace — history, saved items, and notes.
           </p>
         </div>
 

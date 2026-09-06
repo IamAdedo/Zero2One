@@ -202,7 +202,7 @@ function LessonsBookmarks({
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-medium truncate">{lesson.title}</p>
-            <p className="text-xs font-mono text-muted-foreground">First-try pass � {lesson.id}</p>
+            <p className="text-xs font-mono text-muted-foreground">First-try pass — {lesson.id}</p>
           </div>
           <Badge variant="outline" className="font-mono text-xs gap-1">
             <Bookmark className="size-3" />

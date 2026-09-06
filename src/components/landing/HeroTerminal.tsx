@@ -34,7 +34,7 @@ export function HeroTerminal() {
         <span className="size-3 rounded-full bg-accent/70" />
         <span className="size-3 rounded-full bg-primary/70" />
         <span className="ml-3 font-mono text-xs text-muted-foreground">
-          zero2one � lesson-01.js
+          zero2one — lesson-01.js
         </span>
       </div>
       <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-y-0 md:divide-x md:divide-border">

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
+import { motion } from "motion/react";
 import {
   ArrowLeft,
   Award,
@@ -320,7 +321,7 @@ function TrackPage() {
           </div>
 
           <ol className="mt-5 space-y-3">
-            {filtered.map((m) => {
+            {filtered.map((m, mIdx) => {
               const moduleLessons = getLessons(m.id);
               const done = moduleLessons.filter((l) => profile.completed[l.id]).length;
               const nextLesson =
@@ -332,8 +333,11 @@ function TrackPage() {
                 : 0;
 
               return (
-                <li
+                <motion.li
                   key={m.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: Math.min(mIdx * 0.04, 0.4) }}
                   className="surface-panel flex flex-col gap-4 p-4 transition hover:border-primary/50 sm:flex-row sm:items-center"
                 >
                   <span className="w-8 font-mono text-sm text-muted-foreground">
@@ -397,7 +401,7 @@ function TrackPage() {
                       <Lock className="size-3" /> {target ? "authoring" : "locked"}
                     </Badge>
                   )}
-                </li>
+                </motion.li>
               );
             })}
             {filtered.length === 0 && (

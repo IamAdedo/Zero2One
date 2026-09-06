@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ChartNoAxesCombined, Flame, LogIn, LogOut, Trophy, UserRound } from "lucide-react";
+import { GlobalSearch } from "@/components/search";
 
 export function HeaderNav() {
   const { state, signOut } = useAuth();
@@ -96,6 +97,9 @@ export function HeaderNav() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <div className="hidden md:block">
+            <GlobalSearch />
+          </div>
           {state.loading ? (
             <div className="h-8 w-8 animate-pulse rounded-full bg-muted" />
           ) : state.user ? (

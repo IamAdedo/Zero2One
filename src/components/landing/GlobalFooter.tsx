@@ -26,7 +26,7 @@ export function GlobalFooter() {
             </Link>
           </nav>
           <p className="text-xs text-muted-foreground">
-            � {new Date().getFullYear()} Zero2One. Built for shipping engineers.
+            © {new Date().getFullYear()} Zero2One. Built for shipping engineers.
           </p>
         </div>
       </div>
