@@ -124,3 +124,58 @@ export function notifyModuleCompletion(opts: {
     duration: 6000,
   });
 }
+
+/**
+ * Dispatches feedback toast when a user completes a lesson tutorial phase (knowledge check passed, drill unlocked).
+ */
+export function notifyLessonPhaseComplete(opts: {
+  lessonTitle: string;
+  order: number;
+  unlockedDrill?: boolean;
+}) {
+  toast.success(`💡 Concept Phase Completed: Lesson ${opts.order}`, {
+    description: opts.unlockedDrill
+      ? `Knowledge check verified for "${opts.lessonTitle}". Hands-on drill is now unlocked!`
+      : `Concept mastered for "${opts.lessonTitle}". Proceed to Phase 2 to write code.`,
+    duration: 5000,
+  });
+}
+
+/**
+ * Dispatches feedback when switching between lesson and drill phases.
+ */
+export function notifyPhaseTransition(phase: "LESSON" | "DRILL", lessonTitle: string) {
+  if (phase === "DRILL") {
+    toast.info("Switched to Phase 2: Hands-On Drill", {
+      description: `Implement solution and satisfy specification tests for "${lessonTitle}".`,
+      duration: 3500,
+    });
+  } else {
+    toast.info("Switched to Phase 1: Concept Lesson", {
+      description: `Reviewing technical concepts and interactive code examples for "${lessonTitle}".`,
+      duration: 3000,
+    });
+  }
+}
+
+/**
+ * Dispatches feedback for in-browser interactive code editor executions.
+ */
+export function notifyCodeExecution(opts: {
+  success: boolean;
+  durationMs: number;
+  outputCount?: number;
+  errorMessage?: string;
+}) {
+  if (opts.success) {
+    toast.success("Code executed successfully", {
+      description: `Output rendered in ${opts.durationMs}ms${opts.outputCount ? ` (${opts.outputCount} log statement${opts.outputCount > 1 ? "s" : ""})` : ""}.`,
+      duration: 3000,
+    });
+  } else {
+    toast.error("Execution encountered an issue", {
+      description: opts.errorMessage || "Check the console output below for error details.",
+      duration: 4500,
+    });
+  }
+}

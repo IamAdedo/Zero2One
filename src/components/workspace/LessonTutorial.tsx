@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import {
@@ -19,6 +19,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Lesson } from "@/data/curriculum";
 import type { LessonGuide } from "@/data/lesson-guides";
+import { LessonCodePlayground } from "./LessonCodePlayground";
+import { notifyLessonPhaseComplete, notifyPhaseTransition } from "@/lib/confetti";
 
 export function LessonTutorial({
   lesson,
@@ -38,6 +40,24 @@ export function LessonTutorial({
   const previous = lessons[index - 1];
   const next = lessons[index + 1];
   const passed = answer === guide.checkpoint.answer;
+  const notifiedPassRef = useRef(false);
+
+  // Trigger phase completion celebration and feedback when check passes
+  useEffect(() => {
+    if (passed && !notifiedPassRef.current) {
+      notifiedPassRef.current = true;
+      notifyLessonPhaseComplete({
+        lessonTitle: lesson.title,
+        order: lesson.order,
+        unlockedDrill: true,
+      });
+    }
+  }, [passed, lesson.title, lesson.order]);
+
+  const handleStartDrill = () => {
+    notifyPhaseTransition("DRILL", lesson.title);
+    onUnlockDrill();
+  };
 
   // Stepper calculations
   const steps = [
@@ -73,9 +93,7 @@ export function LessonTutorial({
                     )}
                     <span className="text-[11px]">{step.label}</span>
                   </div>
-                  {idx < steps.length - 1 && (
-                    <div className="h-0.5 w-3 bg-border/60" />
-                  )}
+                  {idx < steps.length - 1 && <div className="h-0.5 w-3 bg-border/60" />}
                 </div>
               ))}
             </div>
@@ -170,17 +188,25 @@ export function LessonTutorial({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.1 }}
         >
-          <h2 className="text-2xl font-semibold">Example</h2>
-          <p className="mt-2 text-muted-foreground">{guide.exampleTitle}</p>
-          <div className="mt-4 overflow-hidden rounded-lg border border-border bg-muted/30">
-            <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
-              <Code2 className="size-4 text-primary" />
-              Example
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-semibold">Interactive Example</h2>
+              <p className="mt-1 text-muted-foreground">{guide.exampleTitle}</p>
             </div>
-            <pre className="overflow-x-auto p-4 font-mono text-sm leading-6">
-              <code>{guide.exampleCode}</code>
-            </pre>
+            <Badge variant="secondary" className="font-mono text-xs hidden sm:inline-flex">
+              Editable in-browser
+            </Badge>
           </div>
+
+          <div className="mt-4">
+            <LessonCodePlayground
+              initialCode={guide.exampleCode}
+              language={lesson.language}
+              lessonTitle={lesson.title}
+              exampleTitle={guide.exampleTitle}
+            />
+          </div>
+
           <div className="mt-4 rounded-lg border border-primary/25 bg-primary/5 p-4">
             <div className="flex items-center gap-2 font-medium">
               <Lightbulb className="size-4 text-primary" />
@@ -225,11 +251,13 @@ export function LessonTutorial({
             ))}
           </div>
           {answer !== null && (
-            <div className={`mt-4 rounded-lg p-3 text-sm font-medium ${
-              passed
-                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                : "bg-destructive/10 text-destructive border border-destructive/20"
-            }`}>
+            <div
+              className={`mt-4 rounded-lg p-3 text-sm font-medium ${
+                passed
+                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                  : "bg-destructive/10 text-destructive border border-destructive/20"
+              }`}
+            >
               {passed ? (
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="size-4 shrink-0" />
@@ -265,12 +293,13 @@ export function LessonTutorial({
           </div>
           <h2 className="mt-2 text-xl font-semibold">Ready to write code?</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Solve the coding challenge in the in-browser IDE with live visible and hidden specification tests.
+            Solve the coding challenge in the in-browser IDE with live visible and hidden
+            specification tests.
           </p>
 
           <div className="mt-5 flex items-center gap-3">
             {passed ? (
-              <Button onClick={onUnlockDrill} size="default" className="gap-2 font-semibold">
+              <Button onClick={handleStartDrill} size="default" className="gap-2 font-semibold">
                 <Rocket className="size-4" />
                 Start Phase 2: Hands-On Drill
               </Button>

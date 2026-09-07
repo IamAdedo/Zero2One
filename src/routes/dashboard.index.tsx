@@ -26,6 +26,8 @@ import { getMilestoneById } from "@/lib/milestones";
 import { ActivityCalendarHeatmap } from "@/components/analytics";
 import { GlobalLeaderboard } from "@/components/leaderboard";
 import { UserDashboardCharts } from "@/components/dashboard";
+import { TrackModuleProgressTracker } from "@/components/progress";
+import { LessonDrillSearch } from "@/components/search";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
@@ -235,6 +237,37 @@ function ProgressDashboardPage() {
 
         {/* DAILY ACTIVITY CALENDAR HEATMAP */}
         <ActivityCalendarHeatmap profile={profile} className="mb-8" />
+
+        {/* ENROLLED TRACKS & MODULE BREAKDOWN TRACKER */}
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-display text-xl font-semibold">Enrolled Career Tracks & Module Mastery</h2>
+              <p className="text-xs text-muted-foreground">
+                Track completion percentage across career tracks and granular lesson modules.
+              </p>
+            </div>
+            <Button asChild variant="outline" size="sm" className="text-xs font-mono">
+              <Link to="/dashboard/my-progress">
+                View Full Progress Hub <ArrowRight className="size-3 ml-1" />
+              </Link>
+            </Button>
+          </div>
+          <TrackModuleProgressTracker defaultFilter="enrolled" />
+        </section>
+
+        {/* LESSON & TECHNICAL DRILL SEARCH */}
+        <section className="mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-display text-xl font-semibold">Lesson & Technical Drill Explorer</h2>
+              <p className="text-xs text-muted-foreground">
+                Quickly discover lessons and drills by keyword, technology, and difficulty level.
+              </p>
+            </div>
+          </div>
+          <LessonDrillSearch />
+        </section>
 
         <div className="grid gap-8 lg:grid-cols-3">
           {/* LEFT: COURSES IN PROGRESS */}
