@@ -17,6 +17,7 @@ import { AuthProvider } from "@/lib/supabase/auth-provider";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
 import { AiCoachFloatingChat } from "@/components/coach";
+import { HashRouter, PersistentSidebar } from "@/components/navigation";
 
 // Shim window.fetch in environments where it is defined as a getter without a setter (e.g. sandboxed iframes)
 const FETCH_SHIM_SCRIPT = `
@@ -241,12 +242,22 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {!hideLayout && <HeaderNav />}
-        <Outlet />
-        {!hideLayout && <GlobalFooter />}
-        {!HIDDEN_LAYOUT_PATHS.includes(location.pathname) && <AiCoachFloatingChat />}
+        <HashRouter>
+          {!hideLayout && <HeaderNav />}
+          <PersistentSidebar />
+          <Outlet />
+          {!hideLayout && <GlobalFooter />}
+          {!HIDDEN_LAYOUT_PATHS.includes(location.pathname) && <AiCoachFloatingChat />}
+        </HashRouter>
       </AuthProvider>
-      <Toaster position="bottom-right" />
+      <Toaster
+        position="bottom-right"
+        theme="dark"
+        toastOptions={{
+          className: "font-mono text-xs border border-border bg-card text-foreground shadow-xl",
+          descriptionClassName: "text-muted-foreground font-mono text-[11px]",
+        }}
+      />
     </QueryClientProvider>
   );
 }

@@ -1,11 +1,20 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, CheckCircle2, LockKeyhole, Rocket, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Columns2,
+  LockKeyhole,
+  Rocket,
+  Sparkles,
+  BookOpen,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LessonTutorial } from "@/components/workspace/LessonTutorial";
 import { DrillInterface } from "@/components/workspace/DrillInterface";
+import { SplitLessonWorkspace } from "@/components/workspace/SplitLessonWorkspace";
 import { KeyboardShortcutsModal } from "@/components/workspace/KeyboardShortcutsModal";
 import { runnerLabel } from "@/lib/runners";
 import { useProfile } from "@/lib/progress";
@@ -15,13 +24,13 @@ import { getLessonGuide } from "@/data/lesson-guides";
 import { MilestoneCelebrationModal } from "@/components/milestones";
 import type { MilestoneBadge } from "@/lib/milestones";
 
-export type ModulePhase = "LESSON" | "DRILL";
+export type ModulePhase = "SPLIT" | "LESSON" | "DRILL";
 
 export function StandardIde({
   lesson,
   module,
   trackSlug,
-  initialPhase = "LESSON",
+  initialPhase = "SPLIT",
 }: {
   lesson: Lesson;
   module: Module;
@@ -34,7 +43,9 @@ export function StandardIde({
   const { profile } = useProfile();
   const guide = getLessonGuide(lesson);
 
+  const isSplit = phase === "SPLIT";
   const isLesson = phase === "LESSON";
+  const isDrill = phase === "DRILL";
   const moduleLessons = getLessons(module.id);
   const lessonIndex = moduleLessons.findIndex((item) => item.id === lesson.id);
   const nextLesson = moduleLessons[lessonIndex + 1] ?? null;
@@ -72,27 +83,38 @@ export function StandardIde({
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            variant={isLesson ? "default" : "ghost"}
-            onClick={() => setPhase("LESSON")}
-            className="text-xs font-mono"
+            variant={isSplit ? "default" : "ghost"}
+            onClick={() => setPhase("SPLIT")}
+            className="text-xs font-mono gap-1.5"
           >
-            Phase 1: Lesson
+            <Columns2 className="size-3" />
+            Split View
           </Button>
 
           <Button
             size="sm"
-            variant={!isLesson ? "default" : "ghost"}
+            variant={isLesson ? "default" : "ghost"}
+            onClick={() => setPhase("LESSON")}
+            className="text-xs font-mono gap-1.5"
+          >
+            <BookOpen className="size-3" />
+            Lesson Guide
+          </Button>
+
+          <Button
+            size="sm"
+            variant={isDrill ? "default" : "ghost"}
             onClick={() => setPhase("DRILL")}
             className="text-xs font-mono gap-1.5"
           >
             <Rocket className="size-3" />
-            Phase 2: Drill
+            Drill IDE
             {drillCompleted && <CheckCircle2 className="size-3 text-emerald-400" />}
           </Button>
 
-          {isLesson && (
-            <span className="hidden md:inline text-xs text-muted-foreground ml-2">
-              Pass the quick check to unlock the interactive drill.
+          {isSplit && (
+            <span className="hidden md:inline text-xs text-muted-foreground ml-2 font-mono">
+              Theory & markdown on left · Code drill prompt & test runner on right.
             </span>
           )}
         </div>
@@ -163,7 +185,23 @@ export function StandardIde({
       {/* Main Content Area with Animated Phase Transition */}
       <div className="relative flex-1 overflow-hidden">
         <AnimatePresence mode="wait">
-          {isLesson ? (
+          {isSplit ? (
+            <motion.div
+              key="split-view"
+              initial={{ opacity: 0, scale: 0.99 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.99 }}
+              transition={{ duration: 0.2 }}
+              className="h-full w-full flex flex-col"
+            >
+              <SplitLessonWorkspace
+                lesson={lesson}
+                module={module}
+                trackSlug={trackSlug}
+                nextLesson={nextLesson}
+              />
+            </motion.div>
+          ) : isLesson ? (
             <motion.div
               key="lesson-view"
               initial={{ opacity: 0, x: -12 }}

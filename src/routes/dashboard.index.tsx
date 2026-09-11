@@ -25,7 +25,7 @@ import { VisualBadge } from "@/components/milestones/VisualBadge";
 import { getMilestoneById } from "@/lib/milestones";
 import { ActivityCalendarHeatmap } from "@/components/analytics";
 import { GlobalLeaderboard } from "@/components/leaderboard";
-import { UserDashboardCharts } from "@/components/dashboard";
+import { UserDashboardCharts, CareerTrackProgressCards } from "@/components/dashboard";
 import { TrackModuleProgressTracker } from "@/components/progress";
 import { LessonDrillSearch } from "@/components/search";
 
@@ -238,11 +238,16 @@ function ProgressDashboardPage() {
         {/* DAILY ACTIVITY CALENDAR HEATMAP */}
         <ActivityCalendarHeatmap profile={profile} className="mb-8" />
 
+        {/* CAREER TRACKS PROGRESS CARDS WITH CIRCULAR GAUGES */}
+        <CareerTrackProgressCards className="mb-10" />
+
         {/* ENROLLED TRACKS & MODULE BREAKDOWN TRACKER */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-display text-xl font-semibold">Enrolled Career Tracks & Module Mastery</h2>
+              <h2 className="font-display text-xl font-semibold">
+                Enrolled Career Tracks & Module Mastery
+              </h2>
               <p className="text-xs text-muted-foreground">
                 Track completion percentage across career tracks and granular lesson modules.
               </p>
@@ -260,7 +265,9 @@ function ProgressDashboardPage() {
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-display text-xl font-semibold">Lesson & Technical Drill Explorer</h2>
+              <h2 className="font-display text-xl font-semibold">
+                Lesson & Technical Drill Explorer
+              </h2>
               <p className="text-xs text-muted-foreground">
                 Quickly discover lessons and drills by keyword, technology, and difficulty level.
               </p>

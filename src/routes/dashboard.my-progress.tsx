@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  BookOpen,
-  Filter,
-  Layers,
-  Search,
-  Sparkles,
-  Target,
-} from "lucide-react";
+import { BookOpen, Filter, Layers, Search, Sparkles, Target } from "lucide-react";
 import { ProtectedRoute } from "@/lib/supabase/protected-route";
 import { TrackModuleProgressTracker } from "@/components/progress";
 import { LessonDrillSearch } from "@/components/search";
@@ -18,7 +11,8 @@ export const Route = createFileRoute("/dashboard/my-progress")({
       { title: "Progress & Drill Explorer — Zero2One" },
       {
         name: "description",
-        content: "Track career track and module completion percentages and find specific lessons or technical drills.",
+        content:
+          "Track career track and module completion percentages and find specific lessons or technical drills.",
       },
     ],
   }),
@@ -47,7 +41,8 @@ function MyProgressPage() {
               Progress & Drill Explorer
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Monitor your completion across enrolled career tracks and modules, or search for targeted technical drills.
+              Monitor your completion across enrolled career tracks and modules, or search for
+              targeted technical drills.
             </p>
           </div>
 
