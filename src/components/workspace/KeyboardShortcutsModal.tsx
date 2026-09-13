@@ -85,13 +85,24 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
         note: "or Ctrl + K",
       },
       {
+        description: "Navigate to Dashboard",
+        keys: ["⌥", "D"],
+        note: "or Alt + D",
+      },
+      {
+        description: "Navigate to Career Tracks",
+        keys: ["⌥", "T"],
+        note: "or Alt + T",
+      },
+      {
+        description: "Navigate to Leaderboard",
+        keys: ["⌥", "L"],
+        note: "or Alt + L",
+      },
+      {
         description: "Toggle Keyboard Shortcuts Help",
         keys: ["?"],
         note: "or Shift + /",
-      },
-      {
-        description: "Switch between Lesson / Drill",
-        keys: ["Header tabs"],
       },
       {
         description: "Close Modal / Dialog",

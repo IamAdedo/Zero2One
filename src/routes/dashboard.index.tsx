@@ -28,6 +28,8 @@ import { GlobalLeaderboard } from "@/components/leaderboard";
 import { UserDashboardCharts, CareerTrackProgressCards } from "@/components/dashboard";
 import { TrackModuleProgressTracker } from "@/components/progress";
 import { LessonDrillSearch } from "@/components/search";
+import { DailyStreakCounter } from "@/components/gamification/DailyStreakCounter";
+import { AnimatedTrackProgressBar } from "@/components/tracks/AnimatedTrackProgressBar";
 
 export const Route = createFileRoute("/dashboard/")({
   head: () => ({
@@ -136,6 +138,9 @@ function ProgressDashboardPage() {
           />
         </section>
 
+        {/* DAILY CONSECUTIVE STREAK TRACKER */}
+        <DailyStreakCounter variant="dashboard" className="mb-8" />
+
         {/* LEVEL PROGRESS */}
         <section className="surface-panel mb-8 rounded-2xl border border-border bg-card p-6">
           <div className="flex items-center justify-between">
@@ -150,10 +155,12 @@ function ProgressDashboardPage() {
               {profile.xpTotal} XP
             </Badge>
           </div>
-          <div className="mt-4 h-4 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${(xpIntoLevel / xpForNext) * 100}%` }}
+          <div className="mt-4">
+            <AnimatedTrackProgressBar
+              percentage={Math.min(100, Math.round((xpIntoLevel / xpForNext) * 100))}
+              size="md"
+              variant="active"
+              ariaLabel={`Level ${level} experience progress`}
             />
           </div>
         </section>

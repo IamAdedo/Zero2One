@@ -2,39 +2,62 @@ import confetti from "canvas-confetti";
 import { toast } from "sonner";
 
 /**
- * Triggers a dual-burst celebratory confetti animation on drill success.
+ * Triggers an energetic multi-stage particle confetti celebration
+ * automatically when a user submits a correct solution to a coding drill.
  */
 export function triggerDrillSuccessConfetti() {
   if (typeof window === "undefined") return;
 
-  // Primary burst from center-bottom
+  const vibrantColors = ["#10b981", "#06b6d4", "#f59e0b", "#8b5cf6", "#ec4899", "#3b82f6"];
+
+  // Stage 1: Center fountain burst
   confetti({
-    particleCount: 60,
-    spread: 70,
-    origin: { y: 0.65 },
-    colors: ["#22c55e", "#06b6d4", "#eab308", "#3b82f6", "#a855f7"],
+    particleCount: 80,
+    spread: 80,
+    origin: { x: 0.5, y: 0.65 },
+    colors: vibrantColors,
+    startVelocity: 45,
+    scalar: 1,
     disableForReducedMotion: true,
   });
 
-  // Secondary side cannons for enhanced celebration
+  // Stage 2: Synchronized angled side cannons
   setTimeout(() => {
     confetti({
-      particleCount: 35,
+      particleCount: 45,
       angle: 60,
-      spread: 55,
-      origin: { x: 0.1, y: 0.7 },
-      colors: ["#22c55e", "#06b6d4", "#f59e0b"],
+      spread: 60,
+      origin: { x: 0.12, y: 0.72 },
+      colors: vibrantColors,
+      startVelocity: 50,
+      scalar: 1.1,
       disableForReducedMotion: true,
     });
     confetti({
-      particleCount: 35,
+      particleCount: 45,
       angle: 120,
-      spread: 55,
-      origin: { x: 0.9, y: 0.7 },
-      colors: ["#22c55e", "#06b6d4", "#a855f7"],
+      spread: 60,
+      origin: { x: 0.88, y: 0.72 },
+      colors: vibrantColors,
+      startVelocity: 50,
+      scalar: 1.1,
       disableForReducedMotion: true,
     });
-  }, 180);
+  }, 160);
+
+  // Stage 3: Slow-drifting particle shower
+  setTimeout(() => {
+    confetti({
+      particleCount: 30,
+      spread: 100,
+      origin: { x: 0.5, y: 0.4 },
+      colors: ["#34d399", "#38bdf8", "#fbbf24"],
+      gravity: 0.75,
+      drift: 0,
+      scalar: 0.85,
+      disableForReducedMotion: true,
+    });
+  }, 320);
 }
 
 /**
@@ -54,6 +77,61 @@ export function notifyDrillSuccess(opts: {
   toast.success(`🎉 Test Suite Passed: ${opts.title}`, {
     description: `+${opts.xpGained} XP earned${firstTryText}. ${streakText}!`,
     duration: 4500,
+  });
+}
+
+/**
+ * High-impact toast notification explicitly informing users when they have
+ * successfully completed a coding drill, detailing assertions verified and XP gained.
+ */
+export function notifyCodingDrillPassed(opts: {
+  drillTitle: string;
+  xpEarned: number;
+  streak: number;
+  firstTry?: boolean;
+  isCapstone?: boolean;
+  testCount?: number;
+  durationMs?: number;
+}) {
+  triggerDrillSuccessConfetti();
+
+  const firstTryBonus = opts.firstTry ? " • 🌟 Clean Pass Bonus (+20 XP)" : "";
+  const capstoneBonus = opts.isCapstone ? " • 🏆 Capstone Victory (+250 XP)" : "";
+  const speedBonus = opts.durationMs ? ` in ${opts.durationMs}ms` : "";
+  const testsPassed = opts.testCount ? `All ${opts.testCount} assertions green${speedBonus}. ` : "";
+
+  toast.success(`🎉 Coding Drill Completed: ${opts.drillTitle}`, {
+    description: `${testsPassed}+${opts.xpEarned} XP earned${firstTryBonus}${capstoneBonus}. 🔥 ${opts.streak}-day streak!`,
+    duration: 5000,
+  });
+}
+
+/**
+ * High-impact toast notification explicitly informing users when they have reached
+ * a major milestone or unlocked a career achievement.
+ */
+export function notifyMilestoneUnlocked(badge: {
+  id?: string;
+  title: string;
+  description: string;
+  xpReward: number;
+  tier?: string;
+  category?: string;
+}) {
+  triggerModuleCompletionConfetti();
+
+  const tierEmoji =
+    badge.tier === "platinum"
+      ? "💎"
+      : badge.tier === "gold"
+        ? "🥇"
+        : badge.tier === "silver"
+          ? "🥈"
+          : "🥉";
+
+  toast.success(`${tierEmoji} Milestone Reached: ${badge.title}`, {
+    description: `${badge.description} • +${badge.xpReward} XP awarded!`,
+    duration: 6000,
   });
 }
 

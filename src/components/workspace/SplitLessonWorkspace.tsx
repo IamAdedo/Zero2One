@@ -34,6 +34,8 @@ import { useUserProgress } from "@/hooks/useUserProgress";
 import {
   triggerDrillSuccessConfetti,
   notifyDrillSuccess,
+  notifyCodingDrillPassed,
+  notifyMilestoneUnlocked,
   notifyModuleCompletion,
   notifyLessonPhaseComplete,
 } from "@/lib/confetti";
@@ -140,13 +142,25 @@ export function SplitLessonWorkspace({
         });
         update(passResult.next);
 
-        // Feedback toast in emerald design system color
-        notifyDrillSuccess({
-          title: lesson.title,
-          xpGained: passResult.xpGained,
+        // Feedback toast in emerald design system color informing users of coding drill completion
+        notifyCodingDrillPassed({
+          drillTitle: lesson.title,
+          xpEarned: passResult.xpGained,
+          streak: passResult.next.currentStreak,
           firstTry,
-          streakDays: passResult.next.currentStreak,
+          isCapstone: Boolean(module.isCapstone),
+          testCount: result.total || lesson.tests.length,
+          durationMs: result.durationMs,
         });
+
+        // Trigger toast notifications for any newly unlocked milestones
+        if (passResult.newlyUnlockedMilestones && passResult.newlyUnlockedMilestones.length > 0) {
+          passResult.newlyUnlockedMilestones.forEach((milestone, idx) => {
+            setTimeout(() => {
+              notifyMilestoneUnlocked(milestone);
+            }, 800 + idx * 600);
+          });
+        }
 
         // Module completion check
         const moduleLessons = getLessons(module.id);

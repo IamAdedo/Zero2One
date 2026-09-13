@@ -17,7 +17,8 @@ import { AuthProvider } from "@/lib/supabase/auth-provider";
 import { HeaderNav } from "@/components/layout/HeaderNav";
 import { GlobalFooter } from "@/components/landing/GlobalFooter";
 import { AiCoachFloatingChat } from "@/components/coach";
-import { HashRouter, PersistentSidebar } from "@/components/navigation";
+import { HashRouter, PersistentSidebar, SidebarProvider } from "@/components/navigation";
+import { GlobalShortcutsProvider } from "@/lib/shortcuts/GlobalShortcutsProvider";
 
 // Shim window.fetch in environments where it is defined as a getter without a setter (e.g. sandboxed iframes)
 const FETCH_SHIM_SCRIPT = `
@@ -243,11 +244,19 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <HashRouter>
-          {!hideLayout && <HeaderNav />}
-          <PersistentSidebar />
-          <Outlet />
-          {!hideLayout && <GlobalFooter />}
-          {!HIDDEN_LAYOUT_PATHS.includes(location.pathname) && <AiCoachFloatingChat />}
+          <SidebarProvider>
+            <GlobalShortcutsProvider>
+              {!hideLayout && <HeaderNav />}
+              <div className="flex min-h-[calc(100vh-3.5rem)] w-full flex-1 relative">
+                {!hideLayout && <PersistentSidebar />}
+                <main id="main-app-viewport" className="flex-1 min-w-0 flex flex-col">
+                  <Outlet />
+                  {!hideLayout && <GlobalFooter />}
+                </main>
+              </div>
+              {!HIDDEN_LAYOUT_PATHS.includes(location.pathname) && <AiCoachFloatingChat />}
+            </GlobalShortcutsProvider>
+          </SidebarProvider>
         </HashRouter>
       </AuthProvider>
       <Toaster

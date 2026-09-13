@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import { VisualBadge, MilestoneDetailModal } from "@/components/milestones";
 import { getTrackMasteryBadges, getMilestoneProgress } from "@/lib/milestones";
 import { TrackRadialProficiency } from "@/components/tracks/TrackRadialProficiency";
+import { AnimatedTrackProgressBar } from "@/components/tracks/AnimatedTrackProgressBar";
 import { DailyStreakCounter } from "@/components/gamification/DailyStreakCounter";
 
 export const Route = createFileRoute("/tracks/$slug")({
@@ -225,12 +226,13 @@ function TrackPage() {
           <Stat label="Completion" value={`${stats.percent}%`} />
         </div>
 
-        <div className="mt-6 h-2 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${stats.percent}%` }}
-          />
-        </div>
+        <AnimatedTrackProgressBar
+          percentage={stats.percent}
+          size="md"
+          variant={stats.percent === 100 ? "success" : "active"}
+          className="mt-6"
+          ariaLabel={`${track.title} track completion progress`}
+        />
 
         {/* Daily Streak Motivation */}
         <DailyStreakCounter variant="banner" className="mt-6" />

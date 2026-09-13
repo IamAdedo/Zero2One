@@ -3,14 +3,9 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
-  Check,
-  CheckCircle2,
   Compass,
   Flame,
   HelpCircle,
-  Info,
-  Play,
-  Search,
   Sparkles,
   Target,
   Zap,
@@ -20,16 +15,14 @@ import { tracks, type Track } from "@/data/curriculum";
 import {
   calculateCareerTracksSummary,
   calculateTrackProgress,
-  getNextLessonForTrack,
   useProfile,
 } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import {
   ActiveTrackCockpit,
   CareerTrackCards,
   CareerTrackDetailDialog,
+  CareerTrackModuleGrid,
   TrackRadialProficiency,
 } from "@/components/tracks";
 import { DailyStreakCounter } from "@/components/gamification/DailyStreakCounter";
@@ -48,33 +41,8 @@ export const Route = createFileRoute("/tracks/")({
   component: CareerTrackDashboardPage,
 });
 
-type CategoryFilter = "ALL" | "frontend" | "backend" | "fullstack" | "ai_vibe" | "systems";
-
-function getTrackRoleCategory(
-  track: Track,
-): "Frontend" | "Backend" | "Fullstack" | "AI & Vibe" | "Systems" {
-  if (track.id === "t4" || track.id === "t8" || track.type === "role_frontend") return "Frontend";
-  if (track.id === "t1" || track.id === "t3" || track.type === "role_fullstack") return "Fullstack";
-  if (track.id === "t7" || track.id === "t6" || track.type === "vibe_coding") return "AI & Vibe";
-  if (track.id === "t5") return "Systems";
-  return "Backend";
-}
-
-function matchesCategory(track: Track, category: CategoryFilter): boolean {
-  if (category === "ALL") return true;
-  const cat = getTrackRoleCategory(track);
-  if (category === "frontend") return cat === "Frontend";
-  if (category === "backend") return cat === "Backend";
-  if (category === "fullstack") return cat === "Fullstack";
-  if (category === "ai_vibe") return cat === "AI & Vibe";
-  if (category === "systems") return cat === "Systems";
-  return true;
-}
-
 function CareerTrackDashboardPage() {
   const { profile, setActiveTrack } = useProfile();
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategoryFilter>("ALL");
   const [showComparison, setShowComparison] = useState(true);
   const [detailTrack, setDetailTrack] = useState<Track | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -101,21 +69,6 @@ function CareerTrackDashboardPage() {
   }, [profile]);
 
   const summary = useMemo(() => calculateCareerTracksSummary(profile), [profile]);
-
-  const filteredTracks = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return tracks.filter((track) => {
-      if (!matchesCategory(track, category)) return false;
-      if (q) {
-        const inTitle = track.title.toLowerCase().includes(q);
-        const inDesc = track.description.toLowerCase().includes(q);
-        const inStack = track.stack.some((s) => s.toLowerCase().includes(q));
-        const inLang = track.primaryLanguage.toLowerCase().includes(q);
-        if (!inTitle && !inDesc && !inStack && !inLang) return false;
-      }
-      return true;
-    });
-  }, [query, category]);
 
   const handleSelectTrack = async (track: Track) => {
     await setActiveTrack(track.id);
@@ -230,268 +183,17 @@ function CareerTrackDashboardPage() {
           )}
         </section>
 
-        {/* SEARCH & CATEGORY FILTER BAR */}
+        {/* RESPONSIVE GRID LAYOUT WITH SKILL MODULES, PROGRESS BARS & STATUS INDICATORS */}
         <div id="tracks-catalog-grid" className="space-y-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            {/* Category tabs */}
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { key: "ALL", label: "All Pathways", count: tracks.length },
-                {
-                  key: "frontend",
-                  label: "Frontend",
-                  count: tracks.filter((t) => matchesCategory(t, "frontend")).length,
-                },
-                {
-                  key: "backend",
-                  label: "Backend",
-                  count: tracks.filter((t) => matchesCategory(t, "backend")).length,
-                },
-                {
-                  key: "fullstack",
-                  label: "Fullstack",
-                  count: tracks.filter((t) => matchesCategory(t, "fullstack")).length,
-                },
-                {
-                  key: "ai_vibe",
-                  label: "AI & Vibe",
-                  count: tracks.filter((t) => matchesCategory(t, "ai_vibe")).length,
-                },
-                {
-                  key: "systems",
-                  label: "Systems",
-                  count: tracks.filter((t) => matchesCategory(t, "systems")).length,
-                },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setCategory(tab.key as CategoryFilter)}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer ${
-                    category === tab.key
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.2 text-[10px] ${
-                      category === tab.key
-                        ? "bg-primary-foreground/20 text-primary-foreground"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* Search Input */}
-            <div className="relative w-full md:w-72">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search tracks, stack, language..."
-                className="pl-9 font-mono text-xs h-9"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
+          <div className="border-b border-border pb-4">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Career Tracks & Skill Modules
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Comprehensive role-based paths with real-time test verification, skill module progress bars, and mastery status indicators.
+            </p>
           </div>
-
-          {/* TRACKS GRID */}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTracks.map((track, i) => {
-              const progress = calculateTrackProgress(track, profile);
-              const isActive = activeTrack?.id === track.id;
-              const roleCategory = getTrackRoleCategory(track);
-              const nextLesson = getNextLessonForTrack(track.id, profile);
-
-              return (
-                <div
-                  key={track.id}
-                  className={`group relative flex flex-col justify-between rounded-xl border bg-card p-6 transition-all duration-200 ${
-                    isActive
-                      ? "border-2 border-primary/60 bg-primary/[0.03] shadow-md shadow-primary/5 ring-1 ring-primary/20"
-                      : "border-border hover:border-primary/40 hover:shadow-lg"
-                  }`}
-                >
-                  {/* Top Bar: Index & Active/Category Badges */}
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-muted-foreground">
-                            Track {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-foreground">
-                            {roleCategory}
-                          </span>
-                        </div>
-                        {isActive && (
-                          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/20 px-2 py-0.5 font-mono text-[10px] font-bold text-primary">
-                            <CheckCircle2 className="size-3" />
-                            ACTIVE PATH
-                          </span>
-                        )}
-                      </div>
-
-                      <TrackRadialProficiency
-                        track={track}
-                        size="sm"
-                        showBadge={false}
-                        showModuleCount={false}
-                      />
-                    </div>
-
-                    {/* Track Title */}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDetails(track)}
-                      className="mt-3 block text-left font-display text-xl font-bold text-foreground hover:text-primary transition-colors cursor-pointer"
-                      title="Click to view track details, required skills & modules"
-                    >
-                      {track.title}
-                    </button>
-
-                    {/* Description */}
-                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-2">
-                      {track.description}
-                    </p>
-
-                    {/* Stack Badges */}
-                    <div className="mt-4 flex flex-wrap gap-1">
-                      {track.stack.slice(0, 4).map((s) => (
-                        <span
-                          key={s}
-                          className="rounded border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
-                        >
-                          {s}
-                        </span>
-                      ))}
-                      {track.stack.length > 4 && (
-                        <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                          +{track.stack.length - 4}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Progress & Actions Section */}
-                  <div className="mt-6 border-t border-border pt-4 space-y-4">
-                    {/* Live Progress Bar */}
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-xs mb-1.5">
-                        <span className="text-muted-foreground">
-                          {progress.completedLessons} / {progress.totalLessons} lessons
-                        </span>
-                        <span
-                          className={`font-semibold ${progress.percentage > 0 ? "text-primary" : "text-muted-foreground"}`}
-                        >
-                          {progress.percentage}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-primary transition-all duration-300"
-                          style={{ width: `${progress.percentage}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex flex-col gap-2">
-                      {isActive ? (
-                        <div className="flex items-center gap-2">
-                          <Button
-                            disabled
-                            size="sm"
-                            variant="secondary"
-                            className="flex-1 font-mono text-xs font-semibold gap-1.5 cursor-default opacity-90"
-                          >
-                            <Check className="size-3.5 text-primary" />
-                            Tracking Active Path
-                          </Button>
-
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="font-mono text-xs hover:border-primary hover:text-primary gap-1 cursor-pointer"
-                            onClick={() => handleOpenDetails(track)}
-                            title="Inspect track details, required skills & modules"
-                          >
-                            <Info className="size-3.5" />
-                            Details
-                          </Button>
-
-                          {nextLesson.lesson && (
-                            <Button asChild size="sm" className="font-mono text-xs">
-                              <Link
-                                to="/workspace/$lessonId"
-                                params={{ lessonId: nextLesson.lesson.id }}
-                              >
-                                <Play className="size-3 mr-1 fill-current" />
-                                Resume
-                              </Link>
-                            </Button>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="flex-1 font-mono text-xs font-medium hover:border-primary hover:text-primary transition-colors cursor-pointer"
-                            onClick={() => handleSelectTrack(track)}
-                          >
-                            <Target className="size-3.5 mr-1 text-primary" />
-                            Set Active
-                          </Button>
-
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="font-mono text-xs hover:border-primary hover:text-primary gap-1 cursor-pointer"
-                            onClick={() => handleOpenDetails(track)}
-                            title="Inspect track details, required skills & modules"
-                          >
-                            <Info className="size-3.5" />
-                            Details
-                          </Button>
-
-                          <Button asChild size="sm" variant="ghost" className="font-mono text-xs">
-                            <Link to="/tracks/$slug" params={{ slug: track.slug }}>
-                              Syllabus →
-                            </Link>
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-            {filteredTracks.length === 0 && (
-              <div className="col-span-full rounded-xl border border-dashed border-border p-12 text-center">
-                <Search className="mx-auto size-8 text-muted-foreground mb-3" />
-                <h3 className="font-display text-base font-semibold">No career tracks found</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Try clearing your search term or selecting "All Pathways" above.
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setQuery("");
-                    setCategory("ALL");
-                  }}
-                  className="mt-4 font-mono text-xs"
-                >
-                  Reset filters
-                </Button>
-              </div>
-            )}
-          </div>
+          <CareerTrackModuleGrid />
         </div>
       </main>
 

@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import {
   AlertCircle,
   Award,
+  BookOpen,
   CheckCircle2,
   ChevronRight,
   Code2,
@@ -31,10 +32,15 @@ import { useUserProgress } from "@/hooks/useUserProgress";
 import {
   triggerDrillSuccessConfetti,
   notifyDrillSuccess,
+  notifyCodingDrillPassed,
+  notifyMilestoneUnlocked,
   notifyModuleCompletion,
 } from "@/lib/confetti";
 import { getLessons, type Lesson, type Module } from "@/data/curriculum";
 import { KeyboardShortcutsModal } from "@/components/workspace/KeyboardShortcutsModal";
+import { InteractiveCodeEditor } from "@/components/workspace/InteractiveCodeEditor";
+import { PostSubmissionFeedbackModal } from "@/components/workspace/PostSubmissionFeedbackModal";
+import { useGlobalShortcuts } from "@/lib/shortcuts/GlobalShortcutsProvider";
 import { toast } from "sonner";
 
 export interface DrillInterfaceProps {
@@ -58,10 +64,47 @@ export function DrillInterface({
   const [attempts, setAttempts] = useState(0);
   const [showHints, setShowHints] = useState(false);
   const [activeConsoleTab, setActiveConsoleTab] = useState<"results" | "output">("results");
+  const [editorEngine, setEditorEngine] = useState<"interactive" | "monaco">("interactive");
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [lastPassDetails, setLastPassDetails] = useState<{
+    xpEarned: number;
+    streak: number;
+    firstTry: boolean;
+    durationMs?: number;
+    testCount?: number;
+  }>({
+    xpEarned: 50,
+    streak: 1,
+    firstTry: false,
+  });
 
   const { profile, update } = useProfile();
   const { recordDrillAttempt, isDrillCompleted } = useUserProgress();
   const isAlreadyCompleted = isDrillCompleted(lesson.id) || Boolean(profile.completed[lesson.id]);
+  const globalShortcuts = useGlobalShortcuts();
+
+  // Register with Global Keyboard Shortcuts Provider
+  useEffect(() => {
+    if (!globalShortcuts) return;
+    return globalShortcuts.registerDrillSubmitHandler(() => {
+      if (!running) {
+        handleRun();
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [globalShortcuts, running, code, lesson.id]);
+
+  // Listen for custom window event "zero2one:submit-drill"
+  useEffect(() => {
+    const handleCustomSubmit = () => {
+      if (!running) {
+        handleRun();
+      }
+    };
+    window.addEventListener("zero2one:submit-drill", handleCustomSubmit);
+    return () => window.removeEventListener("zero2one:submit-drill", handleCustomSubmit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, code, lesson.id]);
 
   // Keyboard shortcut: Cmd/Ctrl + Enter runs the test suite
   useEffect(() => {
@@ -116,13 +159,38 @@ export function DrillInterface({
         });
         update(passResult.next);
 
-        // Fire celebratory confetti and toast
-        notifyDrillSuccess({
-          title: lesson.title,
-          xpGained: passResult.xpGained,
+        setLastPassDetails({
+          xpEarned: passResult.xpGained,
+          streak: passResult.next.currentStreak,
           firstTry,
-          streakDays: passResult.next.currentStreak,
+          durationMs: result.durationMs,
+          testCount: result.total || lesson.tests.length,
         });
+
+        // Automatically open post-submission feedback modal with educational solution breakdown
+        setTimeout(() => {
+          setShowFeedbackModal(true);
+        }, 400);
+
+        // Fire celebratory particle confetti and toast informing users of coding drill completion
+        notifyCodingDrillPassed({
+          drillTitle: lesson.title,
+          xpEarned: passResult.xpGained,
+          streak: passResult.next.currentStreak,
+          firstTry,
+          isCapstone: Boolean(module.isCapstone),
+          testCount: result.total || lesson.tests.length,
+          durationMs: result.durationMs,
+        });
+
+        // Trigger toast notifications for any newly unlocked milestones
+        if (passResult.newlyUnlockedMilestones && passResult.newlyUnlockedMilestones.length > 0) {
+          passResult.newlyUnlockedMilestones.forEach((milestone, idx) => {
+            setTimeout(() => {
+              notifyMilestoneUnlocked(milestone);
+            }, 800 + idx * 600);
+          });
+        }
 
         // Check if the entire module is now completed!
         const moduleLessons = getLessons(module.id);
@@ -229,20 +297,32 @@ export function DrillInterface({
 
               {/* Status Banner */}
               {isGreen ? (
-                <div className="mt-4 flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-emerald-400">
+                <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-emerald-400">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <CheckCircle2 className="size-5 shrink-0" />
                     <span>All {totalTests} tests passing! Great job.</span>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={triggerDrillSuccessConfetti}
-                    className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20"
-                  >
-                    <Sparkles className="size-3.5 mr-1" />
-                    Celebrate
-                  </Button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setShowFeedbackModal(true)}
+                      className="border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs font-mono cursor-pointer"
+                    >
+                      <BookOpen className="size-3.5 mr-1" />
+                      Solution Logic
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={triggerDrillSuccessConfetti}
+                      className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20 text-xs font-mono cursor-pointer"
+                      title="Trigger confetti celebration"
+                    >
+                      <Sparkles className="size-3.5 mr-1" />
+                      Celebrate
+                    </Button>
+                  </div>
                 </div>
               ) : outcome && !isGreen ? (
                 <div className="mt-4 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
@@ -367,6 +447,32 @@ export function DrillInterface({
                     <span className="font-mono text-[11px] text-zinc-400 hidden sm:inline">
                       {lesson.language}
                     </span>
+
+                    {/* Editor Engine Toggle */}
+                    <div className="ml-2 hidden sm:flex items-center rounded-md bg-zinc-900/80 p-0.5 border border-zinc-800 text-[11px] font-mono">
+                      <button
+                        onClick={() => setEditorEngine("interactive")}
+                        className={`px-2 py-0.5 rounded transition cursor-pointer ${
+                          editorEngine === "interactive"
+                            ? "bg-primary text-primary-foreground font-semibold"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                        title="In-browser interactive editor with syntax highlighting"
+                      >
+                        Interactive
+                      </button>
+                      <button
+                        onClick={() => setEditorEngine("monaco")}
+                        className={`px-2 py-0.5 rounded transition cursor-pointer ${
+                          editorEngine === "monaco"
+                            ? "bg-primary text-primary-foreground font-semibold"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                        title="Monaco IDE"
+                      >
+                        Monaco
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-1.5">
@@ -395,7 +501,7 @@ export function DrillInterface({
                       onClick={handleRun}
                       disabled={running}
                       size="sm"
-                      className="h-7 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                      className="h-7 px-3 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-semibold cursor-pointer"
                     >
                       {running ? (
                         <>
@@ -405,39 +511,55 @@ export function DrillInterface({
                       ) : (
                         <>
                           <Play className="size-3 mr-1.5 fill-current" />
-                          Run Tests (⌘+Enter)
+                          Run Tests (Ctrl+Enter)
                         </>
                       )}
                     </Button>
                   </div>
                 </div>
 
-                {/* Monaco Editor Canvas */}
+                {/* Code Editor Canvas: Interactive Syntax Editor or Monaco */}
                 <div className="flex-1 overflow-hidden">
-                  <Editor
-                    height="100%"
-                    theme="vs-dark"
-                    language={
-                      lesson.language === "python"
-                        ? "python"
-                        : lesson.language === "go"
-                          ? "go"
-                          : "typescript"
-                    }
-                    value={code}
-                    onChange={(val) => setCode(val || "")}
-                    options={{
-                      fontSize: 13,
-                      lineNumbers: "on",
-                      minimap: { enabled: false },
-                      scrollBeyondLastLine: false,
-                      tabSize: 2,
-                      fontFamily: "var(--font-mono, Menlo, monospace)",
-                      smoothScrolling: true,
-                      automaticLayout: true,
-                      padding: { top: 12, bottom: 12 },
-                    }}
-                  />
+                  {editorEngine === "interactive" ? (
+                    <InteractiveCodeEditor
+                      value={code}
+                      onChange={(val) => setCode(val)}
+                      language={lesson.language}
+                      onSubmit={handleRun}
+                      onReset={handleReset}
+                      isSubmitting={running}
+                      fileName={`solution.${fileExt}`}
+                      className="h-full border-0 rounded-none shadow-none"
+                      minHeight="100%"
+                      maxHeight="100%"
+                      id="drill-interactive-editor"
+                    />
+                  ) : (
+                    <Editor
+                      height="100%"
+                      theme="vs-dark"
+                      language={
+                        lesson.language === "python"
+                          ? "python"
+                          : lesson.language === "go"
+                            ? "go"
+                            : "typescript"
+                      }
+                      value={code}
+                      onChange={(val) => setCode(val || "")}
+                      options={{
+                        fontSize: 13,
+                        lineNumbers: "on",
+                        minimap: { enabled: false },
+                        scrollBeyondLastLine: false,
+                        tabSize: 2,
+                        fontFamily: "var(--font-mono, Menlo, monospace)",
+                        smoothScrolling: true,
+                        automaticLayout: true,
+                        padding: { top: 12, bottom: 12 },
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             </ResizablePanel>

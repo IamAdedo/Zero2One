@@ -13,6 +13,7 @@ import type { Track } from "@/data/curriculum";
 import { calculateTrackProgress, getNextLessonForTrack, type ProfileState } from "@/lib/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AnimatedTrackProgressBar } from "./AnimatedTrackProgressBar";
 
 interface ActiveTrackCockpitProps {
   track: Track;
@@ -91,13 +92,13 @@ export function ActiveTrackCockpit({
             </span>
           </div>
 
-          {/* Progress Bar */}
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-500"
-              style={{ width: `${trackProgress.percentage}%` }}
-            />
-          </div>
+          {/* Animated Progress Bar */}
+          <AnimatedTrackProgressBar
+            percentage={trackProgress.percentage}
+            size="md"
+            variant={trackProgress.percentage === 100 ? "success" : "active"}
+            ariaLabel={`${track.title} path progress`}
+          />
 
           <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
             <span>

@@ -150,3 +150,74 @@
 @utility glow-ring {
   box-shadow: var(--shadow-glow);
 }
+
+/* ==========================================================================
+   Career Track Progress Bar Transitions & Keyframe Animations
+   ========================================================================== */
+
+@keyframes progress-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes progress-pulse-beacon {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 oklch(0.82 0.19 145 / 40%);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+    box-shadow: 0 0 8px 2px oklch(0.82 0.19 145 / 60%);
+  }
+}
+
+@keyframes progress-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.track-progress-bar-fill {
+  transition: width 0.8s cubic-bezier(0.34, 1.25, 0.64, 1), background-color 0.4s ease;
+  will-change: width;
+  position: relative;
+}
+
+.track-progress-bar-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.track-progress-bar-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: progress-shimmer-sweep 2.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.track-progress-glow-beacon {
+  animation: progress-pulse-beacon 2s infinite ease-in-out;
+}
+

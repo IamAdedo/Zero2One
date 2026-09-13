@@ -11,11 +11,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChartNoAxesCombined, Flame, LogIn, LogOut, Trophy, UserRound } from "lucide-react";
+import { ChartNoAxesCombined, Flame, LogIn, LogOut, PanelLeft, Trophy, UserRound } from "lucide-react";
 import { GlobalSearch } from "@/components/search";
+import { useSidebarNav } from "@/components/navigation";
 
 export function HeaderNav() {
   const { state, signOut } = useAuth();
+  const { toggleOpen, isOpen } = useSidebarNav();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const roles = state.roles ?? [];
@@ -26,7 +28,17 @@ export function HeaderNav() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link to="/" className="flex items-center gap-3 no-underline">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleOpen}
+            className="flex size-8 items-center justify-center rounded-md border border-border/70 text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+            title={isOpen ? "Collapse Navigator ([)" : "Expand Navigator ([)"}
+            aria-label="Toggle Navigation Sidebar"
+          >
+            <PanelLeft className="size-4" />
+          </button>
+          <Link to="/" className="flex items-center gap-3 no-underline">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 512 512"
@@ -67,6 +79,7 @@ export function HeaderNav() {
           </svg>
           <span className="font-display text-lg font-bold">Zero2One</span>
         </Link>
+        </div>
 
         <nav className="hidden space-x-8 text-sm font-medium text-muted-foreground md:flex">
           <Link to="/tracks" className="hover:text-primary transition-colors">

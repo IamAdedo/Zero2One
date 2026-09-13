@@ -18,6 +18,7 @@ import { calculateTrackProgress, getNextLessonForTrack, useProfile } from "@/lib
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AnimatedTrackProgressBar } from "@/components/tracks/AnimatedTrackProgressBar";
 
 export function CareerTrackProgressCards({ className = "" }: { className?: string }) {
   const { profile, setActiveTrack } = useProfile();
@@ -236,6 +237,14 @@ function TrackProgressCard({
         <p className="mt-1 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
           {track.description}
         </p>
+        <div className="mt-3">
+          <AnimatedTrackProgressBar
+            percentage={percent}
+            size="xs"
+            variant={percent === 100 ? "success" : "active"}
+            ariaLabel={`${track.title} progress`}
+          />
+        </div>
       </div>
 
       {/* Middle: Visual Circular Progress Bar & Stats */}

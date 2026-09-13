@@ -20,6 +20,7 @@ import {
   PinOff,
 } from "lucide-react";
 import { useHashRouter } from "./HashRouter";
+import { useSidebarNav } from "./SidebarContext";
 import { tracks, getModules, getLessons, type Track } from "@/data/curriculum";
 import { calculateTrackProgress, useProfile } from "@/lib/progress";
 import { useUserProgress } from "@/hooks/useUserProgress";
@@ -27,37 +28,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function PersistentSidebar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isPinned, setIsPinned] = useState(false);
+  const { isOpen, isPinned, setIsOpen, togglePin } = useSidebarNav();
   const [searchQuery, setSearchQuery] = useState("");
   const { location: hashLoc, navigate: navigateHash } = useHashRouter();
   const { profile, setActiveTrack } = useProfile();
   const { isDrillCompleted, isLessonCompleted } = useUserProgress();
   const routerNavigate = useNavigate();
   const routerLocation = useLocation();
-
-  // Load pinned preference from localStorage on mount
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedPinned = localStorage.getItem("zero2one_sidebar_pinned");
-      if (savedPinned === "true") {
-        setIsPinned(true);
-        setIsOpen(true);
-      }
-    }
-  }, []);
-
-  // Save pinned preference
-  const togglePin = () => {
-    const nextPinned = !isPinned;
-    setIsPinned(nextPinned);
-    if (nextPinned) {
-      setIsOpen(true);
-      localStorage.setItem("zero2one_sidebar_pinned", "true");
-    } else {
-      localStorage.removeItem("zero2one_sidebar_pinned");
-    }
-  };
 
   // Keyboard shortcut: [ or Ctrl+B to toggle sidebar
   useEffect(() => {
@@ -217,11 +194,11 @@ export function PersistentSidebar() {
 
   return (
     <>
-      {/* Collapsed Rail or Floating Trigger when closed */}
+      {/* Collapsed Rail when closed */}
       {!isOpen && (
         <aside
           aria-label="Persistent Navigation Rail"
-          className="fixed left-0 top-14 bottom-0 z-30 flex w-12 flex-col items-center justify-between border-r border-border bg-card/95 py-4 backdrop-blur-md transition-all shadow-md"
+          className="w-12 shrink-0 sticky top-14 self-start h-[calc(100vh-3.5rem)] z-30 flex flex-col items-center justify-between border-r border-border bg-card/95 py-4 backdrop-blur-md transition-all shadow-sm"
         >
           <div className="flex flex-col items-center gap-3">
             <button
@@ -280,14 +257,26 @@ export function PersistentSidebar() {
         </aside>
       )}
 
-      {/* Expanded Sidebar */}
+      {/* Expanded Sidebar: Docked in flex flow or Floating drawer */}
       {isOpen && (
-        <aside
-          aria-label="Persistent Sidebar Navigation"
-          className={`fixed left-0 top-14 bottom-0 z-40 flex w-80 flex-col border-r border-border bg-card/98 backdrop-blur-xl shadow-2xl transition-all duration-200 ${
-            isPinned ? "relative z-20" : ""
-          }`}
-        >
+        <>
+          {/* Overlay backdrop only when unpinned (floating drawer mode) */}
+          {!isPinned && (
+            <div
+              className="fixed inset-0 top-14 z-40 bg-background/60 backdrop-blur-xs transition-opacity"
+              onClick={() => setIsOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Persistent Sidebar Navigation"
+            className={`${
+              isPinned
+                ? "w-80 shrink-0 sticky top-14 self-start h-[calc(100vh-3.5rem)] z-30 shadow-md"
+                : "fixed left-0 top-14 bottom-0 z-50 w-80 shadow-2xl"
+            } flex flex-col border-r border-border bg-card/98 backdrop-blur-xl transition-all duration-200`}
+          >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border px-4 py-3 bg-muted/30">
             <div className="flex items-center gap-2">
@@ -613,6 +602,7 @@ export function PersistentSidebar() {
             </Button>
           </div>
         </aside>
+        </>
       )}
     </>
   );
