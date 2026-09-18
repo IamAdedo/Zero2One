@@ -40,6 +40,7 @@ import { getLessons, type Lesson, type Module } from "@/data/curriculum";
 import { KeyboardShortcutsModal } from "@/components/workspace/KeyboardShortcutsModal";
 import { InteractiveCodeEditor } from "@/components/workspace/InteractiveCodeEditor";
 import { PostSubmissionFeedbackModal } from "@/components/workspace/PostSubmissionFeedbackModal";
+import { DifficultyBadge, EstimatedReadingTimeBadge } from "@/components/drills";
 import { useGlobalShortcuts } from "@/lib/shortcuts/GlobalShortcutsProvider";
 import { toast } from "sonner";
 
@@ -106,7 +107,7 @@ export function DrillInterface({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, code, lesson.id]);
 
-  // Keyboard shortcut: Cmd/Ctrl + Enter runs the test suite
+  // Keyboard shortcut: Cmd/Ctrl + Enter runs the test suite; Cmd/Ctrl + ` or J toggles terminal view
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
@@ -114,12 +115,39 @@ export function DrillInterface({
         if (!running) {
           handleRun();
         }
+        return;
+      }
+
+      if (
+        ((e.metaKey || e.ctrlKey) &&
+          (e.key === "`" || e.key === "~" || e.key === "j" || e.key === "J")) ||
+        (e.altKey && (e.key === "`" || e.key === "~"))
+      ) {
+        e.preventDefault();
+        setActiveConsoleTab((prev) => (prev === "results" ? "output" : "results"));
+        toast.info("Toggled Terminal Console View", { duration: 1500 });
+        return;
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, running]);
+
+  // Listen for terminal view toggle shortcut from GlobalShortcutsProvider
+  useEffect(() => {
+    const handleToggle = () => {
+      setActiveConsoleTab((prev) => (prev === "results" ? "output" : "results"));
+      toast.info("Toggled Terminal Console View", { duration: 1500 });
+    };
+
+    if (globalShortcuts) {
+      return globalShortcuts.registerToggleTerminalHandler(handleToggle);
+    }
+
+    window.addEventListener("zero2one:toggle-terminal-view", handleToggle);
+    return () => window.removeEventListener("zero2one:toggle-terminal-view", handleToggle);
+  }, [globalShortcuts]);
 
   async function handleRun() {
     setRunning(true);
@@ -186,9 +214,12 @@ export function DrillInterface({
         // Trigger toast notifications for any newly unlocked milestones
         if (passResult.newlyUnlockedMilestones && passResult.newlyUnlockedMilestones.length > 0) {
           passResult.newlyUnlockedMilestones.forEach((milestone, idx) => {
-            setTimeout(() => {
-              notifyMilestoneUnlocked(milestone);
-            }, 800 + idx * 600);
+            setTimeout(
+              () => {
+                notifyMilestoneUnlocked(milestone);
+              },
+              800 + idx * 600,
+            );
           });
         }
 
@@ -262,17 +293,21 @@ export function DrillInterface({
         <ResizablePanel defaultSize="42%" minSize="28%" maxSize="60%">
           <div className="flex h-full flex-col overflow-hidden border-r border-border bg-card/40">
             {/* Panel Header */}
-            <div className="flex items-center justify-between border-b border-border bg-card/80 px-5 py-3">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between border-b border-border bg-card/80 px-5 py-3 flex-wrap gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Badge
                   variant="outline"
                   className="font-mono text-xs font-semibold uppercase tracking-wider text-primary"
                 >
                   Drill {lesson.order}
                 </Badge>
-                <span className="font-mono text-xs text-muted-foreground">{module.title}</span>
+                <DifficultyBadge lesson={lesson} module={module} showScore={true} />
+                <span className="font-mono text-xs text-muted-foreground hidden sm:inline">
+                  {module.title}
+                </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
+                <EstimatedReadingTimeBadge content={lesson.contentMd} />
                 <span className="flex items-center gap-1 font-mono text-xs text-amber-400">
                   <Zap className="size-3.5" />
                   +50 XP
@@ -291,9 +326,18 @@ export function DrillInterface({
 
             {/* Scrollable Problem Content */}
             <div className="flex-1 overflow-y-auto px-6 py-6">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-                {lesson.title}
-              </h1>
+              <div className="flex flex-col gap-1">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+                  {lesson.title}
+                </h1>
+                <div className="flex items-center gap-3 text-xs text-muted-foreground font-mono">
+                  <EstimatedReadingTimeBadge content={lesson.contentMd} detailed={true} />
+                  <span>·</span>
+                  <span>{runnerLabel(lesson.runner)} runtime</span>
+                  <span>·</span>
+                  <span>{lesson.tests.length} graded test assertions</span>
+                </div>
+              </div>
 
               {/* Status Banner */}
               {isGreen ? (
@@ -713,6 +757,22 @@ export function DrillInterface({
           </ResizablePanelGroup>
         </ResizablePanel>
       </ResizablePanelGroup>
+
+      {/* Post-Submission Feedback Modal */}
+      <PostSubmissionFeedbackModal
+        open={showFeedbackModal}
+        onOpenChange={setShowFeedbackModal}
+        lesson={lesson}
+        module={module}
+        submittedCode={code}
+        xpEarned={lastPassDetails.xpEarned}
+        streak={lastPassDetails.streak}
+        firstTry={lastPassDetails.firstTry}
+        durationMs={lastPassDetails.durationMs}
+        testCount={lastPassDetails.testCount}
+        nextLesson={nextLesson}
+        trackSlug={trackSlug}
+      />
     </div>
   );
 }

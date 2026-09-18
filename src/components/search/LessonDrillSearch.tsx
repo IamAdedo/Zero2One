@@ -29,6 +29,8 @@ import {
 } from "@/data/curriculum";
 import { runnerLabel } from "@/lib/runners";
 import { useProfile } from "@/lib/progress";
+import { calculateDrillDifficulty } from "@/lib/difficulty";
+import { DifficultyBadge, EstimatedReadingTimeBadge } from "@/components/drills";
 
 export type DifficultyLevel = "all" | "beginner" | "intermediate" | "advanced";
 export type ItemTypeFilter = "all" | "lesson" | "drill" | "capstone";
@@ -45,6 +47,7 @@ interface IndexedLessonItem {
   testsCount: number;
   track: Track;
   module: Module;
+  lesson: Lesson;
   difficulty: "beginner" | "intermediate" | "advanced";
   isCapstone: boolean;
   isCompleted: boolean;
@@ -78,13 +81,9 @@ export function LessonDrillSearch({
       modules.forEach((module) => {
         const lessons = getLessons(module.id);
         lessons.forEach((lesson) => {
-          // Derive difficulty level based on module order and capstone nature
-          let itemDifficulty: "beginner" | "intermediate" | "advanced" = "beginner";
-          if (module.isCapstone || module.order > 8) {
-            itemDifficulty = "advanced";
-          } else if (module.order >= 4) {
-            itemDifficulty = "intermediate";
-          }
+          // Derive dynamic difficulty level and complexity score
+          const diffRating = calculateDrillDifficulty(lesson, module);
+          const itemDifficulty = diffRating.level;
 
           // Strip Markdown formatting for clean description preview
           const cleanDesc = lesson.contentMd
@@ -106,6 +105,7 @@ export function LessonDrillSearch({
             testsCount: lesson.tests?.length ?? 0,
             track,
             module,
+            lesson,
             difficulty: itemDifficulty,
             isCapstone: !!module.isCapstone,
             isCompleted: !!profile.completed[lesson.id],
@@ -453,19 +453,9 @@ export function LessonDrillSearch({
                 <div>
                   {/* Top Badges */}
                   <div className="flex items-center justify-between gap-1.5 mb-2">
-                    <div className="flex items-center gap-1.5">
-                      {/* Difficulty Badge */}
-                      <span
-                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                          item.difficulty === "beginner"
-                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                            : item.difficulty === "intermediate"
-                              ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
-                              : "bg-purple-500/15 text-purple-400 border border-purple-500/30"
-                        }`}
-                      >
-                        {item.difficulty}
-                      </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {/* Difficulty Badge with Complexity Score */}
+                      <DifficultyBadge lesson={item.lesson} module={item.module} showScore={true} />
 
                       {/* Capstone badge */}
                       {item.isCapstone && (
@@ -490,9 +480,12 @@ export function LessonDrillSearch({
                   </div>
 
                   {/* Track & Module Context Breadcrumb */}
-                  <p className="font-mono text-[11px] text-muted-foreground line-clamp-1">
-                    {item.track.title} · Mod {item.module.order}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] text-muted-foreground line-clamp-1">
+                      {item.track.title} · Mod {item.module.order}
+                    </p>
+                    <EstimatedReadingTimeBadge content={item.lesson.contentMd} />
+                  </div>
 
                   {/* Title */}
                   <h4 className="mt-1 font-display text-base font-bold text-foreground line-clamp-1 group-hover:text-primary">

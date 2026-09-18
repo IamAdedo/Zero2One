@@ -11,9 +11,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChartNoAxesCombined, Flame, LogIn, LogOut, PanelLeft, Trophy, UserRound } from "lucide-react";
+import {
+  ChartNoAxesCombined,
+  Flame,
+  LogIn,
+  LogOut,
+  PanelLeft,
+  Trophy,
+  UserRound,
+} from "lucide-react";
 import { GlobalSearch } from "@/components/search";
 import { useSidebarNav } from "@/components/navigation";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export function HeaderNav() {
   const { state, signOut } = useAuth();
@@ -26,8 +35,8 @@ export function HeaderNav() {
   const isStaff = isSuperAdmin || isAdmin || roles.includes("teacher");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <header className="sticky top-0 z-50 h-16 border-b border-border bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -39,46 +48,46 @@ export function HeaderNav() {
             <PanelLeft className="size-4" />
           </button>
           <Link to="/" className="flex items-center gap-3 no-underline">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 512 512"
-            className="size-8 text-cyan-400"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="cyan-glow" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#22d3ee" />
-                <stop offset="100%" stopColor="#3b82f6" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M236 216l40 40-40 40"
-              fill="none"
-              stroke="url(#cyan-glow)"
-              strokeWidth="20"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M340 180l28-24v200"
-              fill="none"
-              stroke="url(#cyan-glow)"
-              strokeWidth="32"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <line
-              x1="320"
-              y1="356"
-              x2="416"
-              y2="356"
-              stroke="url(#cyan-glow)"
-              strokeWidth="28"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span className="font-display text-lg font-bold">Zero2One</span>
-        </Link>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 512 512"
+              className="size-8 text-cyan-400"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="cyan-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#22d3ee" />
+                  <stop offset="100%" stopColor="#3b82f6" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M236 216l40 40-40 40"
+                fill="none"
+                stroke="url(#cyan-glow)"
+                strokeWidth="20"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M340 180l28-24v200"
+                fill="none"
+                stroke="url(#cyan-glow)"
+                strokeWidth="32"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <line
+                x1="320"
+                y1="356"
+                x2="416"
+                y2="356"
+                stroke="url(#cyan-glow)"
+                strokeWidth="28"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="font-display text-lg font-bold">Zero2One</span>
+          </Link>
         </div>
 
         <nav className="hidden space-x-8 text-sm font-medium text-muted-foreground md:flex">
@@ -113,6 +122,7 @@ export function HeaderNav() {
           <div className="hidden md:block">
             <GlobalSearch />
           </div>
+          <ThemeToggle />
           {state.loading ? (
             <div className="h-8 w-8 animate-pulse rounded-full bg-muted" />
           ) : state.user ? (

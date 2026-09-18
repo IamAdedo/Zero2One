@@ -12,11 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { tracks, type Track } from "@/data/curriculum";
-import {
-  calculateCareerTracksSummary,
-  calculateTrackProgress,
-  useProfile,
-} from "@/lib/progress";
+import { calculateCareerTracksSummary, calculateTrackProgress, useProfile } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import {
   ActiveTrackCockpit,
@@ -190,7 +186,8 @@ function CareerTrackDashboardPage() {
               Career Tracks & Skill Modules
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Comprehensive role-based paths with real-time test verification, skill module progress bars, and mastery status indicators.
+              Comprehensive role-based paths with real-time test verification, skill module progress
+              bars, and mastery status indicators.
             </p>
           </div>
           <CareerTrackModuleGrid />

@@ -31,7 +31,7 @@ import { AnimatedTrackProgressBar } from "./AnimatedTrackProgressBar";
 type CategoryFilter = "ALL" | "frontend" | "backend" | "fullstack" | "ai_vibe" | "systems";
 
 export function getTrackRoleCategory(
-  track: Track
+  track: Track,
 ): "Frontend" | "Backend" | "Fullstack" | "AI & Vibe" | "Systems" {
   if (track.id === "t4" || track.id === "t8" || track.type === "role_frontend") return "Frontend";
   if (track.id === "t1" || track.id === "t3" || track.type === "role_fullstack") return "Fullstack";
@@ -105,11 +105,31 @@ export function CareerTrackModuleGrid() {
           {(
             [
               { key: "ALL", label: "All Tracks", count: tracks.length },
-              { key: "frontend", label: "Frontend", count: tracks.filter((t) => matchesCategory(t, "frontend")).length },
-              { key: "backend", label: "Backend", count: tracks.filter((t) => matchesCategory(t, "backend")).length },
-              { key: "fullstack", label: "Fullstack", count: tracks.filter((t) => matchesCategory(t, "fullstack")).length },
-              { key: "ai_vibe", label: "AI & Vibe", count: tracks.filter((t) => matchesCategory(t, "ai_vibe")).length },
-              { key: "systems", label: "Systems", count: tracks.filter((t) => matchesCategory(t, "systems")).length },
+              {
+                key: "frontend",
+                label: "Frontend",
+                count: tracks.filter((t) => matchesCategory(t, "frontend")).length,
+              },
+              {
+                key: "backend",
+                label: "Backend",
+                count: tracks.filter((t) => matchesCategory(t, "backend")).length,
+              },
+              {
+                key: "fullstack",
+                label: "Fullstack",
+                count: tracks.filter((t) => matchesCategory(t, "fullstack")).length,
+              },
+              {
+                key: "ai_vibe",
+                label: "AI & Vibe",
+                count: tracks.filter((t) => matchesCategory(t, "ai_vibe")).length,
+              },
+              {
+                key: "systems",
+                label: "Systems",
+                count: tracks.filter((t) => matchesCategory(t, "systems")).length,
+              },
             ] as const
           ).map((tab) => (
             <button
@@ -220,7 +240,8 @@ export function CareerTrackModuleGrid() {
                       Track Progress
                     </span>
                     <span className="font-bold text-foreground">
-                      {progress.completedLessons} / {progress.totalLessons} lessons ({progress.percentage}%)
+                      {progress.completedLessons} / {progress.totalLessons} lessons (
+                      {progress.percentage}%)
                     </span>
                   </div>
                   <AnimatedTrackProgressBar
@@ -247,7 +268,7 @@ export function CareerTrackModuleGrid() {
                       const moduleLessons = getLessons(mod.id);
                       const totalInModule = moduleLessons.length;
                       const completedInModule = moduleLessons.filter(
-                        (l) => profile.completed[l.id]
+                        (l) => profile.completed[l.id],
                       ).length;
                       const modulePercent =
                         totalInModule > 0
@@ -257,9 +278,8 @@ export function CareerTrackModuleGrid() {
                       const isInProgress = completedInModule > 0 && !isMastered;
 
                       // Find next uncompleted lesson in this module
-                      const firstIncompleteLesson = moduleLessons.find(
-                        (l) => !profile.completed[l.id]
-                      ) || moduleLessons[0];
+                      const firstIncompleteLesson =
+                        moduleLessons.find((l) => !profile.completed[l.id]) || moduleLessons[0];
 
                       return (
                         <div

@@ -56,24 +56,125 @@ function tokenizeCode(code: string, language: string = "python"): Token[] {
   const tokens: Token[] = [];
 
   const pythonKeywords = new Set([
-    "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
-    "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in",
-    "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
-    "with", "yield", "True", "False", "None"
+    "and",
+    "as",
+    "assert",
+    "async",
+    "await",
+    "break",
+    "class",
+    "continue",
+    "def",
+    "del",
+    "elif",
+    "else",
+    "except",
+    "finally",
+    "for",
+    "from",
+    "global",
+    "if",
+    "import",
+    "in",
+    "is",
+    "lambda",
+    "nonlocal",
+    "not",
+    "or",
+    "pass",
+    "raise",
+    "return",
+    "try",
+    "while",
+    "with",
+    "yield",
+    "True",
+    "False",
+    "None",
   ]);
 
   const jsKeywords = new Set([
-    "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete",
-    "do", "else", "export", "extends", "finally", "for", "function", "if", "import", "in",
-    "instanceof", "new", "return", "super", "switch", "this", "throw", "try", "typeof", "var",
-    "void", "while", "with", "yield", "let", "static", "enum", "await", "async", "true", "false",
-    "null", "undefined", "type", "interface", "implements", "package", "public", "private", "protected"
+    "break",
+    "case",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "debugger",
+    "default",
+    "delete",
+    "do",
+    "else",
+    "export",
+    "extends",
+    "finally",
+    "for",
+    "function",
+    "if",
+    "import",
+    "in",
+    "instanceof",
+    "new",
+    "return",
+    "super",
+    "switch",
+    "this",
+    "throw",
+    "try",
+    "typeof",
+    "var",
+    "void",
+    "while",
+    "with",
+    "yield",
+    "let",
+    "static",
+    "enum",
+    "await",
+    "async",
+    "true",
+    "false",
+    "null",
+    "undefined",
+    "type",
+    "interface",
+    "implements",
+    "package",
+    "public",
+    "private",
+    "protected",
   ]);
 
   const goKeywords = new Set([
-    "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough",
-    "for", "func", "go", "goto", "if", "import", "interface", "map", "package", "range",
-    "return", "select", "struct", "switch", "type", "var", "true", "false", "nil", "iota"
+    "break",
+    "case",
+    "chan",
+    "const",
+    "continue",
+    "default",
+    "defer",
+    "else",
+    "fallthrough",
+    "for",
+    "func",
+    "go",
+    "goto",
+    "if",
+    "import",
+    "interface",
+    "map",
+    "package",
+    "range",
+    "return",
+    "select",
+    "struct",
+    "switch",
+    "type",
+    "var",
+    "true",
+    "false",
+    "nil",
+    "iota",
   ]);
 
   const keywords =
@@ -84,20 +185,89 @@ function tokenizeCode(code: string, language: string = "python"): Token[] {
         : pythonKeywords;
 
   const pythonBuiltins = new Set([
-    "print", "len", "range", "int", "str", "float", "bool", "list", "dict", "set", "tuple",
-    "sum", "min", "max", "enumerate", "zip", "map", "filter", "sorted", "reversed", "open",
-    "isinstance", "issubclass", "hasattr", "getattr", "setattr", "any", "all", "abs", "round"
+    "print",
+    "len",
+    "range",
+    "int",
+    "str",
+    "float",
+    "bool",
+    "list",
+    "dict",
+    "set",
+    "tuple",
+    "sum",
+    "min",
+    "max",
+    "enumerate",
+    "zip",
+    "map",
+    "filter",
+    "sorted",
+    "reversed",
+    "open",
+    "isinstance",
+    "issubclass",
+    "hasattr",
+    "getattr",
+    "setattr",
+    "any",
+    "all",
+    "abs",
+    "round",
   ]);
 
   const jsBuiltins = new Set([
-    "console", "log", "warn", "error", "info", "Math", "JSON", "Promise", "Array", "Object",
-    "String", "Number", "Boolean", "Date", "RegExp", "Map", "Set", "fetch", "document", "window"
+    "console",
+    "log",
+    "warn",
+    "error",
+    "info",
+    "Math",
+    "JSON",
+    "Promise",
+    "Array",
+    "Object",
+    "String",
+    "Number",
+    "Boolean",
+    "Date",
+    "RegExp",
+    "Map",
+    "Set",
+    "fetch",
+    "document",
+    "window",
   ]);
 
   const goBuiltins = new Set([
-    "append", "cap", "close", "complex", "copy", "delete", "imag", "len", "make", "new",
-    "panic", "print", "println", "real", "recover", "fmt", "Println", "Printf", "Sprintf",
-    "string", "int", "int64", "float64", "bool", "byte", "rune", "error"
+    "append",
+    "cap",
+    "close",
+    "complex",
+    "copy",
+    "delete",
+    "imag",
+    "len",
+    "make",
+    "new",
+    "panic",
+    "print",
+    "println",
+    "real",
+    "recover",
+    "fmt",
+    "Println",
+    "Printf",
+    "Sprintf",
+    "string",
+    "int",
+    "int64",
+    "float64",
+    "bool",
+    "byte",
+    "rune",
+    "error",
   ]);
 
   const builtins =
@@ -114,7 +284,10 @@ function tokenizeCode(code: string, language: string = "python"): Token[] {
     const char = code[i];
 
     // Python comment (#)
-    if (char === "#" && (lang === "python" || lang === "py" || lang === "bash" || lang === "shell")) {
+    if (
+      char === "#" &&
+      (lang === "python" || lang === "py" || lang === "bash" || lang === "shell")
+    ) {
       let comment = "";
       while (i < len && code[i] !== "\n") {
         comment += code[i];
@@ -161,7 +334,10 @@ function tokenizeCode(code: string, language: string = "python"): Token[] {
       const quote = char + char + char;
       let str = quote;
       i += 3;
-      while (i < len && !(code[i] === char && i + 2 < len && code[i + 1] === char && code[i + 2] === char)) {
+      while (
+        i < len &&
+        !(code[i] === char && i + 2 < len && code[i + 1] === char && code[i + 2] === char)
+      ) {
         str += code[i];
         i++;
       }
@@ -517,7 +693,10 @@ export function InteractiveCodeEditor({
       </div>
 
       {/* Main Editor Body: Line Numbers + Code Layers */}
-      <div className="relative flex-1 flex overflow-hidden bg-[#1e1e1e]" style={{ minHeight, maxHeight }}>
+      <div
+        className="relative flex-1 flex overflow-hidden bg-[#1e1e1e]"
+        style={{ minHeight, maxHeight }}
+      >
         {/* Line Numbers Gutter */}
         {showLineNumbers && (
           <div
@@ -613,7 +792,13 @@ export function InteractiveCodeEditor({
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="hidden sm:inline">Press <kbd className="rounded bg-zinc-800 px-1 py-0.5 text-zinc-300 border border-zinc-700">Ctrl+Enter</kbd> to execute</span>
+          <span className="hidden sm:inline">
+            Press{" "}
+            <kbd className="rounded bg-zinc-800 px-1 py-0.5 text-zinc-300 border border-zinc-700">
+              Ctrl+Enter
+            </kbd>{" "}
+            to execute
+          </span>
           <span>Spaces: 2</span>
         </div>
       </div>

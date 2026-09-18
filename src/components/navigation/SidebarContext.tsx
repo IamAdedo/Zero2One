@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  type ReactNode,
+} from "react";
 
 interface SidebarContextValue {
   isOpen: boolean;
@@ -13,16 +20,19 @@ const SidebarContext = createContext<SidebarContextValue | null>(null);
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isPinned, setIsPinned] = useState(false);
+  const [isPinned, setIsPinned] = useState(true);
 
-  // Load pinned state from localStorage on mount
+  // Load pinned state from localStorage on mount (defaults to true on desktop)
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
         const saved = localStorage.getItem("zero2one_sidebar_pinned");
-        if (saved === "true") {
-          setIsPinned(true);
-          setIsOpen(true);
+        if (saved !== null) {
+          setIsPinned(saved === "true");
+        } else {
+          // Default to pinned on desktop viewports
+          const isDesktop = window.innerWidth >= 1024;
+          setIsPinned(isDesktop);
         }
       } catch {
         // ignore localStorage access errors

@@ -183,12 +183,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "From zero knowledge to professional systems engineering: seven tracks, in-browser execution and hidden-specification grading.",
+          "Zero2One is a test-driven developer academy featuring interactive in-browser coding, dual-phase lessons and drills, and role-based career tracks.",
       },
       { property: "og:title", content: "Zero2One — Test-Driven Engineering Academy" },
       {
         property: "og:description",
-        content: "Seven engineering tracks graded against hidden specifications.",
+        content:
+          "Zero2One is a test-driven developer academy featuring interactive in-browser coding, dual-phase lessons and drills, and role-based career tracks.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -247,7 +248,7 @@ function RootComponent() {
           <SidebarProvider>
             <GlobalShortcutsProvider>
               {!hideLayout && <HeaderNav />}
-              <div className="flex min-h-[calc(100vh-3.5rem)] w-full flex-1 relative">
+              <div className="flex min-h-[calc(100vh-4rem)] w-full flex-1 relative">
                 {!hideLayout && <PersistentSidebar />}
                 <main id="main-app-viewport" className="flex-1 min-w-0 flex flex-col">
                   <Outlet />

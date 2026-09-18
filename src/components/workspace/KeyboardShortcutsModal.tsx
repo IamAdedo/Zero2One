@@ -31,6 +31,11 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
         note: "or Ctrl + Enter",
       },
       {
+        description: "Toggle Editor & Terminal Views",
+        keys: ["⌘ / Ctrl", "`"],
+        note: "or Ctrl + J",
+      },
+      {
         description: "Format Code",
         keys: ["⌥", "⇧", "F"],
         note: "or Alt + Shift + F",

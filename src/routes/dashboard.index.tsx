@@ -25,7 +25,11 @@ import { VisualBadge } from "@/components/milestones/VisualBadge";
 import { getMilestoneById } from "@/lib/milestones";
 import { ActivityCalendarHeatmap } from "@/components/analytics";
 import { GlobalLeaderboard } from "@/components/leaderboard";
-import { UserDashboardCharts, CareerTrackProgressCards } from "@/components/dashboard";
+import {
+  UserDashboardCharts,
+  CareerTrackProgressCards,
+  HeaderStreakCounter,
+} from "@/components/dashboard";
 import { TrackModuleProgressTracker } from "@/components/progress";
 import { LessonDrillSearch } from "@/components/search";
 import { DailyStreakCounter } from "@/components/gamification/DailyStreakCounter";
@@ -109,6 +113,9 @@ function ProgressDashboardPage() {
           onSelectActiveTrack={(trackId) => setActiveTrack(trackId)}
           className="mb-8"
         />
+
+        {/* DASHBOARD HEADER VISUAL STREAK COUNTER */}
+        <HeaderStreakCounter className="mb-8" />
 
         {/* HEADER STATS */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">

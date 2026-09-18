@@ -1,10 +1,10 @@
-﻿import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Code2, FlaskConical, Flame, Play, Trophy, Zap } from "lucide-react";
 import { tracks } from "@/data/curriculum";
 import { courses } from "@/data/courses";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { HeroTerminal } from "@/components/landing/HeroTerminal";
+import { TestDrivenHero } from "@/components/landing/TestDrivenHero";
 import { LearningPedagogy } from "@/components/landing/LearningPedagogy";
 import { CatalogExplorer } from "@/components/landing/CatalogExplorer";
 import { GamificationBanners } from "@/components/landing/GamificationBanners";
@@ -65,33 +65,8 @@ function Home() {
   return (
     <div className="min-h-screen bg-background">
       <main>
-        {/* HERO */}
-        <section className="mx-auto max-w-7xl px-6 pt-20 pb-16 text-center">
-          <p className="font-mono text-xs tracking-[0.3em] text-accent uppercase">
-            zero knowledge ? shipping engineer
-          </p>
-          <h1 className="mx-auto mt-5 max-w-3xl text-5xl leading-[1.05] font-bold text-balance md:text-6xl">
-            Learn to code by <span className="text-signal">actually coding.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            Zero2One is a browser-native platform that teaches technology through structured
-            lessons, hands-on drills, and automated testing — turning practice into real, visible
-            progress.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Button asChild size="lg">
-              <Link to="/tracks/$slug" params={{ slug: "go-react-fullstack" }}>
-                Start Track 01 <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to="/courses">Browse Micro-Courses</Link>
-            </Button>
-          </div>
-          <div className="mt-12">
-            <HeroTerminal />
-          </div>
-        </section>
+        {/* TEST-DRIVEN HIGH-IMPACT HERO */}
+        <TestDrivenHero />
 
         {/* HOW IT WORKS */}
         <section id="how" className="border-t border-border bg-muted/40 py-20">

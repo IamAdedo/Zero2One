@@ -68,7 +68,7 @@ interface SolutionExplanation {
 function deriveSolutionExplanation(
   lesson: Lesson,
   module: Module,
-  submittedCode: string
+  submittedCode: string,
 ): SolutionExplanation {
   const lang = lesson.language.toLowerCase();
   const isPython = lang === "python" || lang === "py";
@@ -80,14 +80,36 @@ function deriveSolutionExplanation(
     let intent = "Validates the primary functional contract against the expected specification.";
     const lowerName = test.name.toLowerCase();
 
-    if (lowerName.includes("empty") || lowerName.includes("zero") || lowerName.includes("null") || lowerName.includes("none")) {
-      intent = "Guards against boundary conditions and edge-case inputs without raising runtime exceptions.";
-    } else if (lowerName.includes("error") || lowerName.includes("invalid") || lowerName.includes("negative") || lowerName.includes("exception")) {
-      intent = "Ensures correct error handling, exception raising, or boundary validation semantics.";
-    } else if (lowerName.includes("large") || lowerName.includes("scale") || lowerName.includes("multiple")) {
-      intent = "Tests algorithmic scalability and verifies correctness across varying input collection sizes.";
-    } else if (lowerName.includes("type") || lowerName.includes("signature") || lowerName.includes("instance")) {
-      intent = "Verifies strong type consistency, class instantiation, or strict return type contracts.";
+    if (
+      lowerName.includes("empty") ||
+      lowerName.includes("zero") ||
+      lowerName.includes("null") ||
+      lowerName.includes("none")
+    ) {
+      intent =
+        "Guards against boundary conditions and edge-case inputs without raising runtime exceptions.";
+    } else if (
+      lowerName.includes("error") ||
+      lowerName.includes("invalid") ||
+      lowerName.includes("negative") ||
+      lowerName.includes("exception")
+    ) {
+      intent =
+        "Ensures correct error handling, exception raising, or boundary validation semantics.";
+    } else if (
+      lowerName.includes("large") ||
+      lowerName.includes("scale") ||
+      lowerName.includes("multiple")
+    ) {
+      intent =
+        "Tests algorithmic scalability and verifies correctness across varying input collection sizes.";
+    } else if (
+      lowerName.includes("type") ||
+      lowerName.includes("signature") ||
+      lowerName.includes("instance")
+    ) {
+      intent =
+        "Verifies strong type consistency, class instantiation, or strict return type contracts.";
     } else {
       intent = `Verifies assertion condition ${index + 1}: ensures deterministic output across typical production inputs.`;
     }
@@ -113,12 +135,14 @@ function deriveSolutionExplanation(
   if (isPython) {
     algorithmicStrategy = `The Python implementation leverages idiomatic standard library mechanisms, utilizing concise expression syntax, strict duck-typing/type annotations, and clean exception handling.`;
     mentalModel = `In Python, data flows through native primitives (lists, dicts, tuples). Clean separation between data parsing and output return ensures minimal overhead and predictable memory references.`;
-    timeComplexity = "O(n) time complexity where n is the sequence length; optimized for CPython bytecode execution.";
+    timeComplexity =
+      "O(n) time complexity where n is the sequence length; optimized for CPython bytecode execution.";
     spaceComplexity = "O(1) auxiliary overhead beyond the returned data structure.";
   } else if (isGo) {
     algorithmicStrategy = `The Go implementation adheres to Go's core philosophy: explicit error handling, minimal memory allocations, and strong static typing without unnecessary abstractions.`;
     mentalModel = `In Go, values and pointers govern memory locality. By passing value types or calibrated slices, the runtime avoids escape-to-heap penalties and guarantees concurrency safety.`;
-    timeComplexity = "O(n) deterministic pass over input parameters with zero redundant allocations.";
+    timeComplexity =
+      "O(n) deterministic pass over input parameters with zero redundant allocations.";
     spaceComplexity = "O(1) stack-allocated local memory.";
   } else if (isTS) {
     algorithmicStrategy = `The TypeScript solution enforces compile-time type safety with immutability patterns, ensuring zero runtime undefined property lookups.`;
@@ -278,9 +302,7 @@ export function PostSubmissionFeedbackModal({
                 <Zap className="size-3.5 text-amber-400" />
                 <span>XP Earned</span>
               </div>
-              <p className="mt-1 font-mono text-base font-bold text-foreground">
-                +{xpEarned} XP
-              </p>
+              <p className="mt-1 font-mono text-base font-bold text-foreground">+{xpEarned} XP</p>
             </div>
 
             <div className="rounded-xl border border-border/60 bg-background/60 p-2.5">
@@ -288,9 +310,7 @@ export function PostSubmissionFeedbackModal({
                 <Flame className="size-3.5 text-orange-400" />
                 <span>Streak</span>
               </div>
-              <p className="mt-1 font-mono text-base font-bold text-orange-400">
-                {streak} Days
-              </p>
+              <p className="mt-1 font-mono text-base font-bold text-orange-400">{streak} Days</p>
             </div>
 
             <div className="rounded-xl border border-border/60 bg-background/60 p-2.5">
@@ -367,7 +387,9 @@ export function PostSubmissionFeedbackModal({
                 <div className="rounded-xl border border-border/70 bg-card/40 p-3 flex items-start gap-2.5">
                   <Cpu className="size-4 text-primary shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-mono text-xs font-semibold text-foreground">Time Complexity</h4>
+                    <h4 className="font-mono text-xs font-semibold text-foreground">
+                      Time Complexity
+                    </h4>
                     <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
                       {explanation.timeComplexity}
                     </p>
@@ -377,7 +399,9 @@ export function PostSubmissionFeedbackModal({
                 <div className="rounded-xl border border-border/70 bg-card/40 p-3 flex items-start gap-2.5">
                   <Layers className="size-4 text-cyan-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-mono text-xs font-semibold text-foreground">Space Complexity</h4>
+                    <h4 className="font-mono text-xs font-semibold text-foreground">
+                      Space Complexity
+                    </h4>
                     <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
                       {explanation.spaceComplexity}
                     </p>
@@ -474,7 +498,8 @@ export function PostSubmissionFeedbackModal({
                   <span>Common Traps to Avoid</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  When engineering solutions for this class of problems, watch out for these recurring pitfalls:
+                  When engineering solutions for this class of problems, watch out for these
+                  recurring pitfalls:
                 </p>
               </div>
 
@@ -487,9 +512,7 @@ export function PostSubmissionFeedbackModal({
                     <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500/10 font-mono text-[11px] font-bold text-amber-400 border border-amber-500/30">
                       {idx + 1}
                     </span>
-                    <p className="text-muted-foreground leading-relaxed text-xs">
-                      {pitfall}
-                    </p>
+                    <p className="text-muted-foreground leading-relaxed text-xs">{pitfall}</p>
                   </div>
                 ))}
               </div>

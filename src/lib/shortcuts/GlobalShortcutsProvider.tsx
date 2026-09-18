@@ -9,6 +9,7 @@ interface GlobalShortcutsContextType {
   openShortcutsModal: () => void;
   closeShortcutsModal: () => void;
   registerDrillSubmitHandler: (handler: () => void) => () => void;
+  registerToggleTerminalHandler: (handler: () => void) => () => void;
 }
 
 const GlobalShortcutsContext = createContext<GlobalShortcutsContextType | null>(null);
@@ -20,6 +21,7 @@ export function useGlobalShortcuts(): GlobalShortcutsContextType | null {
 export function GlobalShortcutsProvider({ children }: { children: React.ReactNode }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const drillSubmitHandlerRef = useRef<(() => void) | null>(null);
+  const toggleTerminalHandlerRef = useRef<(() => void) | null>(null);
   const router = useRouter();
   const location = useLocation();
   const { profile } = useProfile();
@@ -33,6 +35,15 @@ export function GlobalShortcutsProvider({ children }: { children: React.ReactNod
     };
   }, []);
 
+  const registerToggleTerminalHandler = useCallback((handler: () => void) => {
+    toggleTerminalHandlerRef.current = handler;
+    return () => {
+      if (toggleTerminalHandlerRef.current === handler) {
+        toggleTerminalHandlerRef.current = null;
+      }
+    };
+  }, []);
+
   const openShortcutsModal = useCallback(() => setIsModalOpen(true), []);
   const closeShortcutsModal = useCallback(() => setIsModalOpen(false), []);
 
@@ -40,9 +51,7 @@ export function GlobalShortcutsProvider({ children }: { children: React.ReactNod
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const isEditable =
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA" ||
-        target?.isContentEditable;
+        target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
 
       // 1. GLOBAL SHORTCUT: Ctrl+Enter or Cmd+Enter -> Submit Drill Solution
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -56,7 +65,7 @@ export function GlobalShortcutsProvider({ children }: { children: React.ReactNod
 
         // Also dispatch a custom window event for any listening sub-components
         const dispatched = window.dispatchEvent(
-          new CustomEvent("zero2one:submit-drill", { cancelable: true })
+          new CustomEvent("zero2one:submit-drill", { cancelable: true }),
         );
 
         // If not in a drill page, inform the user
@@ -82,7 +91,23 @@ export function GlobalShortcutsProvider({ children }: { children: React.ReactNod
         return;
       }
 
-      // 2. Alt + D -> Navigate to Dashboard
+      // 2. GLOBAL SHORTCUT: Ctrl+` or Ctrl+J or Alt+` -> Toggle Editor and Terminal View
+      if (
+        ((e.ctrlKey || e.metaKey) &&
+          (e.key === "`" || e.key === "~" || e.key === "j" || e.key === "J")) ||
+        (e.altKey && (e.key === "`" || e.key === "~"))
+      ) {
+        e.preventDefault();
+        if (toggleTerminalHandlerRef.current) {
+          toggleTerminalHandlerRef.current();
+          return;
+        }
+
+        window.dispatchEvent(new CustomEvent("zero2one:toggle-terminal-view"));
+        return;
+      }
+
+      // 3. Alt + D -> Navigate to Dashboard
       if (e.altKey && (e.key === "d" || e.key === "D")) {
         e.preventDefault();
         router.navigate({ to: "/dashboard" });
@@ -136,6 +161,7 @@ export function GlobalShortcutsProvider({ children }: { children: React.ReactNod
         openShortcutsModal,
         closeShortcutsModal,
         registerDrillSubmitHandler,
+        registerToggleTerminalHandler,
       }}
     >
       {children}

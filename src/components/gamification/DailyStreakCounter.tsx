@@ -264,7 +264,10 @@ export function DailyStreakCounter({ variant = "card", className = "" }: DailySt
             ariaLabel={`Streak progress toward ${milestone.reward}`}
           />
           <div className="flex items-center justify-between text-[11px] text-muted-foreground font-mono">
-            <span>{milestone.daysRemaining} consecutive day{milestone.daysRemaining === 1 ? "" : "s"} to unlock</span>
+            <span>
+              {milestone.daysRemaining} consecutive day{milestone.daysRemaining === 1 ? "" : "s"} to
+              unlock
+            </span>
             <span>{milestone.progressPct}% completed</span>
           </div>
         </div>

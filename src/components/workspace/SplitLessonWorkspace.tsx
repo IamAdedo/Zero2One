@@ -156,9 +156,12 @@ export function SplitLessonWorkspace({
         // Trigger toast notifications for any newly unlocked milestones
         if (passResult.newlyUnlockedMilestones && passResult.newlyUnlockedMilestones.length > 0) {
           passResult.newlyUnlockedMilestones.forEach((milestone, idx) => {
-            setTimeout(() => {
-              notifyMilestoneUnlocked(milestone);
-            }, 800 + idx * 600);
+            setTimeout(
+              () => {
+                notifyMilestoneUnlocked(milestone);
+              },
+              800 + idx * 600,
+            );
           });
         }
 

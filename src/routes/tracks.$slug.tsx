@@ -27,6 +27,7 @@ import { getTrackMasteryBadges, getMilestoneProgress } from "@/lib/milestones";
 import { TrackRadialProficiency } from "@/components/tracks/TrackRadialProficiency";
 import { AnimatedTrackProgressBar } from "@/components/tracks/AnimatedTrackProgressBar";
 import { DailyStreakCounter } from "@/components/gamification/DailyStreakCounter";
+import { DifficultyBadge, EstimatedReadingTimeBadge } from "@/components/drills";
 
 export const Route = createFileRoute("/tracks/$slug")({
   loader: ({ params }) => {
@@ -419,9 +420,10 @@ function TrackPage() {
                     {String(m.order).padStart(2, "0")}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-2 font-medium">
-                      {m.title}
-                      {m.isCapstone && <Trophy className="size-4 text-accent" />}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-medium text-foreground">{m.title}</p>
+                      <DifficultyBadge module={m} lesson={moduleLessons[0]} />
+                      {m.isCapstone && <Trophy className="size-4 text-amber-400" />}
                       {m.isDrill && <Target className="size-4 text-destructive" />}
                       {moduleProgress === 100 && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20 font-mono">
@@ -429,8 +431,13 @@ function TrackPage() {
                           Mastered
                         </span>
                       )}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">{m.description}</p>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mt-0.5">
+                      <p className="truncate text-xs text-muted-foreground">{m.description}</p>
+                      {moduleLessons[0]?.contentMd && (
+                        <EstimatedReadingTimeBadge content={moduleLessons[0].contentMd} />
+                      )}
+                    </div>
                     {moduleLessons.length > 0 && (
                       <div className="mt-2 flex items-center gap-2">
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
