@@ -13,6 +13,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   ChartNoAxesCombined,
+  Code2,
   Flame,
   LogIn,
   LogOut,
@@ -97,6 +98,9 @@ export function HeaderNav() {
           <Link to="/courses" className="hover:text-primary transition-colors">
             Courses
           </Link>
+          <Link to="/snippet-tester" className="hover:text-primary transition-colors">
+            Snippet Tester
+          </Link>
           <Link to="/dashboard" className="hover:text-primary transition-colors">
             Dashboard
           </Link>
@@ -161,6 +165,12 @@ export function HeaderNav() {
                     <Link to="/dashboard" className="cursor-pointer">
                       <ChartNoAxesCombined className="mr-2 size-4" />
                       Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/snippet-tester" className="cursor-pointer">
+                      <Code2 className="mr-2 size-4 text-cyan-400" />
+                      Snippet Tester
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

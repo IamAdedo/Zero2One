@@ -6,6 +6,7 @@ import {
   BookOpen,
   ChartNoAxesCombined,
   CheckCircle2,
+  Code2,
   Compass,
   Flame,
   Home,
@@ -336,6 +337,15 @@ function ProgressDashboardPage() {
             <div className="surface-panel rounded-2xl border border-border bg-card p-6">
               <h2 className="font-display text-xl font-semibold">Quick actions</h2>
               <div className="mt-4 space-y-3">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full justify-start border-cyan-500/30 hover:border-cyan-500/50 hover:bg-cyan-500/5 text-foreground"
+                >
+                  <Link to="/snippet-tester">
+                    Snippet Tester (CodeMirror) <Code2 className="size-3.5 ml-auto text-cyan-400" />
+                  </Link>
+                </Button>
                 <Button asChild variant="outline" className="w-full justify-start">
                   <Link to="/tracks">
                     Continue track <Target className="size-3.5" />

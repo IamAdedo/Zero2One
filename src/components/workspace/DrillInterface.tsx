@@ -39,6 +39,7 @@ import {
 import { getLessons, type Lesson, type Module } from "@/data/curriculum";
 import { KeyboardShortcutsModal } from "@/components/workspace/KeyboardShortcutsModal";
 import { InteractiveCodeEditor } from "@/components/workspace/InteractiveCodeEditor";
+import { CodeMirrorEditor } from "@/components/workspace/CodeMirrorEditor";
 import { PostSubmissionFeedbackModal } from "@/components/workspace/PostSubmissionFeedbackModal";
 import { DifficultyBadge, EstimatedReadingTimeBadge } from "@/components/drills";
 import { useGlobalShortcuts } from "@/lib/shortcuts/GlobalShortcutsProvider";
@@ -65,7 +66,9 @@ export function DrillInterface({
   const [attempts, setAttempts] = useState(0);
   const [showHints, setShowHints] = useState(false);
   const [activeConsoleTab, setActiveConsoleTab] = useState<"results" | "output">("results");
-  const [editorEngine, setEditorEngine] = useState<"interactive" | "monaco">("interactive");
+  const [editorEngine, setEditorEngine] = useState<"interactive" | "codemirror" | "monaco">(
+    "codemirror",
+  );
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [lastPassDetails, setLastPassDetails] = useState<{
     xpEarned: number;
@@ -495,6 +498,17 @@ export function DrillInterface({
                     {/* Editor Engine Toggle */}
                     <div className="ml-2 hidden sm:flex items-center rounded-md bg-zinc-900/80 p-0.5 border border-zinc-800 text-[11px] font-mono">
                       <button
+                        onClick={() => setEditorEngine("codemirror")}
+                        className={`px-2 py-0.5 rounded transition cursor-pointer ${
+                          editorEngine === "codemirror"
+                            ? "bg-primary text-primary-foreground font-semibold"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                        title="CodeMirror 6 editor with syntax highlighting"
+                      >
+                        CodeMirror
+                      </button>
+                      <button
                         onClick={() => setEditorEngine("interactive")}
                         className={`px-2 py-0.5 rounded transition cursor-pointer ${
                           editorEngine === "interactive"
@@ -562,9 +576,24 @@ export function DrillInterface({
                   </div>
                 </div>
 
-                {/* Code Editor Canvas: Interactive Syntax Editor or Monaco */}
+                {/* Code Editor Canvas: CodeMirror, Interactive Syntax Editor, or Monaco */}
                 <div className="flex-1 overflow-hidden">
-                  {editorEngine === "interactive" ? (
+                  {editorEngine === "codemirror" ? (
+                    <CodeMirrorEditor
+                      value={code}
+                      onChange={(val) => setCode(val)}
+                      language={
+                        lesson.language === "python"
+                          ? "python"
+                          : lesson.language === "typescript"
+                            ? "typescript"
+                            : "javascript"
+                      }
+                      height="100%"
+                      onRun={handleRun}
+                      className="h-full border-0 rounded-none shadow-none"
+                    />
+                  ) : editorEngine === "interactive" ? (
                     <InteractiveCodeEditor
                       value={code}
                       onChange={(val) => setCode(val)}

@@ -127,9 +127,39 @@ export function GlobalSearch() {
         <CommandInput placeholder="Search coding drills, career tracks, modules, or languages..." />
         <CommandList className="max-h-[380px]">
           <CommandEmpty>
-            No results found. Try searching for &quot;Python&quot;, &quot;Go&quot;, or
-            &quot;API&quot;.
+            No results found. Try searching for &quot;Python&quot;, &quot;Go&quot;,
+            &quot;Snippet&quot;, or &quot;API&quot;.
           </CommandEmpty>
+
+          <CommandGroup heading="Workspaces & Developer Tools">
+            <CommandItem
+              onSelect={() => handleSelect("/snippet-tester")}
+              className="flex items-center justify-between gap-3 cursor-pointer py-2.5"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="grid size-7 shrink-0 place-items-center rounded bg-cyan-500/10 text-cyan-400">
+                  <Code2 className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-sm text-foreground">
+                    CodeMirror Snippet Tester & Test Runner
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    Interactive in-browser CodeMirror editor to test snippets against defined test
+                    cases
+                  </p>
+                </div>
+              </div>
+              <Badge
+                variant="outline"
+                className="font-mono text-[10px] text-cyan-400 border-cyan-500/30"
+              >
+                Tool
+              </Badge>
+            </CommandItem>
+          </CommandGroup>
+
+          <CommandSeparator />
 
           <CommandGroup heading="Career Tracks">
             {searchIndex.trackItems.map((item) => (

@@ -600,9 +600,24 @@ export function PersistentSidebar() {
                 </span>
               </div>
 
-              <Button asChild variant="ghost" size="sm" className="h-7 text-[11px] font-mono px-2">
-                <Link to="/dashboard">Dashboard →</Link>
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-[11px] font-mono px-2 text-cyan-400 hover:text-cyan-300"
+                >
+                  <Link to="/snippet-tester">Snippets ⚡</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-[11px] font-mono px-2"
+                >
+                  <Link to="/dashboard">Dashboard →</Link>
+                </Button>
+              </div>
             </div>
           </aside>
         </>

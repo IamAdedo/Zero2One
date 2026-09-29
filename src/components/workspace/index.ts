@@ -1,3 +1,5 @@
+export { CodeMirrorEditor } from "./CodeMirrorEditor";
+export { CodeMirrorSnippetTester } from "./CodeMirrorSnippetTester";
 export { DrillInterface } from "./DrillInterface";
 export { InteractiveCodeEditor } from "./InteractiveCodeEditor";
 export { KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
