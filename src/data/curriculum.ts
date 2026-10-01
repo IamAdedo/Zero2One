@@ -2166,8 +2166,15 @@ export function getLessons(moduleId: string) {
   return lessons.filter((l) => l.moduleId === moduleId);
 }
 
+const LESSON_ALIASES: Record<string, string> = {
+  "pt-m1-l1": "pt-c1-m1-l1",
+  "js-drill-01": "t3-m1-l1",
+  "go-react-drill-01": "t1-m1-l1",
+};
+
 export function getLesson(id: string) {
-  return lessons.find((l) => l.id === id);
+  const resolvedId = LESSON_ALIASES[id] ?? id;
+  return lessons.find((l) => l.id === resolvedId) ?? lessons.find((l) => l.id === id);
 }
 
 export function getVibeSpec(moduleId: string) {

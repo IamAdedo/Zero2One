@@ -75,9 +75,27 @@ function today() {
 }
 
 export function loadProfile(): ProfileState {
+  if (typeof window === "undefined") return emptyProfile;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...emptyProfile, ...(JSON.parse(raw) as ProfileState) };
+    const raw = window.localStorage?.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ProfileState> | null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          ...emptyProfile,
+          ...parsed,
+          completed:
+            parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {},
+          placement:
+            parsed.placement && typeof parsed.placement === "object" ? parsed.placement : {},
+          unlockedAchievements: Array.isArray(parsed.unlockedAchievements)
+            ? parsed.unlockedAchievements
+            : [],
+          activityLog:
+            parsed.activityLog && typeof parsed.activityLog === "object" ? parsed.activityLog : {},
+        };
+      }
+    }
   } catch {
     // ignore
   }
@@ -85,8 +103,9 @@ export function loadProfile(): ProfileState {
 }
 
 export function saveProfile(profile: ProfileState) {
+  if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    window.localStorage?.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch {
     // storage full or unavailable
   }
@@ -95,7 +114,7 @@ export function saveProfile(profile: ProfileState) {
 export function awardPass(
   profile: ProfileState,
   opts: { lessonId: string; firstTry: boolean; isCapstone: boolean },
-): { next: ProfileState; xpGained: number } {
+): { next: ProfileState; xpGained: number; newlyUnlockedMilestones: MilestoneBadge[] } {
   const todayStr = today();
   let streak = profile.currentStreak;
   let freezeTokens = profile.freezeTokens;

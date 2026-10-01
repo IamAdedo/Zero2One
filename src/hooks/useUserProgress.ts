@@ -53,13 +53,21 @@ export function loadStoredProgress(): UserProgressState {
   }
 
   try {
-    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    const raw = window.localStorage?.getItem(PROGRESS_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as UserProgressState;
-      return parsed;
+      const parsed = JSON.parse(raw) as Partial<UserProgressState> | null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          drills: parsed.drills && typeof parsed.drills === "object" ? parsed.drills : {},
+          lessons: parsed.lessons && typeof parsed.lessons === "object" ? parsed.lessons : {},
+          activeTrackId: typeof parsed.activeTrackId === "string" ? parsed.activeTrackId : "t1",
+          lastUpdated:
+            typeof parsed.lastUpdated === "string" ? parsed.lastUpdated : new Date().toISOString(),
+        };
+      }
     }
-  } catch (e) {
-    console.error("Failed to load user progress:", e);
+  } catch {
+    // Ignore storage SecurityError or malformed JSON
   }
 
   // Fallback / seed from existing profile state if present

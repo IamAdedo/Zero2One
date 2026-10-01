@@ -8,7 +8,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Component, useEffect, useRef, type ErrorInfo, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
@@ -20,10 +20,64 @@ import { AiCoachFloatingChat } from "@/components/coach";
 import { HashRouter, PersistentSidebar, SidebarProvider } from "@/components/navigation";
 import { GlobalShortcutsProvider } from "@/lib/shortcuts/GlobalShortcutsProvider";
 
-// Shim window.fetch in environments where it is defined as a getter without a setter (e.g. sandboxed iframes)
-const FETCH_SHIM_SCRIPT = `
+// Comprehensive browser compatibility shim for Brave Browser (Shields up / cross-origin iframes)
+// and sandboxed preview environments:
+// 1. Provides an in-memory Storage fallback when localStorage/sessionStorage throw SecurityError.
+// 2. Provides a safe document.cookie fallback when third-party cookies are blocked.
+// 3. Ensures window.fetch is writable while preserving Window context binding.
+// 4. Automatically retries /src/client.tsx if Vite dependency optimization interrupts initial module fetch.
+const BROWSER_SHIM_SCRIPT = `
 (function() {
   if (typeof window === "undefined") return;
+
+  function createMemoryStorage() {
+    var store = Object.create(null);
+    return {
+      get length() { return Object.keys(store).length; },
+      key: function(i) { var keys = Object.keys(store); return i >= 0 && i < keys.length ? keys[i] : null; },
+      getItem: function(k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+      setItem: function(k, v) { store[String(k)] = String(v); },
+      removeItem: function(k) { delete store[String(k)]; },
+      clear: function() { store = Object.create(null); }
+    };
+  }
+
+  function ensureStorage(propName) {
+    try {
+      var s = window[propName];
+      if (!s) throw new Error("Storage missing");
+      var testKey = "__z2o_storage_probe__";
+      s.setItem(testKey, "1");
+      s.removeItem(testKey);
+    } catch (err) {
+      try {
+        var mem = createMemoryStorage();
+        Object.defineProperty(window, propName, {
+          get: function() { return mem; },
+          configurable: true,
+          enumerable: true
+        });
+      } catch (e2) {}
+    }
+  }
+
+  ensureStorage("localStorage");
+  ensureStorage("sessionStorage");
+
+  try {
+    void document.cookie;
+  } catch (err) {
+    try {
+      var memCookie = "";
+      Object.defineProperty(document, "cookie", {
+        get: function() { return memCookie; },
+        set: function(val) { memCookie = String(val || "").split(";")[0] || ""; },
+        configurable: true,
+        enumerable: true
+      });
+    } catch (e2) {}
+  }
+
   try {
     var proto = window;
     var foundDesc = null;
@@ -38,10 +92,11 @@ const FETCH_SHIM_SCRIPT = `
       proto = Object.getPrototypeOf(proto);
     }
     if (foundDesc && ((!foundDesc.writable && !foundDesc.set) || (foundDesc.get && !foundDesc.set))) {
-      var currentFetch = window.fetch;
+      var rawFetch = window.fetch;
+      var currentFetch = typeof rawFetch === "function" ? rawFetch.bind(window) : rawFetch;
       var newDesc = {
         get: function() { return currentFetch; },
-        set: function(fn) { currentFetch = fn; },
+        set: function(fn) { currentFetch = typeof fn === "function" ? fn.bind(window) : fn; },
         configurable: true,
         enumerable: foundDesc.enumerable !== false,
       };
@@ -56,10 +111,85 @@ const FETCH_SHIM_SCRIPT = `
       }
     }
   } catch (err) {}
+
+  var clientRetryCount = 0;
+  function shouldRetryDynamicImport(msg) {
+    if (!msg) return false;
+    return (
+      msg.indexOf("Failed to fetch dynamically imported module") !== -1 ||
+      msg.indexOf("Importing a module script failed") !== -1 ||
+      msg.indexOf("error loading dynamically imported module") !== -1 ||
+      msg.indexOf("Outdated Optimize Dep") !== -1
+    );
+  }
+
+  window.addEventListener("vite:preloadError", function(event) {
+    event.preventDefault();
+  });
+
+  window.addEventListener("unhandledrejection", function(event) {
+    var reason = event && event.reason;
+    var msg = reason && (reason.message || String(reason));
+    if (shouldRetryDynamicImport(msg) && clientRetryCount < 3) {
+      clientRetryCount += 1;
+      event.preventDefault();
+      setTimeout(function() {
+        import("/src/client.tsx?retry=" + Date.now() + "-" + clientRetryCount).catch(function() {});
+      }, 350 * clientRetryCount);
+    }
+  });
 })();
 `.trim();
 
-if (typeof window !== "undefined") {
+function installClientRuntimeShims() {
+  if (typeof window === "undefined") return;
+
+  const createMemoryStorage = (): Storage => {
+    let store: Record<string, string> = Object.create(null);
+    return {
+      get length() {
+        return Object.keys(store).length;
+      },
+      key(i: number) {
+        const keys = Object.keys(store);
+        return i >= 0 && i < keys.length ? keys[i] : null;
+      },
+      getItem(k: string) {
+        return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null;
+      },
+      setItem(k: string, v: string) {
+        store[String(k)] = String(v);
+      },
+      removeItem(k: string) {
+        delete store[String(k)];
+      },
+      clear() {
+        store = Object.create(null);
+      },
+    };
+  };
+
+  for (const propName of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const s = window[propName];
+      if (!s) throw new Error("Storage missing");
+      const testKey = "__z2o_storage_probe__";
+      s.setItem(testKey, "1");
+      s.removeItem(testKey);
+    } catch {
+      try {
+        const mem = createMemoryStorage();
+        Object.defineProperty(window, propName, {
+          get: () => mem,
+          configurable: true,
+          enumerable: true,
+        });
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   try {
     let proto: object | null = window;
     let foundDesc: PropertyDescriptor | null = null;
@@ -77,13 +207,14 @@ if (typeof window !== "undefined") {
       foundDesc &&
       ((!foundDesc.writable && !foundDesc.set) || (foundDesc.get && !foundDesc.set))
     ) {
-      let currentFetch = window.fetch;
+      const rawFetch = window.fetch;
+      let currentFetch = typeof rawFetch === "function" ? rawFetch.bind(window) : rawFetch;
       const newDesc: PropertyDescriptor = {
         get() {
           return currentFetch;
         },
         set(fn: typeof fetch) {
-          currentFetch = fn;
+          currentFetch = typeof fn === "function" ? fn.bind(window) : fn;
         },
         configurable: true,
         enumerable: foundDesc.enumerable !== false,
@@ -102,6 +233,33 @@ if (typeof window !== "undefined") {
     }
   } catch {
     // ignore
+  }
+}
+
+installClientRuntimeShims();
+
+class SafeBoundary extends Component<
+  { children: ReactNode; fallback?: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode; fallback?: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.warn("[SafeBoundary] Isolated component error:", error.message, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback ?? null;
+    }
+    return this.props.children;
   }
 }
 
@@ -137,11 +295,19 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
   const router = useRouter();
+  const hasAutoRetried = useRef(false);
+
   useEffect(() => {
+    installClientRuntimeShims();
+    if (!hasAutoRetried.current) {
+      hasAutoRetried.current = true;
+      reset();
+      return;
+    }
+    console.error(error);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  }, [error, reset]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -154,20 +320,27 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
+            type="button"
             onClick={() => {
+              installClientRuntimeShims();
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 cursor-pointer"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          <button
+            type="button"
+            onClick={() => {
+              installClientRuntimeShims();
+              reset();
+              router.navigate({ to: "/" });
+            }}
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent cursor-pointer"
           >
             Go home
-          </a>
+          </button>
         </div>
       </div>
     </div>
@@ -204,14 +377,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap",
+        crossOrigin: "anonymous",
       },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "manifest", href: "/manifest.json" },
-    ],
-    scripts: [
-      {
-        children: FETCH_SHIM_SCRIPT,
-      },
     ],
   }),
 
@@ -223,12 +392,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="h-full">
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: FETCH_SHIM_SCRIPT }} />
+    <html lang="en" className="h-full" suppressHydrationWarning>
+      <head suppressHydrationWarning>
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: BROWSER_SHIM_SCRIPT }}
+        />
         <HeadContent />
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body className="flex min-h-screen flex-col" suppressHydrationWarning>
         {children}
         <Scripts />
       </body>
@@ -247,15 +419,31 @@ function RootComponent() {
         <HashRouter>
           <SidebarProvider>
             <GlobalShortcutsProvider>
-              {!hideLayout && <HeaderNav />}
+              {!hideLayout && (
+                <SafeBoundary>
+                  <HeaderNav />
+                </SafeBoundary>
+              )}
               <div className="flex min-h-[calc(100vh-4rem)] w-full flex-1 relative">
-                {!hideLayout && <PersistentSidebar />}
+                {!hideLayout && (
+                  <SafeBoundary>
+                    <PersistentSidebar />
+                  </SafeBoundary>
+                )}
                 <main id="main-app-viewport" className="flex-1 min-w-0 flex flex-col">
                   <Outlet />
-                  {!hideLayout && <GlobalFooter />}
+                  {!hideLayout && (
+                    <SafeBoundary>
+                      <GlobalFooter />
+                    </SafeBoundary>
+                  )}
                 </main>
               </div>
-              {!HIDDEN_LAYOUT_PATHS.includes(location.pathname) && <AiCoachFloatingChat />}
+              {!HIDDEN_LAYOUT_PATHS.includes(location.pathname) && (
+                <SafeBoundary>
+                  <AiCoachFloatingChat />
+                </SafeBoundary>
+              )}
             </GlobalShortcutsProvider>
           </SidebarProvider>
         </HashRouter>

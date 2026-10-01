@@ -25,6 +25,7 @@ export type SupabaseProfile = {
   completed: Record<string, { firstTry: boolean; byPlacement: boolean }>;
   placement: Record<string, "beginner" | "test_out">;
   activeTrackId?: string;
+  activityLog?: Record<string, number>;
   unlockedAchievements: Array<{ achievementId: string; unlockedAt: string }>;
   bookmarks: Array<{
     id: string;
@@ -41,18 +42,37 @@ export type SupabaseProfile = {
 const STORAGE_KEY = "zero2one.profile.v1";
 
 export function getLocalProfile(): SupabaseProfile | null {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as SupabaseProfile;
+    const raw = window.localStorage?.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as SupabaseProfile | null;
+      if (parsed && typeof parsed === "object") {
+        return {
+          ...parsed,
+          completed:
+            parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {},
+          placement:
+            parsed.placement && typeof parsed.placement === "object" ? parsed.placement : {},
+          unlockedAchievements: Array.isArray(parsed.unlockedAchievements)
+            ? parsed.unlockedAchievements
+            : [],
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+          certifications: Array.isArray(parsed.certifications) ? parsed.certifications : [],
+          roles: Array.isArray(parsed.roles) ? parsed.roles : ["learner"],
+        };
+      }
+    }
   } catch {
-    /* ignore corrupt state */
+    /* ignore corrupt state or SecurityError */
   }
   return null;
 }
 
 export function setLocalProfile(profile: SupabaseProfile) {
+  if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    window.localStorage?.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch {
     /* storage unavailable */
   }

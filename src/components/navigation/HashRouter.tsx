@@ -67,12 +67,7 @@ export function HashRouter({
   children: ReactNode;
   defaultPath?: string;
 }) {
-  const [location, setLocation] = useState<HashLocation>(() => {
-    if (typeof window !== "undefined" && window.location.hash) {
-      return parseHash(window.location.hash);
-    }
-    return parseHash(defaultPath);
-  });
+  const [location, setLocation] = useState<HashLocation>(() => parseHash(defaultPath));
 
   useEffect(() => {
     if (typeof window === "undefined") return;

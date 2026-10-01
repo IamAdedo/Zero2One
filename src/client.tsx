@@ -2,11 +2,25 @@ import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { StartClient } from "@tanstack/react-start/client";
 
-startTransition(() => {
-  hydrateRoot(
-    document,
-    <StrictMode>
-      <StartClient />
-    </StrictMode>,
-  );
-});
+declare global {
+  interface Window {
+    __zero2one_hydrated__?: boolean;
+  }
+}
+
+if (typeof window !== "undefined" && !window.__zero2one_hydrated__) {
+  window.__zero2one_hydrated__ = true;
+  startTransition(() => {
+    hydrateRoot(
+      document,
+      <StrictMode>
+        <StartClient />
+      </StrictMode>,
+      {
+        onRecoverableError() {
+          // Suppress recoverable hydration warnings caused by browser extensions or Brave Shields DOM scriptlets
+        },
+      },
+    );
+  });
+}

@@ -9,8 +9,12 @@ const THEME_STORAGE_KEY = "zero2one-theme";
 
 export function getInitialTheme(): ThemeMode {
   if (typeof window === "undefined") return "dark";
-  const stored = localStorage.getItem(THEME_STORAGE_KEY);
-  if (stored === "light" || stored === "dark") return stored;
+  try {
+    const stored = window.localStorage?.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {
+    // Ignore SecurityError when third-party storage is blocked (e.g. Brave Shields)
+  }
   return "dark";
 }
 
@@ -28,7 +32,11 @@ export function applyTheme(theme: ThemeMode) {
     root.setAttribute("data-theme", "dark");
     root.style.colorScheme = "dark";
   }
-  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  try {
+    window.localStorage?.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore SecurityError when third-party storage is blocked (e.g. Brave Shields)
+  }
 }
 
 interface ThemeToggleProps {

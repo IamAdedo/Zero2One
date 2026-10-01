@@ -13,6 +13,28 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@uiw/react-codemirror",
+        "@codemirror/lang-javascript",
+        "@codemirror/lang-python",
+        "@codemirror/theme-one-dark",
+        "@monaco-editor/react",
+        "lucide-react",
+        "motion",
+        "motion/react",
+        "recharts",
+        "canvas-confetti",
+        "cmdk",
+        "sonner",
+        "zustand",
+      ],
+    },
     server: {
       host: "0.0.0.0",
       port: 3000,
